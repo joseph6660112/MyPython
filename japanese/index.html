@@ -226,6 +226,13 @@ h2 { margin: 0; font-family: var(--font-ja); font-size: 1.4rem; text-wrap: balan
 .links { display: flex; gap: 4px; }
 .link { font: inherit; font-size: .9rem; color: var(--ai); background: none; border: 0; padding: 4px 8px; cursor: pointer; }
 .checks { display: grid; gap: 2px; }
+.check-group {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 8px; padding: 6px 4px 2px; border-top: 1px dashed var(--line);
+  font-size: .82rem; font-weight: 700; letter-spacing: .06em; color: var(--ai);
+}
+.check-group:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.check-group .link { font-size: .82rem; font-weight: 400; letter-spacing: 0; padding: 2px 4px; }
 .check { display: flex; align-items: center; gap: 10px; padding: 8px 4px; cursor: pointer; border-radius: 8px; }
 .check input { width: 20px; height: 20px; accent-color: var(--ai); margin: 0; flex-shrink: 0; }
 .check-name { flex: 1; min-width: 0; }
@@ -1515,6 +1522,12 @@ function kataSections() {
   return base.concat([extra]);
 }
 UNITS.forEach((u) => {
+  const m = u.id.match(/^l(\d+)-/);
+  u.group = m ? "第" + m[1] + "課" : "基礎";
+  u.short = u.title.replace(/^第\d+課\s*/, "");
+});
+const UNIT_GROUPS = Array.from(new Set(UNITS.map((u) => u.group)));
+UNITS.forEach((u) => {
   if (u.grid === "kana") u.sections = kanaSections(KANA);
   if (u.grid === "kata") u.sections = kataSections();
   if (u.grid === "numbers") u.sections = numSections();
@@ -1660,11 +1673,16 @@ const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const EXTRA_TAG = '<span class="tag">補充</span>';
 
-UNITS.forEach((u, i) => {
-  const o = document.createElement("option");
-  o.value = u.id;
-  o.textContent = (i + 1) + ". " + u.title;
-  $("unit").appendChild(o);
+UNIT_GROUPS.forEach((g) => {
+  const og = document.createElement("optgroup");
+  og.label = g;
+  UNITS.filter((u) => u.group === g).forEach((u) => {
+    const o = document.createElement("option");
+    o.value = u.id;
+    o.textContent = u.group === "基礎" ? u.title : g + "・" + u.short;
+    og.appendChild(o);
+  });
+  $("unit").appendChild(og);
 });
 
 let mode = ["both", "zh", "ja"].includes(store.get("mode")) ? store.get("mode") : "both";
@@ -2165,7 +2183,7 @@ function renderUnit(idx) {
     }
     items.forEach((it) => list.appendChild(itemRow(it, unit, true)));
   }
-  $("unit-eyebrow").textContent = "單元 " + (idx + 1) + " / " + UNITS.length + "・" + $("unit-count").textContent;
+  $("unit-eyebrow").textContent = unit.group + "・" + $("unit-count").textContent;
   $("prev").disabled = idx === 0;
   $("next").disabled = idx === UNITS.length - 1;
   $("prev-name").textContent = idx > 0 ? UNITS[idx - 1].title : "";
@@ -2266,7 +2284,19 @@ function renderSetup() {
   } else {
     const checks = $("q-units");
     const lvCounts = [0, 0, 0];
-    UNITS.forEach((u) => {
+    UNITS.forEach((u, i) => {
+      if (i === 0 || UNITS[i - 1].group !== u.group) {
+        const ids = UNITS.filter((x) => x.group === u.group).map((x) => x.id);
+        const allOn = ids.every((x) => quiz.units.has(x));
+        const head = document.createElement("div");
+        head.className = "check-group";
+        head.innerHTML = "<span>" + esc(u.group) + '</span><button type="button" class="link">' + (allOn ? "取消這組" : "整組勾選") + "</button>";
+        head.querySelector("button").addEventListener("click", () => {
+          ids.forEach((x) => (allOn ? quiz.units.delete(x) : quiz.units.add(x)));
+          renderSetup();
+        });
+        checks.appendChild(head);
+      }
       const id = "q-u-" + u.id;
       const n = poolOf(u).length;
       if (quiz.units.has(u.id)) {
@@ -2277,7 +2307,7 @@ function renderSetup() {
       lab.className = "check";
       lab.setAttribute("for", id);
       lab.innerHTML = '<input type="checkbox" id="' + id + '"' + (quiz.units.has(u.id) ? " checked" : "") + ">" +
-        '<span class="check-name">' + esc(u.title) + '</span><span class="count">' + n + "</span>";
+        '<span class="check-name">' + esc(u.short) + '</span><span class="count">' + n + "</span>";
       lab.querySelector("input").addEventListener("change", (e) => {
         if (e.target.checked) quiz.units.add(u.id); else quiz.units.delete(u.id);
         renderSetup();
