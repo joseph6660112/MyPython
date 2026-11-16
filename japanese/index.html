@@ -758,8 +758,14 @@ const KANA = [
     "びゃbya びゅbyu びょbyo", "ぴゃpya ぴゅpyu ぴょpyo",
   ] },
 ];
+// 片假名才有的外來語特殊音（例：シーディー的「ディ」）
+const KATA_EXTRA = { label: "外來語特殊音", cols: 3, rows: [
+  "ティti ディdi デュdyu", "ファfa フィfi フェfe", "フォfo ウィwi ウェwe",
+  "ウォwo シェshe ジェje", "チェche ヴィvi ヴァva",
+] };
 const UNITS = [
   { id: "kana", title: "五十音 平假名", grid: "kana" },
+  { id: "kata", title: "五十音 片假名", grid: "kata" },
   {
     id: "greet", title: "每日的招呼語",
     items: [
@@ -1493,8 +1499,24 @@ function numSections() {
     cells: x.nums.map((n) => ({ big: String(n), small: numReading(n), say: numReading(n) })),
   }));
 }
+// 片假名：把平假名表換成片假名，再加上外來語特殊音
+function kataSections() {
+  const base = kanaSections(KANA).map((sec) => ({
+    ...sec,
+    cells: sec.cells.map((c) => (c ? { big: toKata(c.big), small: c.small, say: toKata(c.big) } : null)),
+  }));
+  const extra = {
+    label: KATA_EXTRA.label, kind: "g3", note: "補充",
+    cells: KATA_EXTRA.rows.flatMap((row) => row.split(" ").map((c) => {
+      const m = c.match(/^([^\x00-\x7f]+)(.*)$/);
+      return { big: m[1], small: m[2], say: m[1] };
+    })),
+  };
+  return base.concat([extra]);
+}
 UNITS.forEach((u) => {
   if (u.grid === "kana") u.sections = kanaSections(KANA);
+  if (u.grid === "kata") u.sections = kataSections();
   if (u.grid === "numbers") u.sections = numSections();
 });
 
@@ -1511,6 +1533,7 @@ function poolOf(u, full) {
 }
 const ASK = {
   kana: { ja2zh: "這個怎麼念？選出羅馬音", zh2ja: "選出對應的平假名" },
+  kata: { ja2zh: "這個怎麼念？選出羅馬音", zh2ja: "選出對應的片假名" },
   numbers: { ja2zh: "選出對應的數字", zh2ja: "選出正確的日文念法" },
   default: { ja2zh: "選出中文意思", zh2ja: "選出對應的日文" },
 };
@@ -2108,6 +2131,7 @@ function renderUnit(idx) {
     unit.sections.forEach((sec) => {
       const h = document.createElement("h3");
       h.textContent = sec.label;
+      if (sec.note) h.insertAdjacentHTML("beforeend", '<span class="tag">' + esc(sec.note) + "</span>");
       list.appendChild(h);
       const g = document.createElement("div");
       g.className = "grid " + sec.kind;
@@ -2149,7 +2173,7 @@ function renderUnit(idx) {
   $("prev").onclick = () => go(UNITS[idx - 1].id);
   $("next").onclick = () => go(UNITS[idx + 1].id);
   store.set("unit", unit.id);
-  $("cho-legend").hidden = unit.grid === "kana";
+  $("cho-legend").hidden = unit.grid === "kana" || unit.grid === "kata";
   $("extra-switch").hidden = !(unit.items || []).some((it) => it.extra);
   $("show-extra").checked = showExtra;
   $("lvbar").hidden = !unit.items;
@@ -2168,7 +2192,8 @@ const quiz = {
   type: store.get("quizType") || "mix",
   count: parseInt(store.get("quizCount"), 10) || 10,
   qs: [], i: 0, right: [], wrong: [],
-  kanaSecs: new Set((store.get("quizKana") || "清音").split(",").filter((x) => ["清音", "濁音・半濁音", "拗音"].includes(x))),
+  kanaSecs: new Set((store.get("quizKana") || "清音").split(",").filter((x) => ["清音", "濁音・半濁音", "拗音", "外來語特殊音"].includes(x))),
+  script: store.get("quizScript") === "kata" ? "kata" : "kana",
 };
 if (!quiz.kanaSecs.size) quiz.kanaSecs.add("清音");
 if (!quiz.units.size) quiz.units.add("kana");
@@ -2191,6 +2216,7 @@ function saveQuiz() {
   store.set("quizType", quiz.type);
   store.set("quizCount", String(quiz.count));
   store.set("quizKana", Array.from(quiz.kanaSecs).join(","));
+  store.set("quizScript", quiz.script);
 }
 
 function renderSetup() {
@@ -2201,8 +2227,8 @@ function renderSetup() {
     '<div class="unit-head"><h2>出考卷</h2></div>' +
     '<section class="panel"><h3>題型</h3><div id="q-type"></div></section>' +
     (isWrite
-      ? '<section class="panel"><h3>五十音範圍</h3><div id="q-kana"></div>' +
-        '<p class="hint">看羅馬音，用手指或觸控筆寫出平假名，寫完再自己對答案。</p></section>'
+      ? '<section class="panel"><h3>五十音範圍</h3><div id="q-script"></div><div id="q-kana"></div>' +
+        '<p class="hint">看羅馬音，用手指或觸控筆寫出' + scriptName(quiz.script) + '，寫完再自己對答案。</p></section>'
       : '<section class="panel"><div class="panel-head"><h3>範圍</h3>' +
           '<span class="links"><button type="button" class="link" id="q-all">全選</button><button type="button" class="link" id="q-none">清除</button></span></div>' +
           '<div class="checks" id="q-units"></div>' +
@@ -2214,6 +2240,10 @@ function renderSetup() {
   $("q-count").appendChild(seg(COUNTS.map((n) => [n, n + " 題"]), quiz.count, (v) => { quiz.count = v; }));
   let total = 0;
   if (isWrite) {
+    $("q-script").appendChild(seg([["kana", "平假名"], ["kata", "片假名"]], quiz.script, (v) => { quiz.script = v; }));
+    // 換成平假名時，片假名專用的範圍不算；一個都沒有就回到清音
+    const labels = kanaUnit().sections.map((sec) => sec.label);
+    if (!labels.some((l) => quiz.kanaSecs.has(l))) quiz.kanaSecs.add("清音");
     const wrap = document.createElement("div");
     wrap.className = "seg";
     kanaUnit().sections.forEach((sec) => {
@@ -2224,7 +2254,7 @@ function renderSetup() {
       b.setAttribute("aria-pressed", String(quiz.kanaSecs.has(sec.label)));
       b.addEventListener("click", () => {
         if (quiz.kanaSecs.has(sec.label)) {
-          if (quiz.kanaSecs.size === 1) { toast("至少要選一種"); return; }
+          if (labels.filter((l) => quiz.kanaSecs.has(l)).length === 1) { toast("至少要選一種"); return; }
           quiz.kanaSecs.delete(sec.label);
         } else quiz.kanaSecs.add(sec.label);
         renderSetup();
@@ -2415,7 +2445,8 @@ function showResult() {
 
 // ---- 手寫五十音 ----
 const KANA_SECS = ["清音", "濁音・半濁音", "拗音"];
-const kanaUnit = () => UNITS.find((u) => u.grid === "kana");
+const kanaUnit = () => UNITS.find((u) => u.grid === quiz.script);
+const scriptName = (grid) => (grid === "kata" ? "片假名" : "平假名");
 function kanaPool() {
   const u = kanaUnit();
   return u.sections.filter((s) => quiz.kanaSecs.has(s.label))
@@ -2545,11 +2576,11 @@ function renderWrite() {
   box.innerHTML =
     '<div class="unit-head"><h2>第 ' + (quiz.i + 1) + " / " + total + ' 題</h2><span class="count">寫對 ' + quiz.right.length + "</span></div>" +
     '<div class="bar"><span style="width:' + (quiz.i / total * 100) + '%"></span></div>' +
-    '<section class="prompt w-prompt"><div class="ask">用平假名寫出這個音</div>' +
+    '<section class="prompt w-prompt"><div class="ask">用' + scriptName(q.unit.grid) + '寫出這個音</div>' +
       '<div class="q-roma">' + esc(q.zh) + "</div>" +
       '<button type="button" class="pill" id="q-say">' + PLAY_ICON + "<span>聽發音</span></button></section>" +
     '<div class="write-area">' +
-      '<div class="pad-wrap"><canvas id="pad" aria-label="手寫區：用手指或觸控筆寫出平假名"></canvas>' +
+      '<div class="pad-wrap"><canvas id="pad" aria-label="手寫區：用手指或觸控筆寫出' + scriptName(q.unit.grid) + '"></canvas>' +
         '<span class="pad-hint" id="pad-hint">在這裡寫</span></div>' +
       '<div class="answer-box" id="w-answer" hidden><span class="eyebrow">正確答案</span>' +
         '<span class="w-kana">' + esc(q.ja) + '</span><span class="count">' + esc(q.zh) + "</span></div>" +
