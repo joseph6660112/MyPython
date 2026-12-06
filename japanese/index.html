@@ -1076,6 +1076,10 @@ button, a, summary, label { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 360px) { .w-tools { gap: 6px; } .w-tools button { padding-inline: 10px; font-size: .92rem; } }
 /* R24 程式聚焦的標題不畫外框 */
 [tabindex="-1"]:focus { outline: none; }
+/* R25 整課／整個單元全部熟練：打勾＋綠色字 */
+.done-ico { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.16em; margin-right: 3px; }
+.lc-meta span:has(.done-ico), .tile-card .lc-meta span:has(.done-ico) { color: var(--ok); font-weight: 700; }
+.hub-done { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); }
 </style>
 <!--HEAD-END-->
 </head>
@@ -2860,7 +2864,7 @@ function pickVoice() {
   if (!voices.length) {
     // 瀏覽器的語音清單是慢慢載入的：一開始先顯示「載入中」，等一下還是沒有才說找不到
     const loading = !synth.getVoices().length && !voicesWaited;
-    sel.innerHTML = loading ? "<option>語音載入中…</option>" : "<option>（找不到日文語音，會用系統預設）</option>";
+    sel.innerHTML = loading ? "<option>語音載入中…</option>" : "<option>無日文語音・用預設</option>";
     sel.disabled = true;
     sel.classList.toggle("loading", loading);
   } else {
@@ -4736,7 +4740,9 @@ function progressOf(units) {
   units.forEach((u) => (u.items || []).forEach((it) => { total++; lv[getLv(keyOf(u, it))]++; }));
   return { total, lv };
 }
-const profText = (p) => (p.lv[1] || p.lv[2] ? "熟練 " + p.lv[2] + " / " + p.total : "還沒開始・" + p.total + " 句");
+const allDone = (p) => p.total > 0 && p.lv[2] === p.total;
+const CHECK_ICON = '<svg class="done-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+const profText = (p) => (allDone(p) ? CHECK_ICON + "全部熟練・" + p.total + " 句" : p.lv[1] || p.lv[2] ? "熟練 " + p.lv[2] + " / " + p.total : "還沒開始・" + p.total + " 句");
 function meterHTML(p) {
   if (!p.total || !(p.lv[1] || p.lv[2])) return "";
   return '<span class="meter" aria-hidden="true"><i style="width:' + (p.lv[2] / p.total * 100).toFixed(1) + '%"></i>' +
@@ -4819,7 +4825,7 @@ function renderHub(L) {
     '<h2 class="hub-jp">' + toRuby(L.jp) + "</h2>" +
     '<p class="hub-zh">' + esc(L.zh) + "</p>" +
     '<div class="hub-stats"><span><b>' + L.units.length + "</b>單元</span><span><b>" + L.guides.length + "</b>文法</span>" +
-    (p.total ? (p.lv[1] || p.lv[2] ? "<span><b>" + p.lv[2] + "</b>/ " + p.total + " 熟練</span>" : "<span><b>" + p.total + "</b>句</span>") : "") + "</div>" +
+    (p.total ? (allDone(p) ? '<span class="hub-done">' + CHECK_ICON + "全部熟練</span>" : p.lv[1] || p.lv[2] ? "<span><b>" + p.lv[2] + "</b>/ " + p.total + " 熟練</span>" : "<span><b>" + p.total + "</b>句</span>") : "") + "</div>" +
     (p.lv[1] || p.lv[2] ? meterHTML(p) : "") +
     '<div class="hub-acts"><button type="button" id="hub-start">從' + esc(L.units[0].short) + '開始</button><button type="button" id="hub-quiz2">考這一課</button></div>' +
     "</section>";
