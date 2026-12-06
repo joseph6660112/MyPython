@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <!--HEAD-START-->
 <title>日文聽讀本</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -46,27 +47,8 @@
   --font-mincho: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif TC", serif;
   --font-serif: "Noto Serif TC", "Songti TC", "Zen Old Mincho", serif;
   --font-hand: "Klee One", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;  /* 手寫範本用的教科書風字體 */
+  color-scheme: light;     /* 一律淺色：不跟著系統變深色 */
   --font-zh: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #121418; --sheet: #1b1e23; --sunk: #262a30; --glow: rgba(163, 185, 216, .06); --ink: #e8e6e1; --muted: #9b9da3; --line: #2f3239;
-    --ai: #a3b9d8; --ai-soft: #263345; --pencil: #c6b693; --pencil-soft: #2b2822; --cho-line: #5d7395;
-    --ok: #88c29e; --ok-soft: #1c3026; --bad: #e69a8c; --bad-soft: #3a221e;
-    --lv0: #e09a7b; --lv0-soft: #37251c; --lv1: #d7b86a; --lv1-soft: #332b18; --lv2: #88c29e; --lv2-soft: #1c3026;
-    --c-base: #9fb8b3; --c-l1: #a3b9d8; --c-l2: #b5c58f; --c-l3: #d8a69b; --c-en: #bcaecb; --on-lc: #16181c; --shu: #d2654f;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .25); --card-edge: var(--line);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #121418; --sheet: #1b1e23; --sunk: #262a30; --glow: rgba(163, 185, 216, .06); --ink: #e8e6e1; --muted: #9b9da3; --line: #2f3239;
-  --ai: #a3b9d8; --ai-soft: #263345; --pencil: #c6b693; --pencil-soft: #2b2822; --cho-line: #5d7395;
-  --ok: #88c29e; --ok-soft: #1c3026; --bad: #e69a8c; --bad-soft: #3a221e;
-  --lv0: #e09a7b; --lv0-soft: #37251c; --lv1: #d7b86a; --lv1-soft: #332b18; --lv2: #88c29e; --lv2-soft: #1c3026;
-  --c-base: #9fb8b3; --c-l1: #a3b9d8; --c-l2: #b5c58f; --c-l3: #d8a69b; --c-en: #bcaecb; --on-lc: #16181c; --shu: #d2654f;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .25); --card-edge: var(--line);
-  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -831,19 +813,6 @@ h2 { font-family: var(--font-serif); font-weight: 700; font-size: 1.55rem; lette
 .quiz-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.7; }
 .quiz-card .row > * { flex: 1 1 140px; }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hub-head, :root:not([data-theme="light"]) .lesson-no { background: color-mix(in srgb, var(--lc) 16%, var(--sheet)); color: var(--lc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 32%, transparent); }
-  :root:not([data-theme="light"]) .hub-head .meter { background: color-mix(in srgb, var(--lc) 20%, transparent); } .hub-head .meter i { background: var(--lc); }
-  :root:not([data-theme="light"]) .hub-zh, .hub-stats { color: var(--ink); }
-:root:not([data-theme="light"]) .hub-acts button { color: var(--paper); background: var(--lc); border-color: var(--lc); }
-:root:not([data-theme="light"]) .hub-acts button + button { color: var(--lc); background: transparent; }
-}
-:root[data-theme="dark"] .hub-head, :root[data-theme="dark"] .lesson-no { background: color-mix(in srgb, var(--lc) 16%, var(--sheet)); color: var(--lc); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 32%, transparent); }
-:root[data-theme="dark"] .hub-head .meter { background: color-mix(in srgb, var(--lc) 20%, transparent); } .hub-head .meter i { background: var(--lc); }
-:root[data-theme="dark"] .hub-zh, .hub-stats { color: var(--ink); }
-:root[data-theme="dark"] .hub-acts button { color: var(--paper); background: var(--lc); border-color: var(--lc); }
-:root[data-theme="dark"] .hub-acts button + button { color: var(--lc); background: transparent; }
-
 @media (min-width: 640px) {
   #v-home .stack { grid-template-columns: 1fr 1fr; }
   #v-hub .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1001,6 +970,57 @@ mark.hl { background: var(--ai-soft); color: var(--ai); border-radius: 4px; padd
   @keyframes bounce { 40% { transform: translateY(-5px); } 100% { transform: none; } }
   @keyframes pop { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 }
+/* ===== 自主打磨（每一輪的修改都在 ui_ux_log.md） ===== */
+/* R1 設定面板：齒輪轉動、面板滑入 */
+@media (prefers-reduced-motion: no-preference) {
+  .icon-btn svg { transition: transform .3s ease; }
+  #settings-btn[aria-expanded="true"] svg { transform: rotate(60deg); }
+  .settings:not([hidden]) { animation: set-in .2s ease-out; }
+  @keyframes set-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+}
+/* R2 篩選後空白：圖示＋說明＋一鍵恢復 */
+.empty-state { display: grid; justify-items: center; gap: 6px; padding: 32px 20px 28px; }
+.empty-state b { color: var(--ink); font-size: 1rem; }
+.empty-state span:not(.es-icon) { font-size: .88rem; }
+.es-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); color: var(--muted); margin-bottom: 4px; }
+.es-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.es-btn { margin-top: 10px; padding-inline: 26px; }
+.pill:disabled { opacity: .4; cursor: default; }
+/* R4 提示訊息：由下往上浮出、淡出離開 */
+.toast { text-align: center; line-height: 1.5; letter-spacing: .02em; box-shadow: 0 10px 30px -8px rgba(31, 35, 42, .35); }
+@media (prefers-reduced-motion: no-preference) {
+  .toast:not([hidden]) { animation: toast-in .22s cubic-bezier(.2, .8, .2, 1); }
+  .toast.out { transition: opacity .18s, transform .18s; opacity: 0; transform: translate(-50%, 6px); }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+}
+/* R5 語音載入中：選單文字呼吸閃爍 */
+@media (prefers-reduced-motion: no-preference) {
+  #voice.loading { animation: breathe 1.2s ease-in-out infinite alternate; }
+  @keyframes breathe { from { opacity: 1; } to { opacity: .45; } }
+  .sync[data-state="saving"]::before, .sync[data-state="loading"]::before { animation: breathe .8s ease-in-out infinite alternate; }
+}
+/* R6 窄螢幕斷行：課名不留單一個字、句型公式四格以內排成一列 */
+.lc-jp, .hub-jp, .unit-head h2, .g-title { text-wrap: balance; }
+@media (max-width: 380px) {
+  .lc-jp { font-size: 1.12rem; letter-spacing: 0; }
+  .formula:not(:has(> :nth-child(5))) { flex-wrap: nowrap; }
+  .formula:not(:has(> :nth-child(5))) .f-part { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
+  .formula:not(:has(> :nth-child(5))) .f-part small { white-space: normal; line-height: 1.3; }
+  .bw { padding-inline: 9px; flex: 1 1 auto; }
+  .bw-ja { font-size: 1.18rem; }
+}
+/* R8 對話懸掛縮排 */
+.line.dlg { padding-left: 1.85em; text-indent: -1.85em; }
+.line.dlg.cont { text-indent: 0; }
+.spk { display: inline-block; width: 1.85em; white-space: nowrap; text-indent: 0; color: var(--muted); font-weight: 500; }
+/* R9 手寫區提示：做成小膠囊，不壓在十字格線上 */
+.pad-hint > span {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+  background: var(--sheet); border: 1px solid var(--line); font-size: .82rem; color: var(--muted);
+  box-shadow: 0 2px 8px -4px rgba(31, 35, 42, .2);
+}
+.pad-hint { opacity: 1; }
+.pad-hint svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 </style>
 <!--HEAD-END-->
 </head>
@@ -2623,7 +2643,16 @@ function toRuby(s) {
 }
 function jaHTML(s, tail) {
   const lines = s.split("\n");
-  return lines.map((l, i) => '<span class="line">' + toRuby(l) + (i === lines.length - 1 && tail ? tail : "") + "</span>").join("");
+  // 對話（A：／B：）用懸掛縮排：換行後對齊在說話者後面；全形空白開頭的是同一個人接著說
+  const dlg = lines.some((l) => /^[A-Z]：/.test(l));
+  return lines.map((l, i) => {
+    let cls = "line", body = l;
+    const m = dlg && l.match(/^([A-Z])：/);
+    if (m) { cls += " dlg"; body = null; }
+    else if (dlg && /^　+/.test(l)) { cls += " dlg cont"; body = l.replace(/^　+/, ""); }
+    const inner = body === null ? '<span class="spk">' + m[1] + "：</span>" + toRuby(l.slice(2)) : toRuby(body);
+    return '<span class="' + cls + '">' + inner + (i === lines.length - 1 && tail ? tail : "") + "</span>";
+  }).join("");
 }
 // 要念出來的文字：去掉標音、括號、～、空白
 // 單一個漢字（方、来、人…）念法容易被讀錯，改用標音；兩個字以上的詞用漢字，語音比較準
@@ -2739,6 +2768,8 @@ function pickOther() {
   const zhGood = /mei-?jia|國語|臺灣|台灣|hanhan|yating/i;
   zhVoice = zhAny.sort((a, b) => score(b, zhGood) - score(a, zhGood))[0] || null;
 }
+let voicesWaited = false;
+setTimeout(() => { voicesWaited = true; pickVoice(); }, 2500);
 function pickVoice() {
   if (!synth) return;
   pickOther();
@@ -2749,10 +2780,14 @@ function pickVoice() {
   const sel = $("voice");
   sel.innerHTML = "";
   if (!voices.length) {
-    sel.innerHTML = "<option>（找不到日文語音）</option>";
+    // 瀏覽器的語音清單是慢慢載入的：一開始先顯示「載入中」，等一下還是沒有才說找不到
+    const loading = !synth.getVoices().length && !voicesWaited;
+    sel.innerHTML = loading ? "<option>語音載入中…</option>" : "<option>（找不到日文語音，會用系統預設）</option>";
     sel.disabled = true;
+    sel.classList.toggle("loading", loading);
   } else {
     sel.disabled = false;
+    sel.classList.remove("loading");
     voices.forEach((v, i) => {
       const o = document.createElement("option");
       o.value = v.name;
@@ -2771,10 +2806,14 @@ $("voice").addEventListener("change", (e) => {
   speak("銀行員。おはようございます。", $("voice-test"));
 });
 $("voice-test").addEventListener("click", (e) => speak("銀行員。おはようございます。", e.currentTarget));
-$("settings-btn").addEventListener("click", (e) => {
-  const open = $("settings").hidden;
+function setSettings(open) {
   $("settings").hidden = !open;
-  e.currentTarget.setAttribute("aria-expanded", String(open));
+  $("settings-btn").setAttribute("aria-expanded", String(open));
+}
+$("settings-btn").addEventListener("click", () => setSettings($("settings").hidden));
+// 點設定面板以外的地方、或換頁，就收起來
+document.addEventListener("pointerdown", (e) => {
+  if (!$("settings").hidden && !e.target.closest("header")) setSettings(false);
 });
 function showWarn(msg) { $("warn").textContent = msg; $("warn").hidden = false; }
 if (!synth) {
@@ -2845,9 +2884,14 @@ let toastTimer = null;
 function toast(msg) {
   const t = $("toast");
   t.textContent = msg;
-  t.hidden = false;
+  t.classList.remove("out");
+  // 先藏起來再顯示，連續兩次提示時動畫會重新播放
+  t.hidden = true; void t.offsetWidth; t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+  toastTimer = setTimeout(() => {
+    t.classList.add("out");
+    toastTimer = setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 180);
+  }, 2400);
 }
 
 // ---- 熟練度（存在這台裝置的瀏覽器裡）----
@@ -2900,6 +2944,23 @@ function lvChips(counts, rerender) {
     wrap.appendChild(b);
   });
   return wrap;
+}
+// 熟練度篩選把整個單元都篩光時：說明被藏了什麼，給一個一鍵恢復的按鈕
+function emptyFiltered(all) {
+  const box = document.createElement("div");
+  box.className = "empty empty-state";
+  const hiddenNames = LV.filter((_, n) => !lvShow.has(n)).map((x) => "「" + x + "」").join("");
+  box.innerHTML = '<span class="es-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg></span>' +
+    "<b>這 " + all + " 句目前都被篩掉了</b>" +
+    "<span>上面的熟練度篩選隱藏了" + hiddenNames + "。</span>" +
+    '<button type="button" class="primary es-btn">全部顯示</button>';
+  box.querySelector("button").addEventListener("click", () => {
+    lvShow = new Set([0, 1, 2]);
+    profChanged();
+    render(location.hash.slice(1));
+    toast("已顯示全部熟練度");
+  });
+  return box;
 }
 function updateLvFilter() {
   const bar = $("lvbar");
@@ -3336,16 +3397,14 @@ function renderUnit(idx) {
       list.appendChild(g);
     });
     $("unit-count").textContent = n + " 個";
+    $("play-all").disabled = false;
   } else {
     list.className = "list";
     const items = visibleItems(unit);
-    $("unit-count").textContent = items.length + " 句";
-    if (!items.length) {
-      const empty = document.createElement("p");
-      empty.className = "empty";
-      empty.textContent = "這個單元沒有符合目前熟練度的內容。可以在上面多選幾種熟練度。";
-      list.appendChild(empty);
-    }
+    const all = unit.items.filter(passExtra).length;
+    $("unit-count").textContent = items.length < all ? items.length + " / " + all + " 句" : items.length + " 句";
+    if (!items.length) list.appendChild(emptyFiltered(all));
+    $("play-all").disabled = !items.length;
     items.forEach((it) => list.appendChild(itemRow(it, unit, true)));
   }
   $("unit-eyebrow").textContent = unit.group + "・" + $("unit-count").textContent;
@@ -3795,7 +3854,7 @@ function renderWrite() {
       '<button type="button" class="pill" id="q-say">' + PLAY_ICON + "<span>聽發音</span></button></section>" +
     '<div class="write-area">' +
       '<div class="pad-wrap"><canvas id="pad" aria-label="手寫區：用手指或觸控筆寫出' + scriptName(q.unit.grid) + '"></canvas>' +
-        '<span class="pad-hint" id="pad-hint">在這裡寫</span></div>' +
+        '<span class="pad-hint" id="pad-hint"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>用手指或觸控筆在這裡寫</span></span></div>' +
       '<div class="answer-box" id="w-answer" hidden><span class="eyebrow">正確答案</span>' +
         '<span class="w-kana">' + esc(q.ja) + '</span><span class="count">' + esc(q.zh) + "</span></div>" +
     "</div>" +
@@ -4036,13 +4095,16 @@ function renderGuide(id) {
   const nav = document.createElement("div");
   nav.className = "nav";
   nav.innerHTML =
-    '<button type="button" id="g-prev"><small>‹ 上一課</small><span></span></button>' +
-    '<button type="button" id="g-next"><small>下一課 ›</small><span></span></button>';
+    '<button type="button" id="g-prev"><small>‹ 上一堂</small><span></span></button>' +
+    '<button type="button" id="g-next"><small>下一堂 ›</small><span></span></button>';
   box.appendChild(nav);
   const prev = L.guides[idx - 1], next = L.guides[idx + 1];
   const pb = nav.querySelector("#g-prev"), nb = nav.querySelector("#g-next");
-  pb.disabled = !prev;
+  // 第一堂的「上一個」接回這課最後一個單元，單元 → 文法 → 回課程頁 前後都走得通
+  const lastUnit = L.units[L.units.length - 1];
+  pb.disabled = !prev && !lastUnit;
   if (prev) { pb.querySelector("span").textContent = prev.title; pb.onclick = () => go("guide-" + prev.id); }
+  else if (lastUnit) { pb.querySelector("small").textContent = "‹ 回到單元"; pb.querySelector("span").textContent = lastUnit.short; pb.onclick = () => go(lastUnit.id); }
   if (next) { nb.querySelector("span").textContent = next.title; nb.onclick = () => go("guide-" + next.id); }
   else { nb.querySelector("small").textContent = "完成 ›"; nb.querySelector("span").textContent = "回到" + L.no; nb.onclick = () => go("c-" + L.id); }
 }
@@ -5091,7 +5153,15 @@ function render(hash) {
   else if (unitIdx >= 0) view = "learn";
   ["home", "hub", "learn", "quiz", "guide"].forEach((v) => { $("v-" + v).hidden = v !== view; });
   if (view === "learn" || view === "guide") store.set("last", hash);
-  if (view === "home") { setCrumbs(null); renderHome(); return; }
+  if (view === "home") {
+    // 打錯或過期的網址：不要默默跳回首頁，告訴使用者發生什麼事，並把網址改回首頁
+    if (hash && hash !== "home") {
+      history.replaceState(null, "", "#home");
+      shownHash = "home";
+      toast("找不到這個頁面，已帶你回首頁");
+    }
+    setCrumbs(null); renderHome(); return;
+  }
   if (view === "hub") { setCrumbs([HOME_CRUMB, { label: lesson.no }]); renderHub(lesson); return; }
   if (view === "quiz") {
     const L = quiz.from && LESSONS.find((x) => x.id === quiz.from);
@@ -5118,6 +5188,7 @@ function go(id) {
 // 點連結進去：從頂端開始；按瀏覽器的返回：首頁和課程頁回到剛才的位置
 window.addEventListener("hashchange", () => {
   const h = location.hash.slice(1);
+  setSettings(false);
   render(h);
   const back = !navByGo && (!$("v-home").hidden || !$("v-hub").hidden);
   navByGo = false;
@@ -5125,6 +5196,9 @@ window.addEventListener("hashchange", () => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Escape" && !$("settings").hidden && $("detail").hidden) {
+    e.preventDefault(); setSettings(false); $("settings-btn").focus(); return;
+  }
   if (!$("detail").hidden) {
     if (e.key === "Escape") { e.preventDefault(); closeDetail(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); navDetail(-1); }
