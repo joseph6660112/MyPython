@@ -22,7 +22,7 @@
   --line: #e3e6ea;
   --ai: #33557d;          /* 藍：唯一的強調色 */
   --ai-soft: #e4eaf1;
-  --pencil: #85704c;      /* 鉛筆色：手寫補充 */
+  --pencil: #75613f;      /* 鉛筆色：手寫補充（R17 加深，小字對比 ≥ 4.5） */
   --pencil-soft: #f3f0ea;
   --cho-line: #9cb0c9;    /* 長音底線 */
   --ok: #3d7556;
@@ -1044,6 +1044,32 @@ button, a, summary, label { -webkit-tap-highlight-color: transparent; }
 /* R15 中途結束：繼續作答獨佔一列 */
 .q-resume { width: 100%; }
 .cheer { text-wrap: balance; }
+/* R16 關掉的熟練度標籤：不用整顆變淡（字太淡看不清），改成虛線框＋空心圓點＋刪除線數字 */
+.lvchip[aria-pressed="false"] { opacity: 1; color: var(--muted); background: transparent; border-style: dashed; border-color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.lvchip[aria-pressed="false"] i { opacity: 1; background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.lvchip[aria-pressed="false"] b { font-weight: 500; text-decoration: line-through; text-decoration-thickness: 1px; }
+/* R17 對比稽核：小字一律 ≥ 4.5:1 */
+.lesson-no small, .hub-zh, .hub-head .kicker { opacity: 1; }
+.g-num, .ix-tag { color: color-mix(in srgb, var(--lc, var(--ai)) 78%, var(--ink)); }
+/* R18 點擊熱區：外觀不變，用透明的 ::after 把小按鈕的可點範圍放大到約 40px */
+.lv, .more, .speed button, #settings-btn, .crumbs button, .slow-btn, .link, .lvchip { position: relative; }
+.lv::after, .more::after, .speed button::after, #settings-btn::after, .crumbs button::after, .slow-btn::after, .link::after, .lvchip::after { content: ""; position: absolute; }
+.lv::after { inset: -7px -8px -3px; }   /* 熟練度在上、詳細在下，中間 6px 各分一半 */
+.more::after { inset: -3px -8px -7px; }
+.speed button::after { inset: -7px 0; }
+#settings-btn::after { inset: -5px; border-radius: 50%; }
+.crumbs button::after { inset: -6px -4px; }
+.slow-btn::after { inset: -6px -4px; }
+.link::after { inset: -6px -2px; }
+.lvchip::after { inset: -4px -2px; }
+.en-plan summary, .set-more summary { padding-block: 9px; }
+/* R20 未完成的測驗 */
+.resume-quiz { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 14px 16px; border-radius: 18px; background: var(--ai-soft); }
+.resume-quiz > div { display: grid; gap: 2px; }
+.resume-quiz b { color: var(--ai); }
+.resume-quiz span { font-size: .85rem; color: var(--muted); }
+.resume-quiz .primary { padding: 10px 16px; font-size: .95rem; }
+.resume-quiz .link { grid-column: 1 / -1; justify-self: start; font-size: .82rem; padding: 0; }
 </style>
 <!--HEAD-END-->
 </head>
@@ -3218,7 +3244,20 @@ function openDetail(row) {
   document.querySelector("header").inert = true;
   document.querySelector("main").inert = true;
   $("d-close").focus({ preventScroll: true });
+  // 多一筆瀏覽紀錄：手機的「返回」手勢只會關掉詳細頁，不會離開這個單元
+  try { if (!(history.state && history.state.sheet)) history.pushState({ sheet: 1 }, ""); } catch (e) { /* 不能用 history 就算了 */ }
 }
+// 按 ✕ 或 Esc 關閉：順便把剛剛多的那筆紀錄退掉
+function closeDetailUI() {
+  closeDetail();
+  try { if (history.state && history.state.sheet) history.back(); } catch (e) { /* ignore */ }
+}
+window.addEventListener("popstate", (e) => {
+  const sheetState = e.state && e.state.sheet;
+  if (!sheetState && !$("detail").hidden) closeDetail();
+  // 往前走回到「詳細頁」那筆紀錄時，詳細頁已經關了：把這筆紀錄清掉，不留沒反應的一步
+  else if (sheetState && $("detail").hidden) { try { history.back(); } catch (err) { /* ignore */ } }
+});
 function closeDetail() {
   if ($("detail").hidden) return;
   if (synth) synth.cancel();
@@ -3294,7 +3333,7 @@ function renderDetail() {
     $("d-ex").appendChild(b);
   });
 }
-$("d-close").addEventListener("click", closeDetail);
+$("d-close").addEventListener("click", closeDetailUI);
 $("d-prev").addEventListener("click", () => navDetail(-1));
 $("d-next").addEventListener("click", () => navDetail(1));
 // 手機上左右滑動切換上一個／下一個
@@ -3525,7 +3564,10 @@ function renderSetup() {
   saveQuiz();
   const box = $("v-quiz");
   const isWrite = quiz.type === "write";
+  const left = quizLeft();
   box.innerHTML =
+    (left >= 0 ? '<section class="resume-quiz" id="q-pending"><div><b>' + esc(quiz.active) + "還沒做完</b><span>已答 " + left + " / " + quiz.qs.length + " 題・答對 " + quiz.right.length + " 題</span></div>" +
+      '<button type="button" class="primary" id="q-continue">繼續作答</button><button type="button" class="link" id="q-drop">不要了</button></section>' : "") +
     '<div class="unit-head"><div class="title-block"><span class="eyebrow">' + (quiz.from ? esc(lessonOf(LESSONS.find((L) => L.id === quiz.from).group).no) + "・" : "") + "測驗</span>" +
     "<h2>" + (quiz.from ? "考這一課" : "綜合測驗") + "</h2></div></div>" +
     '<section class="panel"><h3>題型</h3><div id="q-type"></div></section>' +
@@ -3612,6 +3654,10 @@ function renderSetup() {
   else if (total === 0) start.textContent = "沒有符合條件的題目";
   else if (total < quiz.count) start.textContent = "開始考試（共 " + total + " 題）";
   start.onclick = startQuiz;
+  if ($("q-continue")) {
+    $("q-continue").onclick = () => { quiz.i = quizLeft(); renderQuestion(); window.scrollTo(0, 0); };
+    $("q-drop").onclick = () => { quiz.active = null; renderSetup(); toast("已放棄上一場測驗"); };
+  }
 }
 
 function makeQuestions() {
@@ -3642,7 +3688,13 @@ function makeQuestions() {
 function startQuiz() {
   quiz.qs = makeQuestions();
   quiz.i = 0; quiz.right = []; quiz.wrong = [];
+  // 記住這一場是哪裡的測驗：中途離開（返回手勢、麵包屑）再回來時可以接著做
+  quiz.active = quiz.from ? LESSONS.find((x) => x.id === quiz.from).no + "的測驗" : (quiz.type === "write" ? "手寫" + scriptName(quiz.script) : "綜合測驗");
   renderQuestion();
+}
+function quizLeft() {
+  const done = quiz.right.length + quiz.wrong.length;
+  return quiz.active && quiz.qs.length && done < quiz.qs.length ? done : -1;
 }
 
 function renderQuestion() {
@@ -3720,6 +3772,7 @@ function answer(o, btn, btns) {
 function showResult() {
   quiz.token = null;
   window.scrollTo(0, 0);
+  if (quiz.right.length + quiz.wrong.length >= quiz.qs.length) quiz.active = null;
   if (synth) synth.cancel();
   const done = quiz.wrong.length + quiz.right.length;
   const total = quiz.qs.length;
@@ -5253,7 +5306,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault(); setSettings(false); $("settings-btn").focus(); return;
   }
   if (!$("detail").hidden) {
-    if (e.key === "Escape") { e.preventDefault(); closeDetail(); }
+    if (e.key === "Escape") { e.preventDefault(); closeDetailUI(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); navDetail(-1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); navDetail(1); }
     return;
