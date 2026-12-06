@@ -1021,6 +1021,29 @@ mark.hl { background: var(--ai-soft); color: var(--ai); border-radius: 4px; padd
 }
 .pad-hint { opacity: 1; }
 .pad-hint svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+/* R10 固定頁首不蓋住：鍵盤移動焦點、關閉詳細頁捲回那一行時，留出頁首高度 */
+html { scroll-padding-top: 72px; scroll-padding-bottom: 16px; }
+/* R11 分頁列捲到底時拿掉右側淡出 */
+.sibs, .en-tabs { --fade-l: 0px; --fade-r: 36px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent); }
+.sibs:not(.at-start), .en-tabs:not(.at-start) { --fade-l: 28px; }
+.sibs.at-end, .en-tabs.at-end { --fade-r: 0px; }
+/* R12 詳細頁底部提示依裝置顯示：觸控說滑動，有滑鼠鍵盤說方向鍵與 Esc */
+.tip-key { display: none; }
+@media (hover: hover) and (pointer: fine) { .tip-touch { display: none; } .tip-key { display: inline; } }
+/* R13 文法卡片標題：只在分隔符號和空白換行，兩行長度平均 */
+.g-txt b, .g-txt small { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+/* R14 統一的按下回饋：拿掉手機的灰色點擊方塊，改成輕微縮小 */
+button, a, summary, label { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .primary, .ghost, .seg button, .pill, .icon-btn, .speed button, .nav button, .sibs button, .mini-play, .big-play, .es-btn, .link, .play, .hub-acts button { transition: transform .1s, background-color .15s, border-color .15s, color .15s; }
+  .primary:not(:disabled):active, .ghost:not(:disabled):active, .seg button:not(:disabled):active, .pill:not(:disabled):active,
+  .sibs button:active, .speed button:active, .nav button:not(:disabled):active, .hub-acts button:active { transform: scale(.97); }
+  .icon-btn:not(:disabled):active, .mini-play:active, .big-play:active, .play:active { transform: scale(.9); }
+  .link:active { opacity: .6; }
+}
+/* R15 中途結束：繼續作答獨佔一列 */
+.q-resume { width: 100%; }
+.cheer { text-wrap: balance; }
 </style>
 <!--HEAD-END-->
 </head>
@@ -2641,6 +2664,29 @@ function toRuby(s) {
   });
   return out + markLong(esc(s.slice(last)));
 }
+// 橫向捲動的分頁列：把目前選中的那一顆捲到看得見的位置（盡量置中），不要被右邊的淡出遮住
+function revealTab(scroller, el) {
+  if (!scroller) return;
+  if (!scroller._fade) {
+    scroller._fade = true;
+    scroller.addEventListener("scroll", () => tabFade(scroller), { passive: true });
+  }
+  requestAnimationFrame(() => {
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    if (el && max > 0) {
+      const target = el.offsetLeft - scroller.offsetLeft - (scroller.clientWidth - el.offsetWidth) / 2;
+      scroller.scrollLeft = Math.max(0, Math.min(max, target));
+    }
+    tabFade(scroller);
+  });
+}
+// 右邊的淡出只在「後面還有」的時候出現；捲到底就拿掉
+function tabFade(scroller) {
+  scroller.classList.toggle("at-start", scroller.scrollLeft <= 2);
+  scroller.classList.toggle("at-end", scroller.scrollLeft >= scroller.scrollWidth - scroller.clientWidth - 2);
+}
+// 標題只在「・／」和空白處換行，避免「どちら」被拆成「どち／ら」
+const softBreaks = (html) => html.replace(/([・／])/g, "$1<wbr>");
 function jaHTML(s, tail) {
   const lines = s.split("\n");
   // 對話（A：／B：）用懸掛縮排：換行後對齊在說話者後面；全形空白開頭的是同一個人接著說
@@ -3221,7 +3267,7 @@ function renderDetail() {
     "</section>" +
     (d.info ? '<section class="panel"><h3>說明</h3><p class="d-info">' + esc(d.info) + "</p></section>" : "") +
     (d.ex && d.ex.length ? '<section class="panel"><h3>例句</h3><div class="ex-list" id="d-ex"></div></section>' : "") +
-    '<p class="tip">左右滑動，或按上方箭頭換上一個／下一個</p>';
+    '<p class="tip"><span class="tip-touch">左右滑動，或按上方箭頭換上一個／下一個</span><span class="tip-key">按鍵盤 <kbd>←</kbd> <kbd>→</kbd> 換上一個／下一個，<kbd>Esc</kbd> 關閉</span></p>';
 
   $("d-play").onclick = (e) => speak(row._say, e.currentTarget);
   $("d-slow").onclick = (e) => speak(row._say, e.currentTarget, null, 0.6);
@@ -3367,6 +3413,7 @@ function renderUnit(idx) {
     b.addEventListener("click", () => go(u.id));
     sibs.appendChild(b);
   });
+  revealTab(sibs, sibs.querySelector('[aria-current="true"]'));
   const list = $("list");
   list.innerHTML = "";
   if (unit.sections) {
@@ -3672,6 +3719,7 @@ function answer(o, btn, btns) {
 
 function showResult() {
   quiz.token = null;
+  window.scrollTo(0, 0);
   if (synth) synth.cancel();
   const done = quiz.wrong.length + quiz.right.length;
   const total = quiz.qs.length;
@@ -3686,14 +3734,18 @@ function showResult() {
     '<div class="unit-head"><h2>成績</h2></div>' +
     '<section class="prompt"><div class="score">' + quiz.right.length + '<small> / ' + done + "</small></div>" +
     '<div class="count">' + (done < total ? "（共 " + total + " 題，做了 " + done + " 題）" : (isWrite ? "寫對率 " : "答對率 ") + pct + "%") + "</div>" +
-    '<p class="cheer">' + (!done ? "還沒作答喔，下次試試看！" : pct >= 90 ? "太厲害了，這一課很熟了！" : pct >= 70 ? "很不錯！把錯的再聽幾次就更穩了。" : pct >= 40 ? "有進步空間：先看下面答錯的題目，再考一次。" : "先回去把單字聽幾遍，再來挑戰一次！") + "</p></section>" +
-    '<div class="row"><button type="button" class="primary" id="q-again">再考一次</button>' +
+    '<p class="cheer">' + (!done ? "還沒作答喔，下次試試看！" : done < total ? "考到一半也沒關係，可以接著把剩下的題目做完。" : pct >= 90 ? "太厲害了，這一課很熟了！" : pct >= 70 ? "很不錯！把錯的再聽幾次就更穩了。" : pct >= 40 ? "有進步空間：先看下面答錯的題目，再考一次。" : "先回去把單字聽幾遍，再來挑戰一次！") + "</p></section>" +
+    // 中途結束：最顯眼的按鈕是「繼續作答」，不小心按到結束也不會白考
+    (done < total ? '<button type="button" class="primary q-resume" id="q-resume">繼續作答（第 ' + (done + 1) + " 題）</button>" +
+      '<div class="row"><button type="button" class="ghost" id="q-again">重新開始</button>' :
+      '<div class="row"><button type="button" class="primary" id="q-again">再考一次</button>') +
     (quiz.from ? '<button type="button" class="ghost" id="q-back">回到' + esc(LESSONS.find((x) => x.id === quiz.from).no) + "</button>" : "") +
     '</div><button type="button" class="link q-quit" id="q-setup">重新選範圍</button>' +
     (wrongUp.length || rightUp.length ? '<section class="panel"><h3>更新熟練度</h3><div class="row" id="q-lvup"></div></section>' : "") +
     (isWrite && done ? '<h3 class="sub-h">你寫的字</h3><p class="hint">左邊是你寫的，右邊是正確的字；點一下聽發音。</p><div id="q-review"></div>' : "") +
     (!isWrite && quiz.wrong.length ? '<h3 class="sub-h">答錯的題目</h3><p class="hint">點一行聽發音，按「詳細」看說明和例句。</p><div class="list" id="q-wrong"></div>' : "");
   if ($("q-back")) $("q-back").addEventListener("click", () => go("c-" + quiz.from));
+  if ($("q-resume")) $("q-resume").addEventListener("click", () => { quiz.i = done; renderQuestion(); window.scrollTo(0, 0); });
   const addLvBtn = (keys, label, to) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -4497,6 +4549,7 @@ function renderEnglish() {
     tabs.appendChild(b);
   });
   box.appendChild(tabs);
+  revealTab(tabs, tabs.querySelector('[aria-pressed="true"]'));
 
   if (enTab === "read") {
     box.appendChild(enModeBar());
@@ -4724,7 +4777,7 @@ function renderHub(L) {
   if (L.guides.length) {
     box.appendChild(secHead("文法教學", "有示意圖和互動練習"));
     box.appendChild(stack(L.guides.map((g, i) => card("guide-card",
-      '<span class="g-num">' + (i + 1) + '</span><span class="g-txt"><b>' + esc(g.title) + "</b><small>" + toRuby(g.sub) + "</small></span>" +
+      '<span class="g-num">' + (i + 1) + '</span><span class="g-txt"><b>' + softBreaks(esc(g.title)) + "</b><small>" + softBreaks(toRuby(g.sub)) + "</small></span>" +
       '<span class="chev">' + CHEVRON + "</span>", () => go("guide-" + g.id)))));
   }
 
