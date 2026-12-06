@@ -8,45 +8,60 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Klee+One:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Old+Mincho:wght@500;700&family=Noto+Serif+TC:wght@600;700&family=Klee+One:wght@600&display=swap">
 <style>
-/* 版面：單欄講義，上方固定「單元選單」，每一行點一下就念出來 */
+/* 配色：60% 中性底色（白練）＋30% 紙面與分隔＋10% 強調色（藍）；全部低彩度
+   課程色只用在小面積（課號、進度條），熟練度三色也調成沉穩的大地色 */
 :root {
-  --paper: #eef1f6;
-  --sheet: #ffffff;
-  --ink: #1b2232;
-  --muted: #5d6779;
-  --line: #dde2ec;
-  --ai: #2c4a8a;          /* 藍染色：主色 */
-  --ai-soft: #e3e9f6;
-  --pencil: #6f6a5f;      /* 鉛筆色：手寫補充 */
-  --pencil-soft: #efece4;
-  --cho-line: #93a8db;    /* 長音底線 */
-  --ok: #1d7a4c;
-  --ok-soft: #e1f2e8;
-  --bad: #b3261e;
-  --bad-soft: #fbe6e3;
-  --lv0: #c2410c; --lv0-soft: #fdeadf;   /* 不熟 */
-  --lv1: #9a6a00; --lv1-soft: #fbf0d3;   /* 普通 */
-  --lv2: #1d7a4c; --lv2-soft: #e1f2e8;   /* 熟練 */
+  --paper: #f3f2ee;       /* 白練：整頁底色 */
+  --sheet: #fcfcfa;       /* 紙面：卡片 */
+  --sunk: #e9e7e1;        /* 凹下去的區塊、進度條底 */
+  --ink: #24272e;         /* 墨 */
+  --muted: #696c73;
+  --line: #e0ded7;
+  --ai: #33557d;          /* 藍：唯一的強調色 */
+  --ai-soft: #e4eaf1;
+  --pencil: #85704c;      /* 鉛筆色：手寫補充 */
+  --pencil-soft: #f0ebe1;
+  --cho-line: #9cb0c9;    /* 長音底線 */
+  --ok: #3d7556;
+  --ok-soft: #e3eee6;
+  --bad: #ab4a3d;
+  --bad-soft: #f5e4e0;
+  --lv0: #ad5638; --lv0-soft: #f5e5dc;   /* 不熟：柿渋 */
+  --lv1: #94711f; --lv1-soft: #f3ebd6;   /* 普通：芥子 */
+  --lv2: #3d7556; --lv2-soft: #e3eee6;   /* 熟練：青竹 */
+  --c-base: #5d7672;      /* 基礎：青鈍 */
+  --c-l1: #33557d;        /* 第1課：藍 */
+  --c-l2: #66784a;        /* 第2課：苔 */
+  --c-l3: #8d5a50;        /* 第3課：小豆 */
+  --c-en: #6b5d7b;        /* 英文：鳩羽 */
+  --on-lc: #fcfcfa;
+  --shadow: 0 1px 2px rgba(36, 39, 46, .04), 0 6px 20px -12px rgba(36, 39, 46, .18);
   --font-ja: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+  --font-mincho: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif TC", serif;
+  --font-serif: "Noto Serif TC", "Songti TC", "Zen Old Mincho", serif;
   --font-hand: "Klee One", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;  /* 手寫範本用的教科書風字體 */
   --font-zh: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #10141c; --sheet: #181e2a; --ink: #e5e9f1; --muted: #9aa4b7; --line: #283043;
-    --ai: #94adea; --ai-soft: #222f4d; --pencil: #c2bba9; --pencil-soft: #2a2924; --cho-line: #5a72b0;
-    --ok: #6fd3a0; --ok-soft: #173528; --bad: #f2948a; --bad-soft: #3d1f1c;
-    --lv0: #fb9a6c; --lv0-soft: #3a2216; --lv1: #e8c35a; --lv1-soft: #352c14; --lv2: #6fd3a0; --lv2-soft: #173528;
+    --paper: #16181c; --sheet: #1e2126; --sunk: #2a2d33; --ink: #e8e6e1; --muted: #9b9da3; --line: #2f3239;
+    --ai: #a3b9d8; --ai-soft: #263345; --pencil: #c6b693; --pencil-soft: #2b2822; --cho-line: #5d7395;
+    --ok: #88c29e; --ok-soft: #1c3026; --bad: #e69a8c; --bad-soft: #3a221e;
+    --lv0: #e09a7b; --lv0-soft: #37251c; --lv1: #d7b86a; --lv1-soft: #332b18; --lv2: #88c29e; --lv2-soft: #1c3026;
+    --c-base: #9fb8b3; --c-l1: #a3b9d8; --c-l2: #b5c58f; --c-l3: #d8a69b; --c-en: #bcaecb; --on-lc: #16181c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .25);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #10141c; --sheet: #181e2a; --ink: #e5e9f1; --muted: #9aa4b7; --line: #283043;
-  --ai: #94adea; --ai-soft: #222f4d; --pencil: #c2bba9; --pencil-soft: #2a2924; --cho-line: #5a72b0;
-  --ok: #6fd3a0; --ok-soft: #173528; --bad: #f2948a; --bad-soft: #3d1f1c;
-    --lv0: #fb9a6c; --lv0-soft: #3a2216; --lv1: #e8c35a; --lv1-soft: #352c14; --lv2: #6fd3a0; --lv2-soft: #173528;
+  --paper: #16181c; --sheet: #1e2126; --sunk: #2a2d33; --ink: #e8e6e1; --muted: #9b9da3; --line: #2f3239;
+  --ai: #a3b9d8; --ai-soft: #263345; --pencil: #c6b693; --pencil-soft: #2b2822; --cho-line: #5d7395;
+  --ok: #88c29e; --ok-soft: #1c3026; --bad: #e69a8c; --bad-soft: #3a221e;
+  --lv0: #e09a7b; --lv0-soft: #37251c; --lv1: #d7b86a; --lv1-soft: #332b18; --lv2: #88c29e; --lv2-soft: #1c3026;
+  --c-base: #9fb8b3; --c-l1: #a3b9d8; --c-l2: #b5c58f; --c-l3: #d8a69b; --c-en: #bcaecb; --on-lc: #16181c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .25);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -636,6 +651,267 @@ kbd { font: inherit; font-size: .8em; border: 1px solid var(--line); border-radi
   @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.18); } }
   .ja-part, .zh-part { transition: color .2s, background .2s; }
 }
+/* ===== 介面改版：配色、排版、首頁、課程頁、互動教學 ===== */
+body { background: var(--paper); }
+body::before { background: var(--paper); }
+header {
+  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+  -webkit-backdrop-filter: saturate(1.3) blur(14px); backdrop-filter: saturate(1.3) blur(14px);
+  border-bottom: 1px solid var(--line); box-shadow: none;
+}
+header .wrap { padding-block: 10px; gap: 8px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+h1 { font-family: var(--font-serif); font-size: 1.12rem; letter-spacing: .1em; }
+h1 .accent { margin-left: 0; color: var(--ai); }
+.brand > span:last-child { white-space: nowrap; }
+@media (max-width: 360px) { h1 { font-size: 1rem; letter-spacing: .03em; } .brand { gap: 8px; } .speed button { padding-inline: 10px; } }
+.seal { width: 32px; height: 32px; border-radius: 8px; font-family: var(--font-mincho); font-weight: 700; font-size: 1.05rem; background: var(--ink); color: var(--paper); }
+.speed { background: var(--sheet); }
+.speed button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.icon-btn { background: var(--sheet); }
+main .wrap { padding-block: 12px 56px; gap: 16px; }
+h2 { font-family: var(--font-serif); font-weight: 700; font-size: 1.55rem; letter-spacing: .04em; line-height: 1.35; }
+.eyebrow { font-size: .74rem; letter-spacing: .16em; }
+.list, .panel, .prompt, .guide-card, .nav button, .d-hero { border-radius: 18px; box-shadow: var(--shadow); }
+.list { border-color: var(--line); }
+.item-main { padding: 16px 8px 16px 18px; }
+.play { background: var(--ai-soft); }
+.primary { border-radius: 14px; background: var(--ink); color: var(--paper); letter-spacing: .06em; }
+.primary.ok-btn { background: var(--ok); }
+.ghost { border-radius: 14px; background: var(--sheet); }
+.seg button { background: var(--sheet); }
+.seg button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pill { background: var(--ai-soft); }
+.pill[aria-pressed="true"] { background: var(--ai); }
+.g-tip { background: var(--pencil-soft); border-left: 3px solid var(--pencil); border-radius: 4px 14px 14px 4px; }
+.f-part { background: var(--ink); color: var(--paper); border-radius: 10px; }
+.f-part.f-var { background: var(--sheet); color: var(--ai); border-color: var(--ai); }
+.g-h { font-family: var(--font-serif); font-size: 1.15rem; letter-spacing: .04em; margin-top: 18px; display: flex; align-items: center; gap: 10px; }
+.g-h::before { content: ""; width: 4px; height: 1.1em; border-radius: 2px; background: var(--lc, var(--ai)); }
+.g-num { background: var(--lc-soft, var(--ai-soft)); color: var(--lc, var(--ai)); font-family: var(--font-serif); }
+.guide-card { padding: 16px 16px 16px 14px; }
+
+/* 課程顏色（低彩度，只用在小面積） */
+.c-base { --lc: var(--c-base); }
+.c-l1 { --lc: var(--c-l1); }
+.c-l2 { --lc: var(--c-l2); }
+.c-l3 { --lc: var(--c-l3); }
+.c-en { --lc: var(--c-en); }
+.c-base, .c-l1, .c-l2, .c-l3, .c-en { --lc-soft: color-mix(in srgb, var(--lc) 13%, var(--sheet)); }
+
+/* 麵包屑 */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: .86rem; color: var(--muted); min-height: 28px; }
+.crumbs button { font: inherit; color: var(--ai); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.crumbs .sep { opacity: .45; }
+.crumbs [aria-current] { color: var(--ink); }
+
+/* 首頁 */
+.hero { display: grid; gap: 8px; padding: 18px 0 6px; }
+.kicker { margin: 0; font-size: .74rem; letter-spacing: .22em; color: var(--muted); }
+.hero h2 { font-size: clamp(2.1rem, 10vw, 2.9rem); letter-spacing: .08em; line-height: 1.15; }
+.hero h2 span { color: var(--ai); }
+.hero p { margin: 0; color: var(--muted); line-height: 1.8; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 16px 0 -4px; font-size: .78rem; letter-spacing: .2em; color: var(--muted); font-weight: 700; }
+.sec-h small { letter-spacing: .04em; font-weight: 400; }
+.stack { display: grid; gap: 12px; }
+.card {
+  display: grid; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+  -webkit-tap-highlight-color: transparent;
+}
+.lesson-card { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 14px 16px 16px; }
+.lesson-no {
+  width: 60px; height: 68px; border-radius: 12px; display: grid; place-content: center; justify-items: center; gap: 2px;
+  background: var(--lc); color: var(--on-lc); font-family: var(--font-serif); line-height: 1;
+}
+.lesson-no small { font-size: .64rem; letter-spacing: .14em; opacity: .85; }
+.lesson-no b { font-family: var(--font-mincho); font-size: 1.75rem; font-weight: 700; }
+.lc-body { display: grid; gap: 2px; min-width: 0; }
+.lc-jp { font-family: var(--font-mincho); font-size: 1.22rem; font-weight: 500; line-height: 1.9; }
+.lc-jp rt { font-size: .48em; color: var(--muted); }
+.lc-zh { color: var(--muted); font-size: .86rem; }
+.meter { display: flex; height: 4px; border-radius: 99px; overflow: hidden; background: var(--sunk); margin-top: 8px; }
+.meter i { display: block; height: 100%; background: var(--lc, var(--ai)); }
+.meter i + i { opacity: .38; }
+.lc-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chev { opacity: .45; }
+.resume { grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.resume .r-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--paper) 16%, transparent); }
+.resume .r-ico svg { width: 18px; height: 18px; fill: currentColor; }
+.resume small { display: block; font-size: .72rem; letter-spacing: .16em; opacity: .7; }
+.resume b { font-weight: 700; }
+.mini-card { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; }
+.mini-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--lc-soft); color: var(--lc); font-family: var(--font-serif); font-weight: 700; }
+.mini-card b { display: block; }
+.mini-card small { color: var(--muted); font-size: .84rem; }
+.foot-note { text-align: center; color: var(--muted); font-size: .8rem; margin: 8px 0 0; line-height: 1.8; }
+
+/* 課程頁 */
+.hub-head {
+  position: relative; overflow: hidden; display: grid; gap: 6px;
+  background: var(--lc); color: var(--on-lc); border-radius: 24px; padding: 22px 20px 20px;
+}
+.hub-head::after {
+  content: attr(data-mark); position: absolute; right: -6px; bottom: -34px; pointer-events: none;
+  font-family: var(--font-mincho); font-weight: 700; font-size: 9.5rem; line-height: 1; opacity: .13;
+}
+.hub-head .kicker { color: inherit; opacity: .8; }
+.hub-jp { margin: 0; font-family: var(--font-mincho); font-weight: 700; font-size: clamp(1.6rem, 7.6vw, 2.2rem); line-height: 1.7; letter-spacing: .04em; }
+.hub-jp rt { font-size: .42em; opacity: .85; }
+.hub-zh { margin: 0; opacity: .85; }
+.hub-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: .8rem; position: relative; z-index: 1; }
+.hub-stats b { font-size: 1.1rem; font-variant-numeric: tabular-nums; margin-right: 3px; }
+.hub-head .meter { background: color-mix(in srgb, var(--on-lc) 22%, transparent); position: relative; z-index: 1; }
+.hub-head .meter i { background: var(--on-lc); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 138px), 1fr)); gap: 10px; }
+.tile-card { gap: 10px; padding: 14px; align-content: start; }
+.t-glyph {
+  width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--lc-soft); color: var(--lc); font-family: var(--font-mincho); font-weight: 700; font-size: 1.2rem;
+}
+.t-name { font-weight: 700; line-height: 1.3; }
+.t-sub { display: block; color: var(--muted); font-size: .78rem; font-weight: 400; margin-top: 2px; }
+.tile-card .meter { margin-top: 0; }
+.tile-card .lc-meta { margin-top: -4px; }
+.quiz-card { padding: 18px; gap: 12px; cursor: default; }
+.quiz-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.7; }
+.quiz-card .row > * { flex: 1 1 140px; }
+
+/* 單元裡的課內切換 */
+.sibs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px 4px; }
+.sibs::-webkit-scrollbar { display: none; }
+.sibs button {
+  flex: none; font: inherit; font-size: .88rem; cursor: pointer; color: var(--muted);
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
+}
+.sibs button[aria-current="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; }
+
+/* 互動教學 */
+.ix { background: var(--sheet); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; display: grid; gap: 14px; }
+.ix-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ix-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 700; letter-spacing: .14em; color: var(--lc, var(--ai)); }
+.ix-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ix-hint { font-size: .78rem; color: var(--muted); text-align: right; }
+mark.hl { background: var(--ai-soft); color: var(--ai); border-radius: 4px; padding: 0 3px; }
+
+/* 示意圖：距離 */
+.scene svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.scene .terr-me { fill: var(--ai-soft); }
+.scene .terr-you { fill: var(--pencil-soft); }
+.scene .person { fill: var(--muted); }
+.scene .p-lab { font-family: var(--font-zh); font-size: 13px; font-weight: 700; fill: var(--ink); text-anchor: middle; }
+.scene .p-sub { font-family: var(--font-zh); font-size: 10px; fill: var(--muted); text-anchor: middle; }
+.scene .far { font-family: var(--font-zh); font-size: 10px; fill: var(--muted); text-anchor: middle; }
+.scene .zone { cursor: pointer; outline: none; }
+.scene .zone circle { fill: var(--sheet); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; transition: fill .2s, stroke .2s; }
+.scene .zone text { font-family: var(--font-mincho); font-size: 20px; font-weight: 700; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.scene .zone:focus-visible circle { stroke: var(--ai); stroke-width: 3; }
+.scene .zone.on circle { fill: var(--ai); stroke: var(--ai); stroke-dasharray: none; }
+.scene .zone.on text { fill: var(--sheet); }
+.scene .ray { stroke: var(--ai); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; opacity: 0; transition: opacity .2s; }
+.scene .ray.on { opacity: .8; }
+.scene-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.scene-seg button {
+  font: inherit; font-family: var(--font-ja); font-size: 1.05rem; cursor: pointer; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px;
+}
+.scene-seg button[aria-pressed="true"] { background: var(--ai); color: var(--sheet); border-color: var(--ai); }
+.scene-out { display: grid; gap: 8px; }
+.scene-out .so-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.scene-out .so-word b { font-family: var(--font-mincho); font-size: 1.9rem; line-height: 1.2; }
+.scene-out .so-word span { color: var(--muted); }
+
+/* 示意圖：拍子 */
+.mora-pair { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.mora-pair:nth-child(2) { border-top: 0; padding-top: 0; }
+.mora-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  background: none; border: 0; border-radius: 12px; padding: 6px 4px;
+}
+.mora-row .play { width: 34px; height: 34px; }
+.mora-mid { display: grid; gap: 4px; min-width: 0; }
+.beats { display: flex; flex-wrap: wrap; gap: 4px; }
+.beat {
+  width: clamp(28px, 8.4vw, 38px); height: 38px; display: grid; place-items: center; border-radius: 8px;
+  background: var(--sunk); font-family: var(--font-ja); font-size: 1.15rem;
+}
+.beat.long { background: var(--ai-soft); color: var(--ai); box-shadow: inset 0 -3px 0 var(--ai); }
+.beat.on { background: var(--ink); color: var(--paper); box-shadow: none; }
+.mora-zh { font-size: .8rem; color: var(--muted); }
+.mora-n { font-size: .78rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mora-n b { font-size: 1.1rem; color: var(--ink); }
+
+/* 價錢產生器 */
+.price { justify-items: stretch; }
+.price-top { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.price-num { font-family: var(--font-serif); font-size: clamp(2rem, 10vw, 2.6rem); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.price-num small { font-size: .5em; color: var(--muted); margin-left: 4px; }
+.price-read { margin: -6px 0 0; text-align: center; font-family: var(--font-ja); font-size: 1.25rem; line-height: 1.6; overflow-wrap: anywhere; }
+.price-read mark { background: none; color: var(--lv0); box-shadow: inset 0 -.38em 0 var(--lv0-soft); border-radius: 2px; }
+.dial { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.dcol { display: grid; gap: 4px; justify-items: stretch; text-align: center; }
+.dcol button {
+  height: 34px; font: inherit; font-size: .8rem; cursor: pointer; color: var(--muted);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 0;
+}
+.dcol b { font-size: 1.45rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.dcol small { font-size: .7rem; color: var(--muted); }
+.dcol.zero b { color: var(--line); }
+.price-presets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.price-presets button { font: inherit; font-size: .82rem; cursor: pointer; color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-variant-numeric: tabular-nums; }
+.price-presets button[aria-pressed="true"] { color: var(--ai); border-color: var(--ai); background: var(--ai-soft); }
+
+/* 句子變身、替換練習、排排看 */
+.flip .ex, .swap .ex { background: var(--paper); }
+.flip-note { margin: -4px 0 0; font-size: .85rem; color: var(--ai); }
+.flip-note:empty { display: none; }
+.swap-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 2px; font-family: var(--font-ja); font-size: 1.3rem; line-height: 2.1; }
+.swap-line rt { font-size: .45em; color: var(--muted); }
+.slot {
+  font: inherit; line-height: 1.9; color: var(--ai); cursor: pointer;
+  background: var(--ai-soft); border: 1.5px dashed var(--ai); border-radius: 10px; padding: 0 10px;
+}
+.slot rt { color: var(--ai); opacity: .8; }
+.swap-zh { margin: -6px 0 0; color: var(--muted); }
+.ix-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.b-zh { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.b-ans {
+  min-height: 60px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px;
+  border: 1.5px dashed var(--line); border-radius: 14px; background: var(--paper); transition: border-color .2s, background .2s;
+}
+.b-ans:empty::before { content: "點下面的字，照順序排成句子"; color: var(--muted); font-size: .85rem; padding-left: 6px; }
+.b-ans.ok { border-style: solid; border-color: var(--ok); background: var(--ok-soft); }
+.b-ans.bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+.b-bank { display: flex; flex-wrap: wrap; gap: 8px; }
+.tile {
+  font: inherit; font-family: var(--font-ja); font-size: 1.12rem; line-height: 1.8; color: var(--ink); cursor: pointer;
+  background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 2px 12px;
+  box-shadow: 0 2px 0 var(--line);
+}
+.tile rt { font-size: .48em; color: var(--muted); }
+.tile.used { visibility: hidden; }
+.b-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.b-msg { font-size: .9rem; font-weight: 700; }
+.b-msg.ok { color: var(--ok); }
+.b-msg.bad { color: var(--bad); }
+.b-answer { margin: 0; font-family: var(--font-ja); font-size: 1.1rem; line-height: 2; color: var(--ok); }
+.b-answer rt { font-size: .48em; }
+@media (hover: hover) {
+  .card:hover { border-color: color-mix(in srgb, var(--lc, var(--ai)) 45%, var(--line)); }
+  .resume:hover { border-color: var(--ink); opacity: .94; }
+  .sibs button:hover, .scene-seg button:hover, .tile:hover, .dcol button:hover { border-color: var(--ai); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card, .tile, .beat, .slot { transition: transform .12s, background .18s, border-color .18s, color .18s; }
+  .card:active { transform: scale(.985); }
+  .tile:active, .slot:active, .dcol button:active { transform: scale(.94); }
+  .view:not([hidden]) { animation: view-in .28s ease-out; }
+  @keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .swap-line .pop, .flip .ex.pop { animation: pop .3s ease-out; }
+  @keyframes pop { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
 </style>
 <!--HEAD-END-->
 </head>
@@ -644,7 +920,7 @@ kbd { font: inherit; font-size: .8em; border: 1px solid var(--line); border-radi
 <header>
   <div class="wrap">
     <div class="top">
-      <h1><span class="seal" aria-hidden="true">あ</span>日文<span class="accent">聽讀本</span></h1>
+      <h1><a class="brand" href="#home" aria-label="日文聽讀本・回首頁"><span class="seal" aria-hidden="true">あ</span><span>日文<span class="accent">聽讀本</span></span></a></h1>
       <div class="top-tools">
         <div class="speed" role="group" aria-label="語速">
           <button type="button" id="spd-normal" data-rate="0.9" aria-pressed="true">正常</button>
@@ -654,15 +930,6 @@ kbd { font: inherit; font-size: .8em; border: 1px solid var(--line); border-radi
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
         </button>
       </div>
-    </div>
-    <div class="bar-row">
-      <div class="tabs" role="group" aria-label="模式">
-        <button type="button" id="tab-learn" aria-pressed="true">學習</button>
-        <button type="button" id="tab-quiz" aria-pressed="false">考試</button>
-        <button type="button" id="tab-guide" aria-pressed="false">教學</button>
-      </div>
-      <label for="unit" hidden>選擇單元</label>
-      <select id="unit"></select>
     </div>
     <section class="settings" id="settings" hidden>
       <label for="voice" class="set-label">日文語音</label>
@@ -682,7 +949,11 @@ kbd { font: inherit; font-size: .8em; border: 1px solid var(--line); border-radi
 <main>
   <div class="wrap">
     <p class="warn" id="warn" hidden></p>
-    <div class="view" id="learn">
+    <nav class="crumbs" id="crumbs" aria-label="目前位置" hidden></nav>
+    <div class="view" id="v-home" hidden></div>
+    <div class="view" id="v-hub" hidden></div>
+    <div class="view" id="v-learn">
+    <nav class="sibs" id="sibs" aria-label="這一課的單元"></nav>
     <div class="unit-head">
       <div class="title-block">
         <span class="eyebrow" id="unit-eyebrow"></span>
@@ -714,13 +985,13 @@ kbd { font: inherit; font-size: .8em; border: 1px solid var(--line); border-radi
     <p class="hint legend" id="cho-legend"><span class="eg">せん<span class="cho">せ<b>い</b></span></span><span>畫底線的是長音，藍字代表前一個音拉長一拍</span></p>
     <div class="list" id="list"></div>
     <div class="nav">
-      <button type="button" id="prev"><small>‹ 上一單元</small><span id="prev-name"></span></button>
-      <button type="button" id="next"><small>下一單元 ›</small><span id="next-name"></span></button>
+      <button type="button" id="prev"><small>‹ 上一個</small><span id="prev-name"></span></button>
+      <button type="button" id="next"><small>下一個 ›</small><span id="next-name"></span></button>
     </div>
     <p class="tip" id="learn-tip">點任一行就會念出日文。沒有聲音的話，請確認手機沒有開靜音。</p>
     </div>
-    <div class="view" id="quiz" hidden></div>
-    <div class="view" id="guide" hidden></div>
+    <div class="view" id="v-quiz" hidden></div>
+    <div class="view" id="v-guide" hidden></div>
   </div>
 </main>
 
@@ -1679,13 +1950,13 @@ const GUIDES = [
     blocks: [
       { t: "p", text: "日文的每個假名大約念一拍。「長音」就是把某個音拉長，多念一拍。\n負責拉長的那個假名不另外發音，只是把前面的母音延長。" },
       { t: "h", text: "長短不同，意思就不同" },
-      { t: "pairs", items: [
+      { t: "mora", pairs: [
         [{ ja: "おばさん", zh: "阿姨" }, { ja: "おばあさん", zh: "奶奶" }],
         [{ ja: "おじさん", zh: "叔叔" }, { ja: "おじいさん", zh: "爺爺" }],
         [{ ja: "ビル", zh: "大樓" }, { ja: "ビール", zh: "啤酒" }],
         [{ ja: "ゆき", zh: "雪" }, { ja: "ゆうき", zh: "勇氣" }],
       ] },
-      { t: "tip", text: "左右兩個都點來聽聽看，有長音的那個會多拖一拍。" },
+      { t: "tip", text: "一格就是一拍。點一下會邊念邊亮格子：有長音的那個多一格，念的時候也要多拖一拍。" },
       { t: "h", text: "怎麼看出長音" },
       { t: "rules", items: [
         { rule: "あ段 ＋ あ", ja: "おかあさん", zh: "媽媽" },
@@ -1715,6 +1986,12 @@ const GUIDES = [
         { ja: "N1", zh: "主題（誰）", v: true }, { ja: "は", zh: "助詞，念 wa" },
         { ja: "N2", zh: "內容（是什麼）", v: true }, { ja: "です", zh: "是（禮貌）" },
       ] },
+      { t: "swap", zh: "{0}是{2}。", slots: [
+        [{ ja: "わたし", zh: "我" }, { ja: "ミラーさん", zh: "米勒先生" }, { ja: "あの {人|ひと}", zh: "那個人" }, { ja: "{山田|やまだ}さん", zh: "山田先生" }],
+        "は ",
+        [{ ja: "{学生|がくせい}", zh: "學生" }, { ja: "{会社員|かいしゃいん}", zh: "公司職員" }, { ja: "{先生|せんせい}", zh: "老師" }, { ja: "{医者|いしゃ}", zh: "醫生" }, { ja: "エンジニア", zh: "工程師" }],
+        "です。",
+      ] },
       { t: "h", text: "一個字一個字看" },
       { t: "break", words: [
         { ja: "わたし", zh: "我" }, { ja: "は", zh: "（主題）" }, { ja: "{学生|がくせい}", zh: "學生" }, { ja: "です", zh: "是" },
@@ -1728,6 +2005,10 @@ const GUIDES = [
         { ja: "ワンさんは {医者|いしゃ}です。", zh: "王先生是醫生。" },
       ] },
       { t: "p", text: "大家都知道在說誰的時候，「わたしは」常常省略，直接說「{学生|がくせい}です」就可以。" },
+      { t: "build", items: [
+        { zh: "我是學生。", tiles: ["わたし", "は", "{学生|がくせい}", "です。"] },
+        { zh: "米勒先生是公司職員。", tiles: ["ミラーさん", "は", "{会社員|かいしゃいん}", "です。"] },
+      ] },
       { t: "quiz", items: [
         { q: "「我是學生」日文怎麼說？", ja: true, options: ["わたしは がくせいです。", "がくせいは わたしです。", "わたしです がくせい。"], answer: 0, why: "順序是 N1（わたし）は N2（がくせい）です。" },
         { q: "助詞「は」在句子裡念什麼？", options: ["ha", "wa"], answer: 1, why: "當助詞的「は」念 wa。" },
@@ -1742,6 +2023,10 @@ const GUIDES = [
       { t: "formula", parts: [
         { ja: "N1", zh: "主題（誰）", v: true }, { ja: "は", zh: "助詞，念 wa" },
         { ja: "N2", zh: "內容", v: true }, { ja: "じゃ ありません", zh: "不是" },
+      ] },
+      { t: "flip", items: [
+        { label: "肯定", ja: "わたしは {先生|せんせい}[[です]]。", zh: "我是老師。" },
+        { label: "否定", ja: "わたしは {先生|せんせい}[[じゃ ありません]]。", zh: "我不是老師。", note: "です → じゃ ありません" },
       ] },
       { t: "h", text: "肯定和否定比一比" },
       { t: "pairs", items: [
@@ -1758,6 +2043,10 @@ const GUIDES = [
         { ja: "いいえ、{学生|がくせい}じゃ ありません。{会社員|かいしゃいん}です。", zh: "不，不是學生，是公司職員。" },
       ] },
       { t: "tip", text: "說完「不是」以後，接著說出正確的答案，聽起來會更自然，就像最後一句例句。" },
+      { t: "build", items: [
+        { zh: "我不是老師。", tiles: ["わたし", "は", "{先生|せんせい}", "じゃ", "ありません。"] },
+        { zh: "山田先生不是學生。", tiles: ["{山田|やまだ}さん", "は", "{学生|がくせい}", "じゃ ありません。"] },
+      ] },
       { t: "quiz", items: [
         { q: "「我不是老師」日文怎麼說？", ja: true, options: ["わたしは せんせいじゃ ありません。", "わたしは せんせいです。", "わたしは せんせいですか。"], answer: 0 },
         { q: "寫文章、比較正式的時候用哪一個？", ja: true, options: ["じゃ ありません", "では ありません"], answer: 1, why: "「では ありません」比較正式；「じゃ」是口語。" },
@@ -1772,6 +2061,12 @@ const GUIDES = [
       { t: "formula", parts: [
         { ja: "N1", zh: "主題（誰）", v: true }, { ja: "は", zh: "助詞，念 wa" },
         { ja: "N2", zh: "內容", v: true }, { ja: "ですか", zh: "是～嗎？" },
+      ] },
+      { t: "flip", items: [
+        { label: "肯定", ja: "ミラーさんは アメリカ{人|じん}です。", zh: "米勒先生是美國人。" },
+        { label: "疑問", ja: "ミラーさんは アメリカ{人|じん}です[[か]]。", zh: "米勒先生是美國人嗎？", note: "句尾加「か」，語調往上揚" },
+        { label: "回答・是", ja: "[[はい]]、アメリカ{人|じん}です。", zh: "是的，是美國人。" },
+        { label: "回答・不是", ja: "[[いいえ]]、アメリカ{人|じん}[[じゃ ありません]]。", zh: "不，不是美國人。" },
       ] },
       { t: "pairs", items: [
         [{ ja: "{学生|がくせい}です。", zh: "是學生。" }, { ja: "{学生|がくせい}ですか。", zh: "是學生嗎？" }],
@@ -1790,6 +2085,10 @@ const GUIDES = [
         { ja: "テレーザちゃんは {何歳|なんさい}ですか。\n……9{歳|さい}です。", zh: "泰瑞莎小妹妹幾歲？\n……9 歲。", say: "テレーザちゃんは、なんさいですか。きゅうさいです。" },
       ] },
       { t: "tip", text: "有疑問詞的問句不能用「はい」「いいえ」回答，要直接說答案，例如「ワットさんです」。" },
+      { t: "build", items: [
+        { zh: "你是學生嗎？", tiles: ["あなた", "は", "{学生|がくせい}", "です", "か。"] },
+        { zh: "米勒先生是美國人嗎？", tiles: ["ミラーさん", "は", "アメリカ{人|じん}", "ですか。"] },
+      ] },
       { t: "quiz", items: [
         { q: "把「ミラーさんは がくせいです」改成問句：", ja: true, options: ["ミラーさんは がくせいですか。", "ミラーさんは がくせいじゃ ありません。", "ミラーさんか がくせいです。"], answer: 0 },
         { q: "別人問「あなたは がくせいですか」，你是學生，要怎麼回答？", ja: true, options: ["はい、がくせいです。", "いいえ、がくせいです。", "はい、がくせいじゃ ありません。"], answer: 0 },
@@ -1804,6 +2103,10 @@ const GUIDES = [
       { t: "formula", parts: [
         { ja: "N1", zh: "主題（誰）", v: true }, { ja: "も", zh: "也" },
         { ja: "N2", zh: "內容", v: true }, { ja: "です", zh: "是（禮貌）" },
+      ] },
+      { t: "flip", title: "「は」換成「も」", items: [
+        { label: "第一個人", ja: "ミラーさん[[は]] {会社員|かいしゃいん}です。", zh: "米勒先生是公司職員。" },
+        { label: "第二個人", ja: "グプタさん[[も]] {会社員|かいしゃいん}です。", zh: "古普塔先生也是公司職員。", note: "內容跟前面一樣，所以「は」換成「も」" },
       ] },
       { t: "h", text: "「は」和「も」比一比" },
       { t: "pairs", items: [
@@ -1827,6 +2130,10 @@ const GUIDES = [
         { ja: "ミラーさんは {学生|がくせい}じゃ ありません。\nわたしも {学生|がくせい}じゃ ありません。", zh: "米勒先生不是學生。\n我也不是學生。" },
         { ja: "わたしは たいわん{人|じん}です。\nリンさんも たいわん{人|じん}です。", zh: "我是台灣人。\n林同學也是台灣人。" },
       ] },
+      { t: "build", items: [
+        { zh: "我也是學生。", tiles: ["わたし", "も", "{学生|がくせい}", "です。"] },
+        { zh: "山田先生也是老師嗎？", tiles: ["{山田|やまだ}さん", "も", "{先生|せんせい}", "ですか。"] },
+      ] },
       { t: "quiz", items: [
         { q: "「我也是學生」日文怎麼說？", ja: true, options: ["わたしも がくせいです。", "わたしは がくせいです。", "わたしはも がくせいです。"], answer: 0, why: "「也」用「も」，而且要取代「は」。" },
         { q: "別人問「カリナさんも がくせいですか」，但卡莉娜其實是公司職員，要怎麼回答？", ja: true, options: ["いいえ、カリナさんは かいしゃいんです。", "はい、カリナさんも かいしゃいんです。", "いいえ、カリナさんも かいしゃいんです。"], answer: 0, why: "回答「いいえ」時，「も」要改回「は」。" },
@@ -1838,6 +2145,11 @@ const GUIDES = [
     id: "kosoa", group: "第2課", title: "こ・そ・あ 指示詞", sub: "これ／それ／あれ、この／その／あの",
     blocks: [
       { t: "p", text: "日文用「距離」來選指示詞：\n・離「我」（說話的人）近 → こ\n・離「你」（聽的人）近 → そ\n・離我們兩個都遠 → あ" },
+      { t: "scene", words: [
+        { k: "ko", ja: "これ", zh: "這個", desc: "東西在我這邊", ex: { ja: "これは {本|ほん}です。", zh: "這是書。" } },
+        { k: "so", ja: "それ", zh: "那個", desc: "東西在你那邊", ex: { ja: "それは {辞書|じしょ}ですか。", zh: "那是字典嗎？" } },
+        { k: "a", ja: "あれ", zh: "那個（遠的）", desc: "離我們兩個都遠", ex: { ja: "あれは {時計|とけい}です。", zh: "那是時鐘。" } },
+      ] },
       { t: "rules", items: [
         { rule: "こ（近）", ja: "これ", zh: "這個（東西）" },
         { rule: "そ（中）", ja: "それ", zh: "那個（你那邊的）" },
@@ -1865,6 +2177,10 @@ const GUIDES = [
         { ja: "これは {何|なん}ですか。", zh: "這是什麼？" },
         { ja: "あれは わたしの かばんです。", zh: "那是我的包包。" },
       ] },
+      { t: "build", items: [
+        { zh: "這本書是我的。", tiles: ["この", "{本|ほん}", "は", "わたしの", "です。"] },
+        { zh: "那是什麼？（東西在你那邊）", tiles: ["それ", "は", "{何|なん}", "ですか。"] },
+      ] },
       { t: "quiz", items: [
         { q: "朋友手上拿著一本書，你想問「那是什麼？」", ja: true, options: ["それは なんですか。", "これは なんですか。", "あれは なんですか。"], answer: 0, why: "東西在聽的人那邊，用「それ」。" },
         { q: "「這把傘是我的」怎麼說？", ja: true, options: ["この かさは わたしのです。", "これ かさは わたしのです。", "この は かさ わたしのです。"], answer: 0, why: "後面要接名詞，用「この」。" },
@@ -1878,6 +2194,11 @@ const GUIDES = [
       { t: "p", text: "「の」放在兩個名詞中間，把它們連起來：N1 の N2。\n第2課的「の」有兩種意思，還有一種省略的說法。" },
       { t: "formula", parts: [
         { ja: "N1", zh: "誰的／什麼的", v: true }, { ja: "の", zh: "的" }, { ja: "N2", zh: "東西", v: true },
+      ] },
+      { t: "swap", zh: "{0}的{2}", slots: [
+        [{ ja: "わたし", zh: "我" }, { ja: "ミラーさん", zh: "米勒先生" }, { ja: "{先生|せんせい}", zh: "老師" }, { ja: "サントスさん", zh: "山多斯先生" }],
+        "の ",
+        [{ ja: "{本|ほん}", zh: "書" }, { ja: "かさ", zh: "傘" }, { ja: "かばん", zh: "包包" }, { ja: "{時計|とけい}", zh: "手錶" }],
       ] },
       { t: "h", text: "① 所屬：誰的" },
       { t: "ex", items: [
@@ -1905,6 +2226,10 @@ const GUIDES = [
         { ja: "この かぎは だれのですか。\n……わたしのです。", zh: "這把鑰匙是誰的？\n……是我的。" },
         { ja: "これは ミラーさんのですか。\n……いいえ、ミラーさんのじゃ ありません。", zh: "這是米勒先生的嗎？\n……不，不是米勒先生的。" },
       ] },
+      { t: "build", items: [
+        { zh: "這是我的傘。", tiles: ["これ", "は", "わたし", "の", "かさ", "です。"] },
+        { zh: "這是日文的書。", tiles: ["これ", "は", "{日本語|にほんご}", "の", "{本|ほん}", "です。"] },
+      ] },
       { t: "quiz", items: [
         { q: "「コンピューターの ざっし」的「の」是什麼意思？", options: ["誰的（所屬）", "內容、種類（關於電腦的雜誌）"], answer: 1 },
         { q: "「這把鑰匙是誰的？」怎麼說？", ja: true, options: ["この かぎは だれのですか。", "この かぎは だれですか。", "この だれの かぎですか。"], answer: 0, why: "「誰的」是「だれの」，後面的名詞已經說過可以省略。" },
@@ -1927,6 +2252,9 @@ const GUIDES = [
         { ja: "それは ボールペンですか、シャープペンシルですか。\n……シャープペンシルです。", zh: "那是原子筆還是自動鉛筆？\n……是自動鉛筆。" },
         { ja: "これは {本|ほん}ですか、{雑誌|ざっし}ですか。\n……{本|ほん}です。", zh: "這是書還是雜誌？\n……是書。" },
         { ja: "これは 「い」ですか、「り」ですか。\n……「り」です。", zh: "這是「い」還是「り」？\n……是「り」。", say: "これは、いですか、りですか。りです。" },
+      ] },
+      { t: "build", items: [
+        { zh: "那是自動鉛筆還是原子筆？", tiles: ["それ", "は", "シャープペンシル", "ですか、", "ボールペン", "ですか。"] },
       ] },
       { t: "quiz", items: [
         { q: "「這是原子筆還是自動鉛筆？」怎麼說？", ja: true, options: ["これは ボールペンですか、シャープペンシルですか。", "これは ボールペンと シャープペンシルですか。", "これは ボールペンですか。シャープペンシルです。"], answer: 0 },
@@ -1956,6 +2284,10 @@ const GUIDES = [
         [{ ja: "これは ボールペンですか。\n……はい、そうです。", zh: "這是原子筆嗎？\n……是的。" }, { ja: "この {傘|かさ}は ミラーさんのですか。\n……いいえ、{違|ちが}います。", zh: "這把傘是米勒先生的嗎？\n……不，不是。" }],
       ] },
       { t: "tip", text: "「そうですか。」句尾語調往下，是「這樣啊」（聽到新消息的反應），不是在問問題。" },
+      { t: "build", items: [
+        { zh: "這是誰的包包？", tiles: ["これ", "は", "だれの", "かばん", "ですか。"] },
+        { zh: "那是什麼的雜誌？", tiles: ["それ", "は", "{何|なん}の", "{雑誌|ざっし}", "ですか。"] },
+      ] },
       { t: "quiz", items: [
         { q: "「那是什麼的鑰匙？」怎麼說？", ja: true, options: ["それは なんの かぎですか。", "それは だれの かぎですか。", "それは なんですか かぎ。"], answer: 0 },
         { q: "別人問「これは テレビですか」，是的話最簡單的回答？", ja: true, options: ["はい、そうです。", "はい、ちがいます。", "そうですか。"], answer: 0 },
@@ -1967,6 +2299,12 @@ const GUIDES = [
     id: "koko", group: "第3課", title: "ここ・そこ・あそこ・どこ", sub: "場所的指示詞：ここは 食堂です／トイレは あそこです",
     blocks: [
       { t: "p", text: "第2課的 これ／それ／あれ 指「東西」；第3課的 ここ／そこ／あそこ 指「地方」。\n用法一樣看距離：離我近 こ、離你近 そ、兩個人都遠 あ、問哪裡 ど。" },
+      { t: "scene", words: [
+        { k: "ko", ja: "ここ", zh: "這裡", desc: "我在的地方", ex: { ja: "ここは {食堂|しょくどう}です。", zh: "這裡是餐廳。" } },
+        { k: "so", ja: "そこ", zh: "那裡", desc: "你在的地方", ex: { ja: "そこは {受付|うけつけ}です。", zh: "那裡是服務台。" } },
+        { k: "a", ja: "あそこ", zh: "那裡（遠的）", desc: "離我們兩個都遠", ex: { ja: "トイレは あそこです。", zh: "廁所在那裡。" } },
+        { k: "do", ja: "どこ", zh: "哪裡", desc: "問地方", ex: { ja: "トイレは どこですか。", zh: "廁所在哪裡？" } },
+      ] },
       { t: "rules", items: [
         { rule: "こ（近）", ja: "ここ", zh: "這裡" },
         { rule: "そ（中）", ja: "そこ", zh: "那裡（你那邊）" },
@@ -1995,6 +2333,10 @@ const GUIDES = [
         { ja: "{食堂|しょくどう}は どこですか。\n……{地下|ちか}です。", zh: "餐廳在哪裡？\n……在地下室。" },
       ] },
       { t: "tip", text: "回答可以是 ここ／そこ／あそこ，也可以直接說地方：會議室、二樓、地下。\n「…階」的念法：1階 いっかい、3階 さんがい、6階 ろっかい、8階 はっかい、幾樓＝なんがい。" },
+      { t: "build", items: [
+        { zh: "廁所在哪裡？", tiles: ["トイレ", "は", "どこ", "ですか。"] },
+        { zh: "電梯在那裡（遠的）。", tiles: ["エレベーター", "は", "あそこ", "です。"] },
+      ] },
       { t: "quiz", items: [
         { q: "「廁所在哪裡？」怎麼說？", ja: true, options: ["トイレは どこですか。", "どこは トイレですか。", "トイレは なんですか。"], answer: 0 },
         { q: "「這裡是教室」怎麼說？", ja: true, options: ["ここは きょうしつです。", "これは きょうしつです。", "きょうしつは ここです。"], answer: 0, why: "地方用「ここ」；「きょうしつは ここです」是「教室在這裡」。" },
@@ -2006,6 +2348,12 @@ const GUIDES = [
     id: "kochira", group: "第3課", title: "こちら・そちら・あちら・どちら", sub: "禮貌說法、方向，以及問國家、公司",
     blocks: [
       { t: "p", text: "こちら／そちら／あちら／どちら 有兩個意思：\n① 方向：這邊、那邊、哪邊\n② ここ／そこ／あそこ／どこ 的禮貌說法（店員、服務台常用）" },
+      { t: "scene", words: [
+        { k: "ko", ja: "こちら", zh: "這邊", desc: "ここ 的禮貌說法", ex: { ja: "こちらは {会議室|かいぎしつ}です。", zh: "這邊是會議室。" } },
+        { k: "so", ja: "そちら", zh: "那邊", desc: "そこ 的禮貌說法", ex: { ja: "{受付|うけつけ}は そちらです。", zh: "服務台在那邊。" } },
+        { k: "a", ja: "あちら", zh: "那邊（遠的）", desc: "あそこ 的禮貌說法", ex: { ja: "エレベーターは あちらです。", zh: "電梯在那邊。" } },
+        { k: "do", ja: "どちら", zh: "哪邊", desc: "どこ 的禮貌說法", ex: { ja: "お{国|くに}は どちらですか。", zh: "您是哪國人？" } },
+      ] },
       { t: "rules", items: [
         { rule: "ここ → ", ja: "こちら", zh: "這邊" },
         { rule: "そこ → ", ja: "そちら", zh: "那邊" },
@@ -2029,6 +2377,10 @@ const GUIDES = [
         { ja: "うちは どちらですか。\n……{大阪|おおさか}です。", zh: "您家在哪裡？\n……大阪。" },
       ] },
       { t: "tip", text: "問別人的國家加「お」：お国；問別人的家也可以說「お宅（おたく）」。說自己的時候不加。" },
+      { t: "build", items: [
+        { zh: "您是哪國人？（禮貌）", tiles: ["お{国|くに}", "は", "どちら", "ですか。"] },
+        { zh: "電梯在那邊。（禮貌）", tiles: ["エレベーター", "は", "あちら", "です。"] },
+      ] },
       { t: "quiz", items: [
         { q: "禮貌地問「您是哪國人？」", ja: true, options: ["おくには どちらですか。", "おくには どこの ですか。", "おくには なんですか。"], answer: 0 },
         { q: "「こちら」是哪一個的禮貌說法？", ja: true, options: ["ここ", "そこ", "あそこ"], answer: 0 },
@@ -2043,6 +2395,13 @@ const GUIDES = [
       { t: "formula", parts: [
         { ja: "どこの", zh: "哪裡的" }, { ja: "N", zh: "東西", v: true }, { ja: "ですか", zh: "？" },
       ] },
+      { t: "swap", zh: "這是{1}的{3}。", slots: [
+        "これは ",
+        [{ ja: "{日本|にほん}", zh: "日本" }, { ja: "イタリア", zh: "義大利" }, { ja: "フランス", zh: "法國" }, { ja: "スイス", zh: "瑞士" }],
+        "の ",
+        [{ ja: "ワイン", zh: "葡萄酒" }, { ja: "{時計|とけい}", zh: "手錶" }, { ja: "ネクタイ", zh: "領帶" }, { ja: "{靴|くつ}", zh: "鞋子" }],
+        "です。",
+      ] },
       { t: "ex", items: [
         { ja: "それは どこの {靴|くつ}ですか。\n……イタリアの {靴|くつ}です。", zh: "那是哪裡的鞋子？\n……義大利的鞋子。" },
         { ja: "これは どこの カメラですか。\n……{日本|にほん}の カメラです。", zh: "這是哪裡的相機？\n……日本的相機。" },
@@ -2054,6 +2413,10 @@ const GUIDES = [
         { rule: "何の（內容）", ja: "{何|なん}の {本|ほん}ですか。", zh: "什麼（內容）的書？" },
         { rule: "だれの（主人）", ja: "だれの {本|ほん}ですか。", zh: "誰的書？" },
         { rule: "どこの（產地）", ja: "どこの {本|ほん}ですか。", zh: "哪裡（哪國、哪家）的書？" },
+      ] },
+      { t: "build", items: [
+        { zh: "這是哪裡的葡萄酒？", tiles: ["これ", "は", "どこの", "ワイン", "ですか。"] },
+        { zh: "是義大利的。", tiles: ["イタリア", "の", "です。"] },
       ] },
       { t: "quiz", items: [
         { q: "想問「這是哪國做的錶？」", ja: true, options: ["これは どこの とけいですか。", "これは だれの とけいですか。", "これは なんの とけいですか。"], answer: 0 },
@@ -2071,6 +2434,7 @@ const GUIDES = [
       ] },
       { t: "h", text: "百・千・萬" },
       { t: "p", text: "100＝ひゃく、1,000＝せん、10,000＝いちまん。\n日文跟中文一樣是「萬」進位：188,000＝18萬8千＝じゅうはちまん はっせん。" },
+      { t: "price", start: 18600, presets: [300, 600, 800, 1500, 3000, 8000, 18600, 188000] },
       { t: "h", text: "要注意的念法（音變）" },
       { t: "rules", items: [
         { rule: "300", ja: "さんびゃく", zh: "ひゃく → びゃく" },
@@ -2095,6 +2459,10 @@ const GUIDES = [
       { t: "ex", items: [
         { ja: "すみません。その ワインを {見|み}せて ください。", zh: "不好意思，請讓我看看那瓶葡萄酒。" },
         { ja: "じゃ、これを ください。", zh: "那麼，請給我這個。" },
+      ] },
+      { t: "build", items: [
+        { zh: "這條領帶多少錢？", tiles: ["この", "ネクタイ", "は", "いくら", "ですか。"] },
+        { zh: "請給我這個。", tiles: ["これ", "を", "ください。"] },
       ] },
       { t: "quiz", items: [
         { q: "「600」怎麼念？", ja: true, options: ["ろっぴゃく", "ろくひゃく", "ろくびゃく"], answer: 0 },
@@ -2373,18 +2741,6 @@ const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const EXTRA_TAG = '<span class="tag">補充</span>';
 
-UNIT_GROUPS.forEach((g) => {
-  const og = document.createElement("optgroup");
-  og.label = g;
-  UNITS.filter((u) => u.group === g).forEach((u) => {
-    const o = document.createElement("option");
-    o.value = u.id;
-    o.textContent = u.group === "基礎" ? u.title : g + "・" + u.short;
-    og.appendChild(o);
-  });
-  $("unit").appendChild(og);
-});
-
 let mode = ["both", "zh", "ja"].includes(store.get("mode")) ? store.get("mode") : "both";
 const MODE_HINT = {
   zh: "先看中文想想日文怎麼說，點一下翻開並播放。",
@@ -2456,7 +2812,7 @@ function lvChips(counts, rerender) {
 function updateLvFilter() {
   const bar = $("lvbar");
   const u = currentUnit;
-  if (!u || !u.items || $("learn").hidden) return;
+  if (!u || !u.items || $("v-learn").hidden) return;
   const counts = [0, 0, 0];
   u.items.filter(passExtra).forEach((it) => { counts[getLv(keyOf(u, it))]++; });
   const old = bar.querySelector(".lv-filter");
@@ -2531,9 +2887,11 @@ async function writeOnce(body) {
 // 熟練度從帳號載入或被其他裝置改了之後，更新畫面
 function refreshProfViews(initial) {
   document.querySelectorAll(".item[data-key]").forEach(paintLv);
+  if (!$("v-home").hidden) { renderHome(); return; }
+  if (!$("v-hub").hidden && currentLesson) { renderHub(currentLesson); return; }
   if (!$("detail").hidden) { paintDetailLv(); updateLvFilter(); return; }
-  if (initial && !$("learn").hidden && currentUnit && currentUnit.items) { render(location.hash.slice(1)); return; }
-  if (!$("quiz").hidden && $("q-start")) { renderSetup(); return; }
+  if (initial && !$("v-learn").hidden && currentUnit && currentUnit.items) { render(location.hash.slice(1)); return; }
+  if (!$("v-quiz").hidden && $("q-start")) { renderSetup(); return; }
   updateLvFilter();
 }
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), ms))]);
@@ -2839,8 +3197,19 @@ $("reveal-all").addEventListener("click", () => {
 
 function renderUnit(idx) {
   const unit = currentUnit = UNITS[idx];
-  $("unit").value = unit.id;
-  $("unit-title").textContent = unit.title;
+  const L = lessonOf(unit.group);
+  $("unit-title").textContent = unit.short;
+  const sibs = $("sibs");
+  sibs.innerHTML = "";
+  sibs.className = "sibs " + L.cls;
+  L.units.forEach((u) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = u.short;
+    b.setAttribute("aria-current", String(u === unit));
+    b.addEventListener("click", () => go(u.id));
+    sibs.appendChild(b);
+  });
   const list = $("list");
   list.innerHTML = "";
   if (unit.sections) {
@@ -2884,12 +3253,13 @@ function renderUnit(idx) {
     items.forEach((it) => list.appendChild(itemRow(it, unit, true)));
   }
   $("unit-eyebrow").textContent = unit.group + "・" + $("unit-count").textContent;
-  $("prev").disabled = idx === 0;
-  $("next").disabled = idx === UNITS.length - 1;
-  $("prev-name").textContent = idx > 0 ? UNITS[idx - 1].title : "";
-  $("next-name").textContent = idx < UNITS.length - 1 ? UNITS[idx + 1].title : "";
-  $("prev").onclick = () => go(UNITS[idx - 1].id);
-  $("next").onclick = () => go(UNITS[idx + 1].id);
+  const k = L.units.indexOf(unit), pu = L.units[k - 1], nu = L.units[k + 1];
+  $("prev").disabled = !pu;
+  $("prev-name").textContent = pu ? pu.short : "";
+  $("prev").onclick = () => go(pu.id);
+  $("next").querySelector("small").textContent = nu ? "下一個 ›" : (L.guides.length ? "看文法教學 ›" : "回到" + L.no + " ›");
+  $("next-name").textContent = nu ? nu.short : (L.guides.length ? L.guides[0].title : L.zh);
+  $("next").onclick = () => go(nu ? nu.id : (L.guides.length ? "guide-" + L.guides[0].id : "c-" + L.id));
   store.set("unit", unit.id);
   $("cho-legend").hidden = unit.grid === "kana" || unit.grid === "kata";
   $("extra-switch").hidden = !(unit.items || []).some((it) => it.extra);
@@ -2912,6 +3282,7 @@ const quiz = {
   qs: [], i: 0, right: [], wrong: [],
   kanaSecs: new Set((store.get("quizKana") || "清音").split(",").filter((x) => ["清音", "濁音・半濁音", "拗音", "外來語特殊音"].includes(x))),
   script: store.get("quizScript") === "kata" ? "kata" : "kana",
+  from: null,
 };
 if (!quiz.kanaSecs.size) quiz.kanaSecs.add("清音");
 if (!quiz.units.size) quiz.units.add("kana");
@@ -2939,10 +3310,11 @@ function saveQuiz() {
 
 function renderSetup() {
   saveQuiz();
-  const box = $("quiz");
+  const box = $("v-quiz");
   const isWrite = quiz.type === "write";
   box.innerHTML =
-    '<div class="unit-head"><h2>出考卷</h2></div>' +
+    '<div class="unit-head"><div class="title-block"><span class="eyebrow">' + (quiz.from ? esc(lessonOf(LESSONS.find((L) => L.id === quiz.from).group).no) + "・" : "") + "測驗</span>" +
+    "<h2>" + (quiz.from ? "考這一課" : "綜合測驗") + "</h2></div></div>" +
     '<section class="panel"><h3>題型</h3><div id="q-type"></div></section>' +
     (isWrite
       ? '<section class="panel"><h3>五十音範圍</h3><div id="q-script"></div><div id="q-kana"></div>' +
@@ -3060,7 +3432,7 @@ function startQuiz() {
 
 function renderQuestion() {
   if (quiz.qs[quiz.i].type === "write") return renderWrite();
-  const box = $("quiz");
+  const box = $("v-quiz");
   const { q, type, field, opts } = quiz.qs[quiz.i];
   const total = quiz.qs.length;
   let prompt = "";
@@ -3110,7 +3482,7 @@ function answer(o, btn, btns) {
   const token = quiz.token = {};
   // 答對：念完正確答案後自動下一題；答錯：停下來讓你看清楚
   speak(q.say, null, () => {
-    if (ok && quiz.token === token && !$("quiz").hidden && $("q-next")) setTimeout(() => {
+    if (ok && quiz.token === token && !$("v-quiz").hidden && $("q-next")) setTimeout(() => {
       if (quiz.token === token && $("q-next")) $("q-next").click();
     }, 350);
   });
@@ -3141,7 +3513,7 @@ function showResult() {
   const isWrite = quiz.qs.length && quiz.qs[0].type === "write";
   const wrongUp = keyed(quiz.wrong).filter((k) => getLv(k) > 0);
   const rightUp = keyed(quiz.right).filter((k) => getLv(k) < 2);
-  const box = $("quiz");
+  const box = $("v-quiz");
   box.innerHTML =
     '<div class="unit-head"><h2>成績</h2></div>' +
     '<section class="prompt"><div class="score">' + quiz.right.length + '<small> / ' + done + "</small></div>" +
@@ -3300,7 +3672,7 @@ let activePad = null;
 window.addEventListener("resize", () => { if (activePad) activePad.fit(); });
 
 function renderWrite() {
-  const box = $("quiz");
+  const box = $("v-quiz");
   const { q } = quiz.qs[quiz.i];
   const total = quiz.qs.length;
   box.innerHTML =
@@ -3455,7 +3827,13 @@ function guideBlock(bl) {
       b.insertAdjacentHTML("afterbegin", '<span class="rule">' + esc(r.rule) + "</span>");
       el.appendChild(b);
     });
-  } else if (bl.t === "quiz") {
+  } else if (bl.t === "scene") sceneBlock(el, bl);
+  else if (bl.t === "mora") moraBlock(el, bl);
+  else if (bl.t === "price") priceBlock(el, bl);
+  else if (bl.t === "flip") flipBlock(el, bl);
+  else if (bl.t === "swap") swapBlock(el, bl);
+  else if (bl.t === "build") buildBlock(el, bl);
+  else if (bl.t === "quiz") {
     el.className = "panel g-quiz";
     renderGuideQuiz(el, bl.items);
   }
@@ -3520,61 +3898,19 @@ function renderGuideQuiz(box, items) {
 }
 
 function renderGuide(id) {
-  const box = $("guide");
+  const box = $("v-guide");
   box.innerHTML = "";
   if (id === "en-shu") { renderEnglish(); return; }
-  const idx = GUIDES.findIndex((g) => g.id === id);
-  if (idx < 0) {
-    // 目錄
-    box.innerHTML =
-      '<div class="unit-head"><div class="title-block"><span class="eyebrow">教學</span><h2>教學</h2></div></div>' +
-      '<p class="hint">日文文法從長音開始，一課一課看下去。每課最後都有小練習。</p>';
-    let list = null;
-    GUIDES.forEach((g, i) => {
-      if (i === 0 || GUIDES[i - 1].group !== g.group) {
-        const h = document.createElement("h3");
-        h.className = "g-group";
-        h.textContent = "日文文法・" + g.group;
-        box.appendChild(h);
-        list = document.createElement("div");
-        list.className = "guide-list";
-        box.appendChild(list);
-      }
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "guide-card";
-      b.innerHTML = '<span class="g-num">' + (i + 1) + '</span><span class="g-txt"><b>' + esc(g.title) + "</b><small>" + toRuby(g.sub) + "</small></span>" +
-        '<span class="chev">' + CHEVRON + "</span>";
-      b.addEventListener("click", () => go("guide-" + g.id));
-      list.appendChild(b);
-    });
-    // 英文口語報告
-    const enHead = document.createElement("h3");
-    enHead.className = "g-group";
-    enHead.textContent = "英文口語報告";
-    box.appendChild(enHead);
-    const enList = document.createElement("div");
-    enList.className = "guide-list";
-    const eb = document.createElement("button");
-    eb.type = "button";
-    eb.className = "guide-card en-card";
-    eb.innerHTML = '<span class="g-num">EN</span><span class="g-txt"><b>Zero Waste Shu（我的部分）</b>' +
-      "<small>Speaker 1・Slide 1–5・逐句跟讀、重點單字、發音技巧、上台演練</small></span>" +
-      '<span class="chev">' + CHEVRON + "</span>";
-    eb.addEventListener("click", () => go("guide-en-shu"));
-    enList.appendChild(eb);
-    box.appendChild(enList);
-    return;
-  }
-  const g = GUIDES[idx];
+  const g = GUIDES.find((x) => x.id === id);
+  const L = lessonOf(g.group);
+  const idx = L.guides.indexOf(g);
+  box.className = "view " + L.cls;
   const head = document.createElement("div");
   head.className = "g-head";
   head.innerHTML =
-    '<button type="button" class="link g-back">‹ 教學目錄</button>' +
-    '<span class="eyebrow">教學・' + esc(g.group) + "・" + (idx + 1) + " / " + GUIDES.length + "</span>" +
+    '<span class="eyebrow">' + esc(g.group) + "・文法 " + (idx + 1) + " / " + L.guides.length + "</span>" +
     "<h2>" + esc(g.title) + "</h2>" +
     '<p class="g-sub">' + toRuby(g.sub) + "</p>";
-  head.querySelector(".g-back").addEventListener("click", () => go("guide"));
   box.appendChild(head);
   g.blocks.forEach((bl) => box.appendChild(guideBlock(bl)));
   const nav = document.createElement("div");
@@ -3583,11 +3919,12 @@ function renderGuide(id) {
     '<button type="button" id="g-prev"><small>‹ 上一課</small><span></span></button>' +
     '<button type="button" id="g-next"><small>下一課 ›</small><span></span></button>';
   box.appendChild(nav);
-  const prev = GUIDES[idx - 1], next = GUIDES[idx + 1];
+  const prev = L.guides[idx - 1], next = L.guides[idx + 1];
   const pb = nav.querySelector("#g-prev"), nb = nav.querySelector("#g-next");
-  pb.disabled = !prev; nb.disabled = !next;
+  pb.disabled = !prev;
   if (prev) { pb.querySelector("span").textContent = prev.title; pb.onclick = () => go("guide-" + prev.id); }
   if (next) { nb.querySelector("span").textContent = next.title; nb.onclick = () => go("guide-" + next.id); }
+  else { nb.querySelector("small").textContent = "完成 ›"; nb.querySelector("span").textContent = "回到" + L.no; nb.onclick = () => go("c-" + L.id); }
 }
 
 // ---- 英文口語報告：Zero Waste Shu（Speaker 1：李名宥）----
@@ -3945,16 +4282,15 @@ function enModeBar() {
 
 function renderEnglish() {
   enStop();
-  const box = $("guide");
+  const box = $("v-guide");
   box.innerHTML = "";
+  box.className = "view c-en";
   const head = document.createElement("div");
   head.className = "g-head";
   head.innerHTML =
-    '<button type="button" class="link g-back">‹ 教學目錄</button>' +
     '<span class="eyebrow">英文口語報告・' + esc(EN_SHU.part) + "</span>" +
     "<h2>" + esc(EN_SHU.title) + "</h2>" +
     '<p class="g-sub en-sub">' + esc(EN_SHU.speaker) + "・Slide 1–5 加交棒・約 3 分鐘</p>";
-  head.querySelector(".g-back").addEventListener("click", () => go("guide"));
   box.appendChild(head);
 
   const plan = document.createElement("details");
@@ -4075,39 +4411,572 @@ function renderEnglish() {
 }
 
 // ---- 切換畫面 ----
+// ---- 課程：先選一課，再進去看單元、教學、測驗 ----
+const LESSONS = [
+  { id: "base", group: "基礎", cls: "c-base", no: "基礎", big: "基", mark: "始", jp: "はじめの {一歩|いっぽ}", zh: "五十音・招呼語・數字" },
+  { id: "l1", group: "第1課", cls: "c-l1", no: "第1課", big: "1", mark: "一", jp: "{初|はじ}めまして", zh: "初次見面" },
+  { id: "l2", group: "第2課", cls: "c-l2", no: "第2課", big: "2", mark: "二", jp: "ほんの {気持|きも}ちです", zh: "一點小心意" },
+  { id: "l3", group: "第3課", cls: "c-l3", no: "第3課", big: "3", mark: "三", jp: "これを ください", zh: "請給我這個" },
+];
+LESSONS.forEach((L) => {
+  L.units = UNITS.filter((u) => u.group === L.group);
+  L.guides = GUIDES.filter((g) => g.group === L.group);
+});
+const lessonOf = (group) => LESSONS.find((L) => L.group === group);
+const UNIT_LOOK = [
+  [/平假名/, "あ", "清音・濁音・拗音"], [/片假名/, "ア", "含外來語特殊音"], [/招呼/, "拶", "早安、謝謝、再見"],
+  [/數字/, "数", "0～100 的念法"], [/單語/, "語", "單字"], [/文型/, "型", "基本句型"], [/例文/, "例", "例句問答"],
+  [/會話表現/, "表", "實用說法"], [/會話/, "話", "課文對話"], [/練習/, "練", "對話練習"],
+];
+function unitLook(u) {
+  const m = UNIT_LOOK.find(([re]) => re.test(u.short));
+  return m ? { glyph: m[1], sub: m[2] } : { glyph: u.short[0], sub: "" };
+}
+function progressOf(units) {
+  const lv = [0, 0, 0];
+  let total = 0;
+  units.forEach((u) => (u.items || []).forEach((it) => { total++; lv[getLv(keyOf(u, it))]++; }));
+  return { total, lv };
+}
+function meterHTML(p) {
+  if (!p.total) return '<span class="meter" aria-hidden="true"></span>';
+  return '<span class="meter" aria-hidden="true"><i style="width:' + (p.lv[2] / p.total * 100).toFixed(1) + '%"></i>' +
+    '<i style="width:' + (p.lv[1] / p.total * 100).toFixed(1) + '%"></i></span>';
+}
+function card(cls, html, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "card " + cls;
+  b.innerHTML = html;
+  if (onClick) b.addEventListener("click", onClick);
+  return b;
+}
+function secHead(text, small) {
+  const h = document.createElement("h3");
+  h.className = "sec-h";
+  h.innerHTML = "<span>" + esc(text) + "</span>" + (small ? "<small>" + esc(small) + "</small>" : "");
+  return h;
+}
+function stack(nodes, cls) {
+  const d = document.createElement("div");
+  d.className = cls || "stack";
+  nodes.forEach((n) => d.appendChild(n));
+  return d;
+}
+// 上一次看到哪裡
+function lastSpot() {
+  const h = store.get("last") || "";
+  const u = UNITS.find((x) => x.id === h);
+  if (u) return { hash: h, label: u.group + "・" + u.short };
+  const g = GUIDES.find((x) => "guide-" + x.id === h);
+  if (g) return { hash: h, label: g.group + "・" + g.title };
+  if (h === "guide-en-shu") return { hash: h, label: "英文口語報告" };
+  return null;
+}
+
+function renderHome() {
+  const box = $("v-home");
+  box.innerHTML =
+    '<section class="hero"><p class="kicker">大家的日本語・初級Ⅰ</p>' +
+    "<h2>日文<span>聽讀本</span></h2>" +
+    "<p>先選一課，再看單字、文法教學或做測驗。<br>每一句點一下就會念出來。</p></section>";
+  const last = lastSpot();
+  if (last) {
+    box.appendChild(card("resume", '<span class="r-ico">' + PLAY_ICON + '</span><span><small>繼續上次</small><b>' + esc(last.label) + "</b></span>" +
+      '<span class="chev">' + CHEVRON + "</span>", () => go(last.hash)));
+  }
+  box.appendChild(secHead("課程", LESSONS.length + " 個階段"));
+  box.appendChild(stack(LESSONS.map((L) => {
+    const p = progressOf(L.units);
+    return card("lesson-card " + L.cls,
+      '<span class="lesson-no"><small>' + (L.id === "base" ? "BASIC" : "LESSON") + "</small><b>" + esc(L.big) + "</b></span>" +
+      '<span class="lc-body"><span class="lc-jp">' + toRuby(L.jp) + '</span><span class="lc-zh">' + esc(L.zh) + "</span>" +
+      meterHTML(p) +
+      '<span class="lc-meta"><span>' + L.units.length + " 個單元・" + L.guides.length + " 堂文法</span>" +
+      (p.total ? "<span>熟練 " + p.lv[2] + " / " + p.total + "</span>" : "") + "</span></span>" +
+      '<span class="chev">' + CHEVRON + "</span>",
+      () => go("c-" + L.id));
+  })));
+  box.appendChild(secHead("其他"));
+  box.appendChild(stack([
+    card("mini-card c-l1", '<span class="mini-ico">試</span><span><b>綜合測驗</b><small>自己勾選範圍、題型和題數</small></span><span class="chev">' + CHEVRON + "</span>",
+      () => { quiz.from = null; go("quiz"); }),
+    card("mini-card c-en", '<span class="mini-ico">EN</span><span><b>英文口語報告</b><small>Zero Waste Shu・我的部分</small></span><span class="chev">' + CHEVRON + "</span>",
+      () => go("guide-en-shu")),
+  ]));
+  box.insertAdjacentHTML("beforeend", '<p class="foot-note">熟練度會存在你的帳號裡，換裝置也看得到。<br>沒有聲音的話，請確認手機沒有開靜音。</p>');
+}
+
+let currentLesson = null;
+function renderHub(L) {
+  currentLesson = L;
+  const box = $("v-hub");
+  const p = progressOf(L.units);
+  box.innerHTML =
+    '<section class="hub-head ' + L.cls + '" data-mark="' + esc(L.mark) + '">' +
+    '<p class="kicker">' + (L.id === "base" ? "BASIC・基礎" : "LESSON " + esc(L.big)) + "</p>" +
+    '<h2 class="hub-jp">' + toRuby(L.jp) + "</h2>" +
+    '<p class="hub-zh">' + esc(L.zh) + "</p>" +
+    '<div class="hub-stats"><span><b>' + L.units.length + "</b>單元</span><span><b>" + L.guides.length + "</b>文法</span>" +
+    (p.total ? "<span><b>" + p.lv[2] + "</b>/ " + p.total + " 熟練</span>" : "") + "</div>" +
+    (p.total ? meterHTML(p) : "") + "</section>";
+  box.className = "view " + L.cls;
+
+  box.appendChild(secHead("課文", "點進去看、聽、標熟練度"));
+  box.appendChild(stack(L.units.map((u) => {
+    const look = unitLook(u);
+    const up = progressOf([u]);
+    const n = u.items ? u.items.length : u.sections.reduce((s, sec) => s + sec.cells.filter(Boolean).length, 0);
+    return card("tile-card",
+      '<span class="t-glyph">' + esc(look.glyph) + "</span>" +
+      '<span class="t-name">' + esc(u.short) + '<span class="t-sub">' + esc(look.sub) + "・" + n + (u.items ? " 句" : " 個") + "</span></span>" +
+      (up.total ? meterHTML(up) + '<span class="lc-meta"><span>熟練</span><span>' + up.lv[2] + " / " + up.total + "</span></span>" : ""),
+      () => go(u.id));
+  }), "tiles"));
+
+  if (L.guides.length) {
+    box.appendChild(secHead("文法教學", "有示意圖和互動練習"));
+    box.appendChild(stack(L.guides.map((g, i) => card("guide-card",
+      '<span class="g-num">' + (i + 1) + '</span><span class="g-txt"><b>' + esc(g.title) + "</b><small>" + toRuby(g.sub) + "</small></span>" +
+      '<span class="chev">' + CHEVRON + "</span>", () => go("guide-" + g.id)))));
+  }
+
+  box.appendChild(secHead("測驗"));
+  const qc = document.createElement("div");
+  qc.className = "card quiz-card";
+  const total = L.units.reduce((s, u) => s + poolOf(u, true).length, 0);
+  qc.innerHTML = "<p>從這一課的 " + L.units.length + " 個單元出選擇題（共 " + total + " 題可以抽），可以再選題型和熟練度。</p>" +
+    '<div class="row"><button type="button" class="primary" id="hub-quiz">考這一課</button>' +
+    (L.id === "base" ? '<button type="button" class="ghost" id="hub-write">手寫五十音</button>' : "") + "</div>";
+  box.appendChild(qc);
+  $("hub-quiz").addEventListener("click", () => {
+    quiz.from = L.id;
+    quiz.units = new Set(L.units.map((u) => u.id));
+    if (quiz.type === "write") quiz.type = "mix";
+    go("quiz");
+  });
+  if ($("hub-write")) $("hub-write").addEventListener("click", () => { quiz.from = L.id; quiz.type = "write"; go("quiz"); });
+}
+
+// 麵包屑：[{ label, hash }]，最後一個是目前位置
+function setCrumbs(list) {
+  const nav = $("crumbs");
+  nav.hidden = !list;
+  if (!list) return;
+  nav.innerHTML = "";
+  list.forEach((c, i) => {
+    if (i) nav.insertAdjacentHTML("beforeend", '<span class="sep" aria-hidden="true">›</span>');
+    if (i < list.length - 1) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = c.label;
+      b.addEventListener("click", () => go(c.hash));
+      nav.appendChild(b);
+    } else {
+      const s = document.createElement("span");
+      s.setAttribute("aria-current", "page");
+      s.textContent = c.label;
+      nav.appendChild(s);
+    }
+  });
+}
+const HOME_CRUMB = { label: "首頁", hash: "home" };
+const lessonCrumb = (L) => ({ label: L.no, hash: "c-" + L.id });
+
+// ---- 互動教學元件 ----
+function ixHead(tag, hint) {
+  return '<div class="ix-head"><span class="ix-tag">' + esc(tag) + "</span>" + (hint ? '<span class="ix-hint">' + esc(hint) + "</span>" : "") + "</div>";
+}
+// [[...]] 標成重點
+function jaMark(s) {
+  return s.split(/\[\[|\]\]/).map((part, i) => (i % 2 ? '<mark class="hl">' + toRuby(part) + "</mark>" : toRuby(part))).join("");
+}
+function moraOf(s) {
+  const m = [];
+  for (const ch of Array.from(s)) {
+    if (SMALL.includes(ch) && m.length) m[m.length - 1] += ch;
+    else m.push(ch);
+  }
+  return m;
+}
+const stopBeats = () => {
+  clearInterval(beatTimer);
+  document.querySelectorAll(".beat.on").forEach((b) => b.classList.remove("on"));
+};
+let beatTimer = null;
+
+// 示意圖：我、你、遠方，點圓圈聽 こ・そ・あ
+function sceneBlock(el, bl) {
+  el.className = "ix scene";
+  const POS = { ko: [124, 128], so: [196, 128], a: [160, 36] };
+  const person = (x) =>
+    '<circle class="person" cx="' + x + '" cy="102" r="11"/>' +
+    '<path class="person" d="M' + (x - 15) + " 156 Q" + (x - 15) + " 118 " + x + " 118 Q" + (x + 15) + " 118 " + (x + 15) + ' 156 Z"/>';
+  let svg = '<svg viewBox="0 0 320 200" role="img" aria-label="距離示意圖：我、你和遠方">' +
+    '<ellipse class="terr-me" cx="86" cy="132" rx="70" ry="42"/>' +
+    '<ellipse class="terr-you" cx="234" cy="132" rx="70" ry="42"/>' +
+    '<text class="far" x="160" y="74">離兩個人都遠</text>' +
+    person(58) + person(262) +
+    '<text class="p-lab" x="58" y="180">我</text><text class="p-sub" x="58" y="194">說話的人</text>' +
+    '<text class="p-lab" x="262" y="180">你</text><text class="p-sub" x="262" y="194">聽的人</text>';
+  bl.words.forEach((w) => {
+    if (!POS[w.k]) return;
+    const [x, y] = POS[w.k];
+    svg += '<line class="ray" data-k="' + w.k + '" x1="58" y1="112" x2="' + x + '" y2="' + y + '"/>';
+  });
+  bl.words.forEach((w) => {
+    if (!POS[w.k]) return;
+    const [x, y] = POS[w.k];
+    svg += '<g class="zone" data-k="' + w.k + '" tabindex="0" role="button" aria-label="' + esc(plainJa(w.ja) + "：" + w.zh) + '">' +
+      '<circle cx="' + x + '" cy="' + y + '" r="22"/><text x="' + x + '" y="' + y + '">' + esc(plainJa(w.ja)[0]) + "</text></g>";
+  });
+  svg += "</svg>";
+  el.innerHTML = ixHead("示意圖", "點圓圈或下面的按鈕") + svg + '<div class="scene-seg"></div><div class="scene-out"><p class="hint">先點「こ」：東西或地方在我這邊。</p></div>';
+  const segBox = el.querySelector(".scene-seg"), out = el.querySelector(".scene-out");
+  const btns = bl.words.map((w) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = toRuby(w.ja);
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => pick(w));
+    segBox.appendChild(b);
+    return b;
+  });
+  function pick(w) {
+    bl.words.forEach((x, i) => btns[i].setAttribute("aria-pressed", String(x === w)));
+    el.querySelectorAll(".zone, .ray").forEach((z) => z.classList.toggle("on", w.k === "do" ? z.classList.contains("zone") : z.dataset.k === w.k));
+    out.innerHTML = '<div class="so-word"><b>' + toRuby(w.ja) + "</b><span>" + esc(w.zh) + "・" + esc(w.desc) + "</span></div>";
+    if (w.ex) out.appendChild(exButton(w.ex));
+    speak(w.say || toSpeech(w.ja), null);
+  }
+  el.querySelectorAll(".zone").forEach((z) => {
+    const w = bl.words.find((x) => x.k === z.dataset.k);
+    z.addEventListener("click", () => pick(w));
+    z.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(w); } });
+  });
+}
+
+// 示意圖：一格一拍，長音多一格
+function moraBlock(el, bl) {
+  el.className = "ix mora-set";
+  el.innerHTML = ixHead("一格＝一拍", "點一下，邊聽邊看拍子");
+  bl.pairs.forEach((pair) => {
+    const box = document.createElement("div");
+    box.className = "mora-pair";
+    pair.forEach((w) => {
+      const m = moraOf(w.ja);
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "mora-row";
+      row.innerHTML = '<span class="play">' + PLAY_ICON + '</span><span class="mora-mid"><span class="beats">' +
+        m.map((x, i) => '<span class="beat' + (i > 0 && isLong(m[i - 1], x) ? " long" : "") + '">' + esc(x) + "</span>").join("") +
+        '</span><span class="mora-zh">' + esc(w.zh) + '</span></span><span class="mora-n"><b>' + m.length + "</b> 拍</span>";
+      row.setAttribute("aria-label", "播放：" + w.ja + "，" + m.length + " 拍");
+      row.addEventListener("click", () => {
+        stopBeats();
+        const beats = row.querySelectorAll(".beat");
+        let i = 0;
+        const tick = () => {
+          beats.forEach((b, j) => b.classList.toggle("on", j === i));
+          if (++i > beats.length) stopBeats();
+        };
+        tick();
+        beatTimer = setInterval(tick, Math.round(300 / rate));
+        speak(w.say || w.ja, row);
+      });
+      box.appendChild(row);
+    });
+    el.appendChild(box);
+  });
+}
+
+// 價錢產生器：按 ▲▼ 組出數字，紅字是音變
+const PLACES = [[100000, "十萬"], [10000, "萬"], [1000, "千"], [100, "百"], [10, "十"], [1, "一"]];
+function priceParts(n) {
+  const out = [];
+  const add = (t, hl) => out.push({ t, hl: !!hl });
+  const man = Math.floor(n / 10000), th = Math.floor(n / 1000) % 10, hu = Math.floor(n / 100) % 10, te = Math.floor(n / 10) % 10, on = n % 10;
+  if (man) {
+    const t = Math.floor(man / 10), o = man % 10;
+    if (t) add((t === 1 ? "" : ONES[t]) + "じゅう");
+    if (o) add(ONES[o]);
+    add("まん");
+  }
+  if (th === 1) add("せん");
+  else if (th === 3) { add("さん"); add("ぜん", 1); }
+  else if (th === 8) add("はっせん", 1);
+  else if (th) { add(ONES[th]); add("せん"); }
+  if (hu === 1) add("ひゃく");
+  else if (hu === 3) { add("さん"); add("びゃく", 1); }
+  else if (hu === 6) add("ろっぴゃく", 1);
+  else if (hu === 8) add("はっぴゃく", 1);
+  else if (hu) { add(ONES[hu]); add("ひゃく"); }
+  if (te) add((te === 1 ? "" : ONES[te]) + "じゅう");
+  if (on === 4) add("よ", 1);
+  else if (on) add(ONES[on]);
+  add("えん");
+  return out;
+}
+function priceBlock(el, bl) {
+  el.className = "ix price";
+  let n = bl.start || 18600;
+  el.innerHTML = ixHead("價錢產生器", "按 ▲▼ 換數字，紅字是音變") +
+    '<div class="price-top"><span class="price-num"></span><button type="button" class="play" aria-label="念出價錢">' + PLAY_ICON + "</button></div>" +
+    '<p class="price-read" aria-live="polite"></p><div class="dial"></div><div class="price-presets"></div>';
+  const play = el.querySelector(".play"), dial = el.querySelector(".dial"), presets = el.querySelector(".price-presets");
+  const sayIt = () => speak(priceParts(n).map((p) => p.t).join(""), play);
+  const cols = PLACES.map(([place, label]) => {
+    const c = document.createElement("div");
+    c.className = "dcol";
+    c.innerHTML = '<button type="button" aria-label="' + label + '位加一">▲</button><b>0</b><button type="button" aria-label="' + label + '位減一">▼</button><small>' + label + "</small>";
+    const [up, , down] = c.querySelectorAll("button, b");
+    const bump = (d) => {
+      const digit = Math.floor(n / place) % 10;
+      const next = (digit + d + 10) % 10;
+      n += (next - digit) * place;
+      paint();
+    };
+    up.addEventListener("click", () => bump(1));
+    down.addEventListener("click", () => bump(-1));
+    dial.appendChild(c);
+    return { c, place };
+  });
+  (bl.presets || []).forEach((v) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = v.toLocaleString("en-US");
+    b.addEventListener("click", () => { n = v; paint(); sayIt(); });
+    presets.appendChild(b);
+  });
+  function paint() {
+    el.querySelector(".price-num").innerHTML = n.toLocaleString("en-US") + "<small>円</small>";
+    const parts = priceParts(n);
+    el.querySelector(".price-read").innerHTML = n ? parts.map((p) => (p.hl ? "<mark>" + p.t + "</mark>" : p.t)).join("") : "（先按 ▲ 選一個數字）";
+    play.disabled = !n;
+    let lead = true;
+    cols.forEach(({ c, place }) => {
+      const d = Math.floor(n / place) % 10;
+      if (d) lead = false;
+      c.querySelector("b").textContent = d;
+      c.classList.toggle("zero", lead && d === 0);
+    });
+    presets.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", String(bl.presets[i] === n)));
+  }
+  play.addEventListener("click", sayIt);
+  paint();
+}
+
+// 句子變身：同一句換成否定、疑問……，變的地方標出來
+function flipBlock(el, bl) {
+  el.className = "ix flip";
+  el.innerHTML = ixHead(bl.title || "句子變身", "點按鈕切換，看哪裡變了") + '<div class="seg small"></div>';
+  const segBox = el.querySelector(".seg");
+  const out = document.createElement("button");
+  out.type = "button";
+  out.className = "ex";
+  const note = document.createElement("p");
+  note.className = "flip-note";
+  el.appendChild(out);
+  el.appendChild(note);
+  let cur = 0;
+  const btns = bl.items.map((it, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = it.label;
+    b.addEventListener("click", () => { show(i); speak(out._say, out); });
+    segBox.appendChild(b);
+    return b;
+  });
+  function show(i) {
+    cur = i;
+    const it = bl.items[i];
+    btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    out.innerHTML = '<span class="text"><span class="ja">' + jaMark(it.ja) + '</span><span class="zh">' + esc(it.zh) + '</span></span><span class="play">' + PLAY_ICON + "</span>";
+    out._say = it.say || toSpeech(it.ja);
+    out.setAttribute("aria-label", "播放：" + out._say);
+    note.textContent = it.note || "";
+    out.classList.remove("pop"); void out.offsetWidth; out.classList.add("pop");
+  }
+  out.addEventListener("click", () => speak(out._say, out));
+  show(0);
+}
+
+// 替換練習：點虛線框換一個字，句子和中文跟著變
+function swapBlock(el, bl) {
+  el.className = "ix swap";
+  const idx = bl.slots.map(() => 0);
+  el.innerHTML = ixHead("替換練習", "點虛線框換一個字") + '<div class="swap-line"></div><p class="swap-zh"></p><div class="ix-tools"></div>';
+  const line = el.querySelector(".swap-line"), zh = el.querySelector(".swap-zh"), tools = el.querySelector(".ix-tools");
+  const play = document.createElement("button");
+  play.type = "button";
+  play.className = "pill";
+  play.innerHTML = PLAY_ICON + "<span>念這句</span>";
+  const rnd = document.createElement("button");
+  rnd.type = "button";
+  rnd.className = "pill stop-pill";
+  rnd.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3h4v4M21 3l-7 7M7 21H3v-4M3 21l7-7M17 21h4v-4M21 21l-7-7M7 3H3v4M3 3l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>隨機換</span>';
+  tools.appendChild(play);
+  tools.appendChild(rnd);
+  const sentence = () => bl.slots.map((s, i) => (typeof s === "string" ? s : s[idx[i]].ja)).join("");
+  const sayIt = () => speak(toSpeech(sentence()), play);
+  function draw(changed) {
+    line.innerHTML = "";
+    bl.slots.forEach((s, i) => {
+      if (typeof s === "string") {
+        const sp = document.createElement("span");
+        sp.innerHTML = toRuby(s.trim());
+        line.appendChild(sp);
+        return;
+      }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot" + (changed === i ? " pop" : "");
+      b.innerHTML = toRuby(s[idx[i]].ja);
+      b.setAttribute("aria-label", "換一個：" + plainJa(s[idx[i]].ja));
+      b.addEventListener("click", () => { idx[i] = (idx[i] + 1) % s.length; draw(i); sayIt(); });
+      line.appendChild(b);
+    });
+    zh.textContent = bl.zh.replace(/\{(\d+)\}/g, (m, k) => bl.slots[k][idx[k]].zh);
+  }
+  play.addEventListener("click", sayIt);
+  rnd.addEventListener("click", () => {
+    bl.slots.forEach((s, i) => { if (typeof s !== "string" && s.length > 1) idx[i] = (idx[i] + 1 + Math.floor(Math.random() * (s.length - 1))) % s.length; });
+    draw(-1);
+    line.querySelectorAll(".slot").forEach((b) => b.classList.add("pop"));
+    sayIt();
+  });
+  draw(-1);
+}
+
+// 排排看：把字卡照順序排成句子
+function buildBlock(el, bl) {
+  el.className = "ix build";
+  let qi = 0;
+  function draw() {
+    const it = bl.items[qi];
+    const target = it.tiles.join("");
+    let order = shuffle(it.tiles.map((t, i) => i));
+    for (let k = 0; k < 6 && order.map((i) => it.tiles[i]).join("") === target; k++) order = shuffle(order);
+    const picked = [];
+    el.innerHTML = ixHead("排排看", (qi + 1) + " / " + bl.items.length) +
+      '<p class="b-zh">' + esc(it.zh) + '</p><div class="b-ans" aria-live="polite"></div><div class="b-bank"></div>' +
+      '<div class="b-foot"><button type="button" class="link b-reset">重來</button><span class="b-msg"></span></div>';
+    const ans = el.querySelector(".b-ans"), bank = el.querySelector(".b-bank"), msg = el.querySelector(".b-msg"), foot = el.querySelector(".b-foot");
+    const bankBtns = order.map((ti) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile";
+      b.innerHTML = toRuby(it.tiles[ti]);
+      b.addEventListener("click", () => {
+        if (b.classList.contains("used") || ans.classList.contains("ok")) return;
+        b.classList.add("used");
+        picked.push({ ti, b });
+        paint();
+      });
+      bank.appendChild(b);
+      return b;
+    });
+    function paint() {
+      ans.innerHTML = "";
+      ans.classList.remove("ok", "bad");
+      msg.textContent = "";
+      msg.className = "b-msg";
+      picked.forEach((p, k) => {
+        const t = document.createElement("button");
+        t.type = "button";
+        t.className = "tile";
+        t.innerHTML = toRuby(it.tiles[p.ti]);
+        t.addEventListener("click", () => {
+          if (ans.classList.contains("ok")) return;
+          p.b.classList.remove("used");
+          picked.splice(k, 1);
+          paint();
+        });
+        ans.appendChild(t);
+      });
+      foot.querySelectorAll(".b-next, .b-show").forEach((x) => x.remove());
+      const old = el.querySelector(".b-answer");
+      if (old) old.remove();
+      if (picked.length < it.tiles.length) return;
+      const right = picked.map((p) => it.tiles[p.ti]).join("") === target;
+      ans.classList.add(right ? "ok" : "bad");
+      msg.classList.add(right ? "ok" : "bad");
+      msg.textContent = right ? "答對了！" : "順序不太對，點上面的字放回去再試";
+      if (right) {
+        speak(it.say || toSpeech(target), null);
+        const nx = document.createElement("button");
+        nx.type = "button";
+        nx.className = "pill b-next";
+        nx.textContent = qi < bl.items.length - 1 ? "下一題 ›" : "再玩一次";
+        nx.addEventListener("click", () => { qi = (qi + 1) % bl.items.length; draw(); });
+        foot.appendChild(nx);
+      } else {
+        const sh = document.createElement("button");
+        sh.type = "button";
+        sh.className = "link b-show";
+        sh.textContent = "看答案";
+        sh.addEventListener("click", () => {
+          sh.remove();
+          const a = document.createElement("p");
+          a.className = "b-answer";
+          a.innerHTML = it.tiles.map(toRuby).join(" ");
+          foot.after(a);
+          speak(it.say || toSpeech(target), null);
+        });
+        foot.appendChild(sh);
+      }
+    }
+    el.querySelector(".b-reset").addEventListener("click", () => {
+      picked.length = 0;
+      bankBtns.forEach((b) => b.classList.remove("used"));
+      paint();
+    });
+  }
+  draw();
+}
+
 function render(hash) {
   closeDetail();
   stopAll();
   enStop();
   enTimerPause();
+  stopBeats();
   if (synth) synth.cancel();
   quiz.token = null;
-  const isQuiz = hash === "quiz";
-  const isGuide = hash === "guide" || hash.startsWith("guide-");
-  const isLearn = !isQuiz && !isGuide;
-  $("learn").hidden = !isLearn;
-  $("quiz").hidden = !isQuiz;
-  $("guide").hidden = !isGuide;
-  $("unit").hidden = !isLearn;
-  $("tab-learn").setAttribute("aria-pressed", String(isLearn));
-  $("tab-quiz").setAttribute("aria-pressed", String(isQuiz));
-  $("tab-guide").setAttribute("aria-pressed", String(isGuide));
-  if (isQuiz) { renderSetup(); return; }
-  if (isGuide) { renderGuide(hash.replace(/^guide-?/, "")); return; }
-  let idx = UNITS.findIndex((u) => u.id === hash);
-  if (idx < 0) idx = Math.max(0, UNITS.findIndex((u) => u.id === store.get("unit")));
-  renderUnit(idx);
+  let view = "home";
+  const unitIdx = UNITS.findIndex((u) => u.id === hash);
+  const lesson = LESSONS.find((L) => "c-" + L.id === hash);
+  const guide = GUIDES.find((g) => "guide-" + g.id === hash);
+  if (hash === "quiz") view = "quiz";
+  else if (hash === "guide-en-shu" || guide) view = "guide";
+  else if (lesson) view = "hub";
+  else if (unitIdx >= 0) view = "learn";
+  ["home", "hub", "learn", "quiz", "guide"].forEach((v) => { $("v-" + v).hidden = v !== view; });
+  if (view === "learn" || view === "guide") store.set("last", hash);
+  if (view === "home") { setCrumbs(null); renderHome(); return; }
+  if (view === "hub") { setCrumbs([HOME_CRUMB, { label: lesson.no }]); renderHub(lesson); return; }
+  if (view === "quiz") {
+    const L = quiz.from && LESSONS.find((x) => x.id === quiz.from);
+    setCrumbs(L ? [HOME_CRUMB, lessonCrumb(L), { label: "測驗" }] : [HOME_CRUMB, { label: "綜合測驗" }]);
+    renderSetup();
+    return;
+  }
+  if (view === "guide") {
+    if (guide) setCrumbs([HOME_CRUMB, lessonCrumb(lessonOf(guide.group)), { label: "文法" }]);
+    else setCrumbs([HOME_CRUMB, { label: "英文口語報告" }]);
+    renderGuide(hash.replace(/^guide-/, ""));
+    return;
+  }
+  const u = UNITS[unitIdx];
+  setCrumbs([HOME_CRUMB, lessonCrumb(lessonOf(u.group)), { label: u.short }]);
+  renderUnit(unitIdx);
 }
 function go(id) {
   if (location.hash.slice(1) === id) render(id);
   else location.hash = id;
   window.scrollTo(0, 0);
 }
-$("unit").addEventListener("change", (e) => go(e.target.value));
-$("tab-learn").addEventListener("click", () => go(store.get("unit") || UNITS[0].id));
-$("tab-quiz").addEventListener("click", () => go("quiz"));
-$("tab-guide").addEventListener("click", () => go("guide"));
-window.addEventListener("hashchange", () => render(location.hash.slice(1)));
+window.addEventListener("hashchange", () => { render(location.hash.slice(1)); window.scrollTo(0, 0); });
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (!$("detail").hidden) {
@@ -4116,7 +4985,7 @@ document.addEventListener("keydown", (e) => {
     else if (e.key === "ArrowRight") { e.preventDefault(); navDetail(1); }
     return;
   }
-  if ($("quiz").hidden) return;
+  if ($("v-quiz").hidden) return;
   const tag = (e.target.tagName || "").toLowerCase();
   if (tag === "input" || tag === "select") return;
   const opt = document.querySelector('.opt[data-n="' + e.key + '"]');
