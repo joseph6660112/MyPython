@@ -1070,6 +1070,12 @@ button, a, summary, label { -webkit-tap-highlight-color: transparent; }
 .resume-quiz span { font-size: .85rem; color: var(--muted); }
 .resume-quiz .primary { padding: 10px 16px; font-size: .95rem; }
 .resume-quiz .link { grid-column: 1 / -1; justify-self: start; font-size: .82rem; padding: 0; }
+/* R22 手寫工具列：按鈕寬度依文字決定、不換行（320px 也排得下） */
+.w-tools { grid-template-columns: auto auto minmax(0, 1fr); }
+.w-tools button { white-space: nowrap; padding-inline: 14px; }
+@media (max-width: 360px) { .w-tools { gap: 6px; } .w-tools button { padding-inline: 10px; font-size: .92rem; } }
+/* R24 程式聚焦的標題不畫外框 */
+[tabindex="-1"]:focus { outline: none; }
 </style>
 <!--HEAD-END-->
 </head>
@@ -3689,8 +3695,9 @@ function startQuiz() {
   quiz.qs = makeQuestions();
   quiz.i = 0; quiz.right = []; quiz.wrong = [];
   // 記住這一場是哪裡的測驗：中途離開（返回手勢、麵包屑）再回來時可以接著做
-  quiz.active = quiz.from ? LESSONS.find((x) => x.id === quiz.from).no + "的測驗" : (quiz.type === "write" ? "手寫" + scriptName(quiz.script) : "綜合測驗");
+  quiz.active = quiz.type === "write" ? "手寫" + scriptName(quiz.script) + "測驗" : quiz.from ? LESSONS.find((x) => x.id === quiz.from).no + "的測驗" : "綜合測驗";
   renderQuestion();
+  window.scrollTo(0, 0);   // 「開始考試」在設定頁最下面：第一題要從頂端看到題號和進度條
 }
 function quizLeft() {
   const done = quiz.right.length + quiz.wrong.length;
@@ -3714,11 +3721,11 @@ function renderQuestion() {
       '<div class="count">點喇叭可以再聽一次</div>';
   }
   box.innerHTML =
-    '<div class="unit-head"><h2>第 ' + (quiz.i + 1) + " / " + total + ' 題</h2><span class="count">答對 ' + quiz.right.length + "</span></div>" +
+    '<div class="unit-head"><h2 id="q-title" tabindex="-1">第 ' + (quiz.i + 1) + " / " + total + ' 題</h2><span class="count">答對 ' + quiz.right.length + "</span></div>" +
     '<div class="bar"><span style="width:' + (quiz.i / total * 100) + '%"></span></div>' +
     '<section class="prompt"><div class="ask">' + esc(askOf(q.unit, type)) + "</div>" + prompt + "</section>" +
     '<div class="opts" id="q-opts"></div>' +
-    '<div class="feedback" id="q-fb" hidden></div>' +
+    '<div class="feedback" id="q-fb" role="status" hidden></div>' +
     '<button type="button" class="link q-quit" id="q-quit">結束考試</button>' +
     (quiz.i === 0 ? '<p class="hint kb-hint">有鍵盤的話：按 <kbd>1</kbd>～<kbd>4</kbd> 作答，<kbd>Enter</kbd> 下一題，<kbd>空白鍵</kbd> 再聽一次。</p>' : "");
   if ($("q-say")) $("q-say").onclick = (e) => speak(q.say, e.currentTarget);
@@ -3735,6 +3742,8 @@ function renderQuestion() {
     btns.set(o, b);
   });
   $("q-quit").onclick = showResult;
+  // 換題後把焦點放在題號：鍵盤使用者按 Tab 直接到選項，讀螢幕軟體會念出「第 N 題」
+  if (document.activeElement === document.body || !document.activeElement || !document.activeElement.isConnected || box.contains(document.activeElement)) $("q-title").focus({ preventScroll: true });
   if (type === "listen") speak(q.say, $("q-say"));
 }
 
@@ -3968,7 +3977,7 @@ function renderWrite() {
       '<button type="button" class="ghost" id="w-clear">清除</button>' +
       '<button type="button" class="primary" id="w-check">對答案</button>' +
     "</div>" +
-    '<div class="judge" id="w-judge" hidden></div>' +
+    '<div class="judge" id="w-judge" role="status" hidden></div>' +
     '<button type="button" class="link q-quit" id="q-quit">結束考試</button>' +
     (quiz.i === 0 ? '<p class="hint">寫完按「對答案」，跟正確的字比一比，再選自己有沒有寫對。有觸控筆（例如 Apple Pencil）會更好寫。</p>' : "");
   const pad = activePad = makePad($("pad"));
@@ -4144,6 +4153,7 @@ function renderGuideQuiz(box, items) {
     opts.className = "gq-opts";
     const why = document.createElement("p");
     why.className = "gq-why";
+    why.setAttribute("role", "status");
     why.hidden = true;
     const btns = options.map((o, oi) => {
       const b = document.createElement("button");
