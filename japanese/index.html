@@ -3081,7 +3081,8 @@ function speak(text, el, after, rateOverride, lang) {
   };
   u.onstart = () => { sawSpeaking = true; };
   u.onend = done;
-  u.onerror = done;
+  // R45 念不出來時要說一聲（被新的一句蓋掉的 canceled／interrupted 是正常的，不提示）
+  u.onerror = (e) => { if (seq === speechSeq && e && e.error && !/cancel|interrupt/.test(e.error)) speechFailed(e.error); done(); };
   synth.speak(u);
   // 很短的音（例如單一個假名）可能在第一次檢查前就念完了，所以送出時就先算「開始了」
   if (synth.speaking || synth.pending) sawSpeaking = true;
@@ -3101,6 +3102,15 @@ let currentUnit = null;
 
 // ---- 小提示 ----
 let toastTimer = null;
+let lastSpeechFail = 0;
+function speechFailed(code) {
+  if (Date.now() - lastSpeechFail < 5000) return; // 連續播放時只提示一次
+  lastSpeechFail = Date.now();
+  toast(code === "not-allowed" ? "瀏覽器擋住了聲音，請再點一次播放。"
+    : /voice|language/.test(code) ? "這個語音念不出來，請到設定換一個語音。"
+    : /audio/.test(code) ? "喇叭正在被其他程式使用，請稍後再試。"
+    : "這句沒有念出來，請再點一次試試。");
+}
 function toast(msg) {
   const t = $("toast");
   t.textContent = msg;
