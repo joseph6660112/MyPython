@@ -1070,6 +1070,13 @@ button, a, summary, label { -webkit-tap-highlight-color: transparent; }
 .resume-quiz span { font-size: .85rem; color: var(--muted); }
 .resume-quiz .primary { padding: 10px 16px; font-size: .95rem; }
 .resume-quiz .link { grid-column: 1 / -1; justify-self: start; font-size: .82rem; padding: 0; }
+/* R39 手機上：說明文字占整行（不被按鈕擠成「…還沒做／完」），下面一行是寬的「繼續作答」和「不要了」 */
+@media (max-width: 420px) {
+  .resume-quiz { align-items: center; row-gap: 10px; }
+  .resume-quiz > div { grid-column: 1 / -1; }
+  .resume-quiz .primary { grid-column: 1; grid-row: 2; }
+  .resume-quiz .link { grid-column: 2; grid-row: 2; justify-self: end; padding-inline: 6px; }
+}
 /* R22 手寫工具列：按鈕寬度依文字決定、不換行（320px 也排得下） */
 .w-tools { grid-template-columns: auto auto minmax(0, 1fr); }
 .w-tools button { white-space: nowrap; padding-inline: 14px; }
@@ -1115,7 +1122,38 @@ button, a, summary, label { -webkit-tap-highlight-color: transparent; }
 /* R28 收合的 <details> 卡片：grid 的 gap 會替藏起來的內容多留一行空白，收合時取消 */
 details.panel:not([open]) { gap: 0; }
 /* R30 段落最後一行不要只剩一兩個字（例如首頁「…或做測／驗。」）：瀏覽器會自動調整前面的斷行 */
-p, li, .hint, .ask, .cheer { text-wrap: pretty; }
+p, li, .hint { text-wrap: pretty; }
+/* R37 置中的短句（成績鼓勵語、空白畫面說明、題目提示）兩行要平均，不要「…再考／一次。」 */
+.cheer, .ask, .empty, .empty-state > span { text-wrap: balance; }
+/* R38 清單和例句的中文解釋也避免「…都遠的東／西）」這種只剩一個字的最後一行 */
+.zh, .note, .bw-zh, .lc-zh, .g-sub, .so-word span, .opt { text-wrap: pretty; }
+/* R40 文法說明是 div.g-p（不是 <p>）、英文提示 .en-tip 也一樣；小標題 h3 兩行時要平均（不要「…比一／比」） */
+.g-p, .en-tip, .en-text, .tip, .g-tip > div { text-wrap: pretty; }
+h3, .g-h { text-wrap: balance; }
+/* R41 320px 收尾：
+   1. 4 段以內的公式原本每段等寬，「じゃ ありません」被擠成直排 → 每段依內容決定寬度、文字不換行；真的放不下才把最後一段換到下一行
+   2. 單元卡說明、首頁小卡副標只在「・」後面換行（不再「拗｜音」「我的部｜分」）
+   3. 互動區的標籤膠囊（價錢產生器）永遠一行；右邊提示文字避免孤字 */
+@media (max-width: 480px) {
+  .formula, .formula:not(:has(> :nth-child(5))) { flex-wrap: wrap; }
+  .formula .f-part, .formula:not(:has(> :nth-child(5))) .f-part { flex: 1 0 min-content; min-width: 3.4rem; padding-inline: 4px; }
+  .formula .f-part small, .formula:not(:has(> :nth-child(5))) .f-part small { white-space: normal; line-height: 1.3; }
+  .f-part b { white-space: nowrap; }
+}
+.t-sub, .mini-card small { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+.ix-tag { white-space: nowrap; flex-shrink: 0; }
+.ix-hint { text-wrap: pretty; }
+.f-part small { text-wrap: balance; }
+.kanji { word-break: keep-all; overflow-wrap: anywhere; }
+/* R42 短句不要被拆開：鍵盤提示每一組「按鍵＋動作」黏在一起；公式說明小字只在括號前換行（「內容／（是什麼）」） */
+.nw { white-space: nowrap; }
+.f-part small { word-break: keep-all; overflow-wrap: anywhere; }
+/* R43 成績頁鼓勵語、題目要求是整句話：只在標點換行（不再「先看下面答／錯的題目」） */
+.cheer, .ask { word-break: keep-all; overflow-wrap: anywhere; }
+/* R44 中文題目、中文翻譯、提示訊息不在詞中間換行（不再「這是咖／啡」「都遠的／東西）」「已帶／你回首頁」） */
+.toast { word-break: keep-all; overflow-wrap: anywhere; }
+/* 中文翻譯、中文題目：用 zhHTML() 在標點後、括號前切成小段；整段放得下就整段換行，太長的段落才在段內換行（避頭點照常） */
+.zs { display: inline-block; max-width: 100%; text-indent: 0; }
 /* R31 字體放大時頁首不能把設定鈕擠出畫面：工具區不縮；放不下時只留「あ」印章 logo（連結名稱仍是「日文聽讀本・回首頁」） */
 .top > h1 { min-width: 0; }
 .brand { min-width: 0; max-width: 100%; }
@@ -1132,6 +1170,13 @@ p, li, .hint, .ask, .cheer { text-wrap: pretty; }
 /* R35 其他會有「最後一顆落單」的格子 */
 @media (min-width: 640px) { #v-hub .tiles:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 個單元：2×2，不排 3+1 */
 .grid.gn > :nth-child(11):last-child { grid-column: 1 / -1; } /* 數字 0～10：「10」自成一行，像換到下一個十位 */
+/* R40 數字卡：窄螢幕時「數字｜讀音」左右排，讀音只剩約 73px，會變成「よんじゅうい／ち」。
+   改成所有寬度都「數字在上、讀音在下、不折行」；欄數只用 2 欄或 5 欄，10 張一組永遠整齊（不會 4+4+2） */
+.grid.gn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gn .cell { grid-template-columns: none; justify-items: center; gap: 2px; padding-inline: 4px; }
+.gn .cell .r { font-size: .82rem; white-space: nowrap; }
+@media (min-width: 720px) { .grid.gn { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 380px) and (max-width: 719px) { .gn .cell .r { font-size: .92rem; } } /* 兩欄時卡片夠寬，讀音大一點比較好讀 */
 .scene-seg { grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); } /* ここ／そこ／あそこ／どこ：320px 也排成一行 4 個 */
 .scene-seg button { padding-inline: 2px; white-space: nowrap; }
 /* R36 「比一比」卡片：手機上兩欄太窄（文字只剩約 100px），「サントスさん／も」這種詞組會被硬拆 →
@@ -2772,6 +2817,10 @@ function markLong(text) {
 // R36 日文的詞組（課本用空格分開）再依 、。・？！ 切成小段，每段包成不拆開的 .jw：
 // 只在空格或標點後換行（「すみません。｜ワイン売り場は」「マイク・｜ミラーです」）；
 // 一段比整行還長時才在裡面換，而且段尾的「字＋。」黏在一起，句號不會自己跑到行首
+// R44 中文切段：標點後、全形左括號前可以換行，其他地方盡量不換
+function zhHTML(s) {
+  return esc(s).split(/(?<=[，、：；。！？])(?=[^，、：；。！？」』）])|(?<=[^（「『\s])(?=（)/).map((seg) => '<span class="zs">' + seg + "</span>").join("");
+}
 function phraseRuby(s) {
   return s.split(/( +)/).map((c) => {
     if (!c || /^ +$/.test(c)) return c;
@@ -3286,7 +3335,7 @@ function itemRow(it, unit, maskable) {
       '<span class="ja ja-part' + (it.ja.includes("\n") ? " long" : "") + '">' + jaHTML(it.ja, it.extra ? EXTRA_TAG : "") + "</span>" +
       (it.kanji ? '<span class="kanji ja-part">' + esc(it.kanji) + "</span>" : "") +
       '<span class="ph ph-ja">點一下看日文</span>' +
-      '<span class="zh zh-part">' + esc(it.zh) + "</span>" +
+      '<span class="zh zh-part">' + zhHTML(it.zh) + "</span>" +
       '<span class="ph ph-zh">點一下看中文</span>' +
       (it.note ? '<span class="note ja-part">' + esc(it.note) + "</span>" : "") +
     "</span>" +
@@ -3408,7 +3457,7 @@ function renderDetail() {
     "</section>" +
     (d.info ? '<section class="panel"><h3>說明</h3><p class="d-info">' + esc(d.info) + "</p></section>" : "") +
     (d.ex && d.ex.length ? '<section class="panel"><h3>例句</h3><div class="ex-list" id="d-ex"></div></section>' : "") +
-    '<p class="tip"><span class="tip-touch">左右滑動，或按上方箭頭換上一個／下一個</span><span class="tip-key">按鍵盤 <kbd>←</kbd> <kbd>→</kbd> 換上一個／下一個，<kbd>Esc</kbd> 關閉</span></p>';
+    '<p class="tip"><span class="tip-touch">左右滑動，或按上方箭頭換上一個／下一個</span><span class="tip-key"><span class="nw">按鍵盤 <kbd>←</kbd> <kbd>→</kbd></span> <span class="nw">換上一個／下一個，</span><span class="nw"><kbd>Esc</kbd> 關閉</span></span></p>';
 
   $("d-play").onclick = (e) => speak(row._say, e.currentTarget);
   $("d-slow").onclick = (e) => speak(row._say, e.currentTarget, null, 0.6);
@@ -3428,7 +3477,7 @@ function renderDetail() {
     b.className = "ex";
     b.innerHTML =
       '<span class="text"><span class="ja' + (ex.ja.includes("\n") ? " long" : "") + '">' + jaHTML(ex.ja) + "</span>" +
-      '<span class="zh">' + esc(ex.zh) + "</span></span>" +
+      '<span class="zh">' + zhHTML(ex.zh) + "</span></span>" +
       '<span class="play">' + PLAY_ICON + "</span>";
     b.setAttribute("aria-label", "播放例句：" + toSpeech(ex.ja));
     b.addEventListener("click", () => speak(ex.say || toSpeech(ex.ja), b));
@@ -3811,7 +3860,7 @@ function renderQuestion() {
       (q.sub ? '<div class="kanji">' + esc(q.sub) + "</div>" : "") +
       '<button type="button" class="mini-play" id="q-say" aria-label="聽發音">' + PLAY_ICON + "</button>";
   } else if (type === "zh2ja") {
-    prompt = '<div class="q-zh">' + esc(q.zh) + "</div>";
+    prompt = '<div class="q-zh">' + zhHTML(q.zh) + "</div>";
   } else {
     prompt = '<button type="button" class="big-play" id="q-say" aria-label="再聽一次">' + PLAY_ICON + "</button>" +
       '<div class="count">點喇叭可以再聽一次</div>';
@@ -3823,7 +3872,7 @@ function renderQuestion() {
     '<div class="opts" id="q-opts"></div>' +
     '<div class="feedback" id="q-fb" role="status" hidden></div>' +
     '<button type="button" class="link q-quit" id="q-quit">結束考試</button>' +
-    (quiz.i === 0 ? '<p class="hint kb-hint">有鍵盤的話：按 <kbd>1</kbd>～<kbd>4</kbd> 作答，<kbd>Enter</kbd> 下一題，<kbd>空白鍵</kbd> 再聽一次。</p>' : "");
+    (quiz.i === 0 ? '<p class="hint kb-hint">有鍵盤的話：<span class="nw">按 <kbd>1</kbd>～<kbd>4</kbd> 作答，</span><span class="nw"><kbd>Enter</kbd> 下一題，</span><span class="nw"><kbd>空白鍵</kbd> 再聽一次。</span></p>' : "");
   if ($("q-say")) $("q-say").onclick = (e) => speak(q.say, e.currentTarget);
   const wrap = $("q-opts");
   const btns = new Map();
@@ -4159,7 +4208,7 @@ function exButton(ex, extraClass) {
   b.className = "ex" + (extraClass ? " " + extraClass : "");
   b.innerHTML =
     '<span class="text"><span class="ja' + (ex.ja.includes("\n") ? " long" : "") + '">' + jaHTML(ex.ja) + "</span>" +
-    '<span class="zh">' + esc(ex.zh) + "</span></span>" +
+    '<span class="zh">' + zhHTML(ex.zh) + "</span></span>" +
     '<span class="play">' + PLAY_ICON + "</span>";
   b.setAttribute("aria-label", "播放：" + toSpeech(ex.ja));
   b.addEventListener("click", () => speak(ex.say || toSpeech(ex.ja), b));
@@ -4900,7 +4949,7 @@ function renderHome() {
   box.appendChild(stack([
     card("mini-card c-l1", '<span class="mini-ico">考</span><span><b>綜合測驗</b><small>自己勾選範圍、題型和題數</small></span><span class="chev">' + CHEVRON + "</span>",
       () => { quiz.from = null; go("quiz"); }),
-    card("mini-card c-en", '<span class="mini-ico">EN</span><span><b>英文口語報告</b><small>Zero Waste Shu・我的部分</small></span><span class="chev">' + CHEVRON + "</span>",
+    card("mini-card c-en", '<span class="mini-ico">EN</span><span><b>英文口語報告</b><small>Zero Waste Shu・<wbr>我的部分</small></span><span class="chev">' + CHEVRON + "</span>",
       () => go("guide-en-shu")),
   ]));
   box.insertAdjacentHTML("beforeend", '<p class="foot-note">熟練度會存在你的帳號裡，換裝置也看得到。<br>沒有聲音的話，請確認手機沒有開靜音。</p>');
@@ -4930,7 +4979,7 @@ function renderHub(L) {
     const n = u.items ? u.items.length : u.sections.reduce((s, sec) => s + sec.cells.filter(Boolean).length, 0);
     return card("tile-card",
       '<span class="t-glyph">' + esc(look.glyph) + "</span>" +
-      '<span class="t-name">' + esc(u.short) + '<span class="t-sub">' + esc(look.sub) + (u.items ? "" : "・" + n + " 個") + "</span></span>" +
+      '<span class="t-name">' + esc(u.short) + '<span class="t-sub">' + softBreaks(esc(look.sub) + (u.items ? "" : "・" + n + "&nbsp;個")) + "</span></span>" +
       (up.total ? meterHTML(up) + '<span class="lc-meta"><span>' + profText(up) + "</span></span>" : ""),
       () => go(u.id));
   }), "tiles"));
@@ -5197,7 +5246,7 @@ function flipBlock(el, bl) {
     cur = i;
     const it = bl.items[i];
     btns.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
-    out.innerHTML = '<span class="text"><span class="ja">' + jaMark(it.ja) + '</span><span class="zh">' + esc(it.zh) + '</span></span><span class="play">' + PLAY_ICON + "</span>";
+    out.innerHTML = '<span class="text"><span class="ja">' + jaMark(it.ja) + '</span><span class="zh">' + zhHTML(it.zh) + '</span></span><span class="play">' + PLAY_ICON + "</span>";
     out._say = it.say || toSpeech(it.ja);
     out.setAttribute("aria-label", "播放：" + out._say);
     note.textContent = it.note || "";
