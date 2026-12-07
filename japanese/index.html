@@ -1127,6 +1127,36 @@ p, li, .hint, .ask, .cheer { text-wrap: pretty; }
 .settings { max-height: calc(100vh - 66px); max-height: calc(100dvh - 66px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 /* 能捲的區塊會切掉超出邊界的東西：左右各留 5px，鍵盤焦點框（往外 4px）才不會被切掉 */
 .settings { padding-inline: 5px; margin-inline: -5px; }
+/* R34 題型 5 個按鈕：「混合」（預設）獨占一行，其他 4 種在窄螢幕排 2×2、寬螢幕排一行，不會剩一顆落單 */
+#q-type .seg button:first-child { grid-column: 1 / -1; }
+/* R35 其他會有「最後一顆落單」的格子 */
+@media (min-width: 640px) { #v-hub .tiles:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 個單元：2×2，不排 3+1 */
+.grid.gn > :nth-child(11):last-child { grid-column: 1 / -1; } /* 數字 0～10：「10」自成一行，像換到下一個十位 */
+.scene-seg { grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); } /* ここ／そこ／あそこ／どこ：320px 也排成一行 4 個 */
+.scene-seg button { padding-inline: 2px; white-space: nowrap; }
+/* R36 「比一比」卡片：手機上兩欄太窄（文字只剩約 100px），「サントスさん／も」這種詞組會被硬拆 →
+   480px 以下改成上下排、整行寬，日文用正常字級；寬螢幕維持左右並排 */
+@media (max-width: 480px) {
+  .pair-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .pairs { gap: 14px; }
+  .ex.pair .ja { font-size: 1.12rem; }
+}
+.jw { display: inline-block; max-width: 100%; text-indent: 0; word-break: keep-all; overflow-wrap: anywhere; } .jw .nb { white-space: nowrap; } /* 詞組不從中間拆開；太長時先在 、。・ 後面換，真的放不下才硬拆。text-indent 不繼承，對話的懸掛縮排才不會疊字 */
+/* 小螢幕的句子清單：右邊的播放鈕、熟練度標籤收窄一點，把寬度讓給日文（320px 時日文欄原本只有 143px，一行不到 7 個字） */
+@media (max-width: 360px) {
+  .item { padding-right: 8px; }
+  .item-main { padding-left: 12px; padding-right: 2px; gap: 4px; }
+  .list .item .play { width: 26px; }
+  .item .lv { padding-inline: 7px; gap: 4px; }
+  .more { padding-left: 8px; }
+}
+@media (max-width: 340px) { .item .ja { font-size: 1.16rem; } }
+@media (max-width: 380px) { /* 規則列：窄螢幕把「何ですか」這種標籤放到上一行，日文才有整行寬 */
+  .ex.rule-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "rule play" "text play"; row-gap: 2px; }
+  .ex.rule-row .rule { grid-area: rule; }
+  .ex.rule-row .text { grid-area: text; }
+  .ex.rule-row .play { grid-area: play; }
+}
 </style>
 <!--HEAD-END-->
 </head>
@@ -2739,6 +2769,16 @@ function markLong(text) {
 }
 
 // {漢字|かな} → <ruby>，順便標出長音
+// R36 日文的詞組（課本用空格分開）再依 、。・？！ 切成小段，每段包成不拆開的 .jw：
+// 只在空格或標點後換行（「すみません。｜ワイン売り場は」「マイク・｜ミラーです」）；
+// 一段比整行還長時才在裡面換，而且段尾的「字＋。」黏在一起，句號不會自己跑到行首
+function phraseRuby(s) {
+  return s.split(/( +)/).map((c) => {
+    if (!c || /^ +$/.test(c)) return c;
+    return c.split(/(?<=[、。・？！])(?=[^」』）、。？！])/).map((seg) =>
+      '<span class="jw">' + toRuby(seg).replace(/([^\s<>;])([、。？！」』）]+)$/, '<span class="nb">$1$2</span>') + "</span>").join("");
+  }).join("");
+}
 function toRuby(s) {
   let out = "", last = 0;
   s.replace(/\{([^|}]+)\|([^}]+)\}/g, (m, base, reading, off) => {
@@ -2781,7 +2821,7 @@ function jaHTML(s, tail) {
     const m = dlg && l.match(/^([A-Z])：/);
     if (m) { cls += " dlg"; body = null; }
     else if (dlg && /^　+/.test(l)) { cls += " dlg cont"; body = l.replace(/^　+/, ""); }
-    const inner = body === null ? '<span class="spk">' + m[1] + "：</span>" + toRuby(l.slice(2)) : toRuby(body);
+    const inner = body === null ? '<span class="spk">' + m[1] + "：</span>" + phraseRuby(l.slice(2)) : phraseRuby(body);
     return '<span class="' + cls + '">' + inner + (i === lines.length - 1 && tail ? tail : "") + "</span>";
   }).join("");
 }
