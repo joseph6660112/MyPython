@@ -554,7 +554,7 @@ h2 { margin: 0; font-family: var(--font-ja); font-size: 1.4rem; text-wrap: balan
 .sync::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line); flex-shrink: 0; }
 .sync[data-state="saved"]::before { background: var(--ok); }
 .sync[data-state="saving"]::before, .sync[data-state="loading"]::before { background: var(--ai); }
-.sync[data-state="offline"]::before { background: var(--lv1); }
+.sync[data-state="offline"]::before, .sync[data-state="memory"]::before { background: var(--lv1); }
 .lvbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lvbar-label { font-size: .85rem; color: var(--muted); }
 .lv-filter { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1080,6 +1080,53 @@ button, a, summary, label { -webkit-tap-highlight-color: transparent; }
 .done-ico { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.16em; margin-right: 3px; }
 .lc-meta span:has(.done-ico), .tile-card .lc-meta span:has(.done-ico) { color: var(--ok); font-weight: 700; }
 .hub-done { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); }
+/* R27 手機橫放（矮螢幕）：題目在左、選項／手寫區在右，整題一眼看完，不用每題都往下捲 */
+@media (min-width: 640px) and (max-height: 720px) {
+  main .wrap:has(#v-quiz:not([hidden])) { padding-top: 6px; gap: 8px; }
+  #v-quiz:is(:has(> #q-opts), :has(> .write-area)) { row-gap: 10px; }
+  #v-quiz:has(> #q-opts), #v-quiz:has(> .write-area) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; align-items: start; }
+  #v-quiz:has(> #q-opts) { grid-template-areas: "head opts" "bar opts" "prompt opts" "fb fb" "quit quit" "hint hint";
+    grid-template-rows: auto auto 1fr; }
+  #v-quiz:has(> .write-area) { grid-template-areas: "head pad" "bar pad" "prompt pad" "tools pad" "judge pad" "quit pad" "hint hint";
+    grid-template-rows: auto auto auto auto auto 1fr auto; }
+  #v-quiz:has(> .write-area) > .w-prompt { padding-block: 10px; gap: 2px; }
+  #v-quiz:has(> .write-area) > .judge { padding-block: 10px; }
+  #v-quiz:has(> .write-area) > .hint { grid-area: hint; }
+  /* 對完答案：手寫和正確答案縮成並排小卡，判斷按鈕緊接在右欄下方，整組一眼看完 */
+  #v-quiz:has(> .judge:not([hidden])) { grid-template-areas: "head pad" "bar pad" "prompt pad" "prompt judge" "quit judge" "hint hint";
+    grid-template-rows: auto auto auto auto 1fr auto; }
+  #v-quiz:has(> .judge:not([hidden])) .pad-wrap { width: min(100%, 340px, calc(100vh - 230px)); }
+  #v-quiz:is(:has(> #q-opts), :has(> .write-area)) > .unit-head { grid-area: head; }
+  #v-quiz:is(:has(> #q-opts), :has(> .write-area)) > .bar { grid-area: bar; }
+  #v-quiz:has(> #q-opts) > .prompt, #v-quiz:has(> .write-area) > .prompt { grid-area: prompt; padding-block: 14px; }
+  #v-quiz:has(> #q-opts) > .opts { grid-area: opts; grid-template-columns: 1fr; gap: 8px; }
+  #v-quiz:has(> #q-opts) .opt { padding-block: 9px; }
+  #v-quiz:has(> #q-opts) .opt.ja-opt { line-height: 1.6; }
+  #v-quiz:has(> #q-opts) .big-play { width: 68px; height: 68px; }
+  #v-quiz:is(:has(> #q-opts), :has(> .write-area)) > .feedback { grid-area: fb; }
+  #v-quiz:is(:has(> #q-opts), :has(> .write-area)) > .write-area { grid-area: pad; }
+  #v-quiz:is(:has(> #q-opts), :has(> .write-area)) > .w-tools { grid-area: tools; }
+  #v-quiz:is(:has(> #q-opts), :has(> .write-area)) > .judge { grid-area: judge; }
+  #v-quiz:has(> .write-area) .pad-wrap { width: min(100%, 340px, calc(100vh - 128px)); }
+  #v-quiz:has(> #q-opts) > .q-quit, #v-quiz:has(> .write-area) > .q-quit { grid-area: quit; justify-self: start; }
+  #v-quiz:is(:has(> #q-opts), :has(> .write-area)) > .kb-hint { grid-area: hint; }
+}
+/* R28 收合的 <details> 卡片：grid 的 gap 會替藏起來的內容多留一行空白，收合時取消 */
+details.panel:not([open]) { gap: 0; }
+/* R30 段落最後一行不要只剩一兩個字（例如首頁「…或做測／驗。」）：瀏覽器會自動調整前面的斷行 */
+p, li, .hint, .ask, .cheer { text-wrap: pretty; }
+/* R31 字體放大時頁首不能把設定鈕擠出畫面：工具區不縮；放不下時只留「あ」印章 logo（連結名稱仍是「日文聽讀本・回首頁」） */
+.top > h1 { min-width: 0; }
+.brand { min-width: 0; max-width: 100%; }
+.brand > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.seal, .top-tools { flex-shrink: 0; }
+.top { container: topbar / inline-size; }
+@container topbar (max-width: 17.5rem) { .brand > span:last-child { display: none; } }
+/* R33 設定面板在固定頁首裡：矮螢幕（手機橫放）展開說明後會比畫面高，最後幾行捲不到 → 面板自己可以捲 */
+.settings { max-height: calc(100vh - 66px); max-height: calc(100dvh - 66px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+/* 能捲的區塊會切掉超出邊界的東西：左右各留 5px，鍵盤焦點框（往外 4px）才不會被切掉 */
+.settings { padding-inline: 5px; margin-inline: -5px; }
 </style>
 <!--HEAD-END-->
 </head>
@@ -2649,6 +2696,8 @@ const $ = (id) => document.getElementById(id);
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  // 瀏覽器有沒有允許存東西（關掉網站資料／某些無痕模式會封鎖）
+  ok: (() => { try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); return true; } catch (e) { return false; } })(),
 };
 // 要不要顯示課本上的手寫補充（學習與考試共用）
 let showExtra = store.get("extra") !== "off";
@@ -3065,8 +3114,11 @@ const SYNC_TEXT = {
   saved: "熟練度已存到你的帳號",
   local: "熟練度只存在這台裝置",
   offline: "暫時連不上，熟練度先存在這台裝置",
+  memory: "瀏覽器不允許儲存，關掉頁面後熟練度會消失",
 };
 function setSyncState(st) {
+  // 連這台裝置都存不了時，不能說「存在這台裝置」：照實告訴使用者
+  if (!store.ok && (st === "local" || st === "offline")) st = "memory";
   const el = $("sync-status");
   el.textContent = SYNC_TEXT[st];
   el.dataset.state = st;
