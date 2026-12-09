@@ -1202,6 +1202,148 @@ h3, .g-h { text-wrap: balance; }
   .ex.rule-row .text { grid-area: text; }
   .ex.rule-row .play { grid-area: play; }
 }
+
+/* ===== 平板版（第 48 輪）：現代雜誌風＋加寬分欄。只在寬 ≥ 768 且高 ≥ 560 時生效：手機直放、手機橫放（高度 ≤ 430）完全不受影響 ===== */
+/* 手機上：新加的包裝層不產生盒子，平板專用的元素不顯示 */
+.cover, .g-main, .g-side, .q-res-a, .q-res-b { display: contents; }
+.jn { display: inline-block; max-width: 100%; text-indent: 0; }
+.today, .cover-prog { display: none; }
+@media (min-width: 768px) and (min-height: 560px) {
+  :root { --shadow-lg: 0 0 0 1px rgba(31, 35, 42, .04), 0 2px 4px rgba(31, 35, 42, .04), 0 24px 48px -24px rgba(31, 35, 42, .28); }
+  html { font-size: 106.25%; } /* 17px：所有 rem 一起放大 */
+  .wrap { max-width: min(1080px, 100% - 64px); padding-left: max(0px, env(safe-area-inset-left, 0px)); padding-right: max(0px, env(safe-area-inset-right, 0px)); }
+  main .wrap { padding-block: 28px 64px; gap: 18px; }
+  .view { gap: 18px; }
+  .card { border-radius: 22px; }
+
+  /* 區塊標題：粗線＋英文小標＋大標題 */
+  .sec-h { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 16px; margin: 40px 0 2px; padding-top: 14px; border-top: 2px solid var(--ink); color: var(--ink); letter-spacing: .06em; }
+  .sec-h::before { content: attr(data-en); grid-column: 1 / -1; font-size: .68rem; letter-spacing: .32em; color: var(--ai); font-weight: 700; }
+  .sec-h[data-en=""]::before { display: none; }
+  .sec-h > span { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+  .sec-h small { font-size: .82rem; color: var(--muted); padding-bottom: 4px; }
+
+  /* 首頁封面：左邊大標題＋總進度，右邊「今日一句」 */
+  .cover { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 8px 0 4px; }
+  .cover .hero { padding: 0; gap: 12px; }
+  .hero h2 { font-size: 3.3rem; letter-spacing: .06em; }
+  .hero p { font-size: 1.02rem; }
+  .cover-prog { display: grid; gap: 8px; margin-top: 10px; max-width: 360px; }
+  .cp-bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line); }
+  .cp-bar i { display: block; height: 100%; }
+  .cp-bar .cp2 { background: var(--lv2); }
+  .cp-bar .cp1 { background: var(--lv1); }
+  .cp-legend { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); }
+  .cp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .cp-legend span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--line); }
+  .cp-legend .cp-l1::before { background: var(--lv1); box-shadow: none; }
+  .cp-legend .cp-l2::before { background: var(--lv2); box-shadow: none; }
+  .cp-legend b { color: var(--ink); font-family: var(--font-serif); font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .today {
+    display: grid; gap: 10px; align-content: start; position: relative; overflow: hidden;
+    background: var(--sheet); border-radius: 26px; padding: 26px 26px 22px; box-shadow: var(--shadow-lg);
+  }
+  .today::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--lc, var(--ai)); }
+  .today-k { margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: .86rem; font-weight: 700; color: var(--ink); }
+  .today-k span { font-size: .66rem; letter-spacing: .32em; color: var(--lc, var(--ai)); }
+  .today-ja { margin: 6px 0 0; font-family: var(--font-mincho); font-size: 1.6rem; font-weight: 500; line-height: 1.65; letter-spacing: .02em; }
+  .today-ja rt { font-size: .42em; color: var(--muted); }
+  .today-zh { margin: 0; color: var(--muted); font-size: 1rem; }
+  .today-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .today-play { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: .95rem; }
+  .today-play svg { width: 18px; height: 18px; fill: currentColor; }
+  .today-play.playing { outline: 3px solid var(--ai-soft); }
+  .today-go { font-size: .88rem; }
+  #v-home > .resume { margin-top: 8px; }
+
+  /* 課程卡：上半部大色塊（數字＋浮水印字），下半部白底文字 */
+  #v-home .stack:has(> .lesson-card) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .lesson-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0; padding: 0; overflow: hidden; position: relative; align-items: stretch; box-shadow: var(--shadow-lg); }
+  .lesson-card .lesson-no {
+    width: auto; height: 132px; border-radius: 0; position: relative; overflow: hidden;
+    place-content: end start; justify-items: start; padding: 0 22px 18px; gap: 4px;
+    background: var(--grain), linear-gradient(135deg, color-mix(in srgb, var(--lc) 88%, #fff), color-mix(in srgb, var(--lc) 92%, #000));
+    background-color: var(--lc);
+  }
+  .lesson-card .lesson-no::after {
+    content: attr(data-mark); position: absolute; right: 16px; bottom: -14px; pointer-events: none;
+    font-family: var(--font-mincho); font-weight: 700; font-size: 7.5rem; line-height: 1; opacity: .1;
+  }
+  .lesson-card .lesson-no small { font-size: .66rem; letter-spacing: .3em; }
+  .lesson-card .lesson-no b { font-size: 2.8rem; }
+  .lesson-card .lc-body { padding: 16px 22px 20px; gap: 4px; align-content: start; }
+  .lesson-card .lc-jp { font-size: 1.4rem; }
+  .lesson-card .chev { position: absolute; top: 16px; right: 16px; color: var(--on-lc); opacity: .75; }
+  #v-home .stack:has(> .mini-card) { gap: 18px; }
+  .mini-card { padding: 18px 20px; }
+
+  /* 課程頁 */
+  .hub-head { border-radius: 30px; padding: 34px 36px 30px; gap: 8px; box-shadow: var(--shadow-lg); }
+  .hub-head::after { font-size: 11rem; right: 28px; bottom: -6px; }
+  .hub-jp { font-size: 2.6rem; }
+  .hub-stats b { font-size: 1.6rem; }
+  .hub-head .meter { max-width: 420px; }
+  #v-hub .tiles { gap: 16px; }
+  .tile-card { padding: 20px; gap: 12px; }
+  .t-glyph { width: 48px; height: 48px; font-size: 1.4rem; border-radius: 12px; }
+  .t-name { font-size: 1.08rem; }
+  #v-hub .stack:has(> .guide-card) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .quiz-card { padding: 24px; }
+
+  /* 單字清單：單句的單元排兩欄卡片 */
+  .ja { font-size: 1.45rem; }
+  #list.list[data-cols="2"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; background: none; border: 0; border-radius: 0; overflow: visible; box-shadow: none; }
+  #list[data-cols="2"] > .item { background: var(--sheet); border-radius: 18px; box-shadow: var(--shadow); padding-right: 14px; align-content: center; }
+  #list[data-cols="2"] > .item::before { display: none; }
+  #list[data-cols="2"] > .item.playing { background: var(--ai-soft); box-shadow: var(--shadow), inset 4px 0 0 var(--ai); }
+  #list[data-cols="2"] > .item-main, #list[data-cols="2"] .item-main { padding: 18px 10px 18px 20px; }
+  #list[data-cols="2"] > :not(.item) { grid-column: 1 / -1; background: var(--sheet); border-radius: 18px; }
+  #list.list[data-cols="1"] { border-radius: 20px; box-shadow: var(--shadow); border-color: transparent; }
+  #list[data-cols="1"] .item-main { padding: 18px 12px 18px 22px; }
+  .kana .grid { gap: 12px; }
+  .cell .k { font-size: 2rem; }
+
+  /* 詳細頁、測驗、文法 */
+  .d-hero { border-radius: 22px; padding: 30px 28px; border-color: transparent; box-shadow: var(--shadow-lg); }
+  .d-ja { font-size: 2.6rem; }
+  .panel { border-radius: 18px; padding: 18px 20px; }
+  .prompt { border-radius: 22px; }
+  .q-ja { font-size: 2.6rem; }
+  .q-zh { font-size: 1.7rem; }
+  .opt { padding-block: 16px; }
+  #q-opts.opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .score { font-size: 4.2rem; }
+  .g-head h2 { font-size: 2rem; }
+}
+
+@media (min-width: 1024px) and (min-height: 560px) {
+  /* 寬平板（iPad 橫放） */
+  #v-home .stack:has(> .lesson-card) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hero h2 { font-size: 3.8rem; }
+  .today-ja { font-size: 1.8rem; }
+  .cover { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+
+  /* 詳細頁：左邊單字（固定），右邊說明＋例句 */
+  #d-body:has(> .panel) { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; column-gap: 22px; }
+  #d-body:has(> .panel) > .d-hero { grid-row: 1 / span 3; position: sticky; top: 72px; }
+  #d-body:has(> .panel) > :not(.d-hero) { grid-column: 2; }
+
+  /* 文法頁：左邊說明，右邊小練習＋上一堂／下一堂（跟著捲動） */
+  #v-guide:has(> .g-side) { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); column-gap: 28px; align-items: start; }
+  #v-guide > .g-main { display: grid; gap: 18px; min-width: 0; }
+  #v-guide > .g-side { display: grid; gap: 14px; position: sticky; top: 84px; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; padding: 4px; margin: -4px; }
+  #v-guide > .g-side .nav { grid-template-columns: 1fr; }
+  #v-guide > .g-side .nav button:last-child { grid-column: 1; }
+
+  /* 成績頁：左邊分數，右邊答錯的題目 */
+  #v-quiz:has(> .q-res-b) { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); column-gap: 28px; align-items: start; }
+  #v-quiz > .q-res-a, #v-quiz > .q-res-b { display: grid; gap: 14px; align-content: start; min-width: 0; }
+  #v-quiz > .q-res-a { position: sticky; top: 84px; }
+
+  /* 測驗設定：面板排兩欄 */
+  #v-quiz:has(> #q-start) { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  #v-quiz:has(> #q-start) > :not(.panel) { grid-column: 1 / -1; }
+}
 </style>
 <!--HEAD-END-->
 </head>
@@ -3647,6 +3789,7 @@ function renderUnit(idx) {
     $("play-all").disabled = false;
   } else {
     list.className = "list";
+    list.dataset.cols = /kaiwa/.test(unit.id) || unit.items.some((it) => it.ja.includes("\n")) ? "1" : "2";
     const items = visibleItems(unit);
     const all = unit.items.filter(passExtra).length;
     $("unit-count").textContent = items.length < all ? items.length + " / " + all + " 句" : items.length + " 句";
@@ -3961,6 +4104,14 @@ function showResult() {
     (wrongUp.length || rightUp.length ? '<section class="panel"><h3>更新熟練度</h3><div class="row" id="q-lvup"></div></section>' : "") +
     (isWrite && done ? '<h3 class="sub-h">你寫的字</h3><p class="hint">左邊是你寫的，右邊是正確的字；點一下聽發音。</p><div id="q-review"></div>' : "") +
     (!isWrite && quiz.wrong.length ? '<h3 class="sub-h">答錯的題目</h3><p class="hint">點一行聽發音，按「詳細」看說明和例句。</p><div class="list" id="q-wrong"></div>' : "");
+  const subH = box.querySelector(":scope > .sub-h");
+  if (subH) {
+    const a = document.createElement("div"), b = document.createElement("div");
+    a.className = "q-res-a"; b.className = "q-res-b";
+    let inB = false;
+    [...box.children].forEach((el) => { if (el === subH) inB = true; (inB ? b : a).appendChild(el); });
+    box.append(a, b);
+  }
   if ($("q-back")) $("q-back").addEventListener("click", () => go("c-" + quiz.from));
   if ($("q-resume")) $("q-resume").addEventListener("click", () => { quiz.i = done; renderQuestion(); window.scrollTo(0, 0); });
   const addLvBtn = (keys, label, to) => {
@@ -4208,7 +4359,8 @@ function writeReview() {
 
 // ---- 教學 ----
 // 段落文字：保留換行、支援標音、自動標出長音
-const richText = (s) => toRuby(s);
+// 文法說明（中文段落夾日文）：連續的假名（ありがとう、コーヒー）包成一小段，整段一起換行，不會拆成「ありがと／う」
+const richText = (s) => s.split(/(\{[^}]*\}|[ぁ-ゖァ-ヺー]{2,})/).map((t) => (/^[ぁ-ゖァ-ヺー]{2,}$/.test(t) ? '<span class="jn">' + toRuby(t) + "</span>" : toRuby(t))).join("");
 // 顯示用：拿掉標音記號，保留原本的空格
 const plainJa = (s) => s.replace(/\{([^|}]+)\|[^}]+\}/g, "$1");
 
@@ -4368,6 +4520,13 @@ function renderGuide(id) {
     '<button type="button" id="g-prev"><small>‹ 上一堂</small><span></span></button>' +
     '<button type="button" id="g-next"><small>下一堂 ›</small><span></span></button>';
   box.appendChild(nav);
+  const gq = box.querySelector(":scope > .g-quiz");
+  if (gq) {
+    const main = document.createElement("div"), side = document.createElement("div");
+    main.className = "g-main"; side.className = "g-side";
+    [...box.children].forEach((el) => ((el === gq || el === nav) ? side : main).appendChild(el));
+    box.append(main, side);
+  }
   const prev = L.guides[idx - 1], next = L.guides[idx + 1];
   const pb = nav.querySelector("#g-prev"), nb = nav.querySelector("#g-next");
   // 第一堂的「上一個」接回這課最後一個單元，單元 → 文法 → 回課程頁 前後都走得通
@@ -4907,9 +5066,11 @@ function card(cls, html, onClick) {
   if (onClick) b.addEventListener("click", onClick);
   return b;
 }
+const SEC_EN = { 課程: "COURSES", 其他: "MORE", 課文: "UNITS", 文法教學: "GRAMMAR", 測驗: "QUIZ" };
 function secHead(text, small) {
   const h = document.createElement("h3");
   h.className = "sec-h";
+  h.dataset.en = SEC_EN[text] || "";
   h.innerHTML = "<span>" + esc(text) + "</span>" + (small ? "<small>" + esc(small) + "</small>" : "");
   return h;
 }
@@ -4930,14 +5091,46 @@ function lastSpot() {
   return null;
 }
 
+// 平板首頁「今日一句」：用日期挑一句短句，同一天都一樣
+function todayPick() {
+  const pool = [];
+  UNITS.forEach((u) => (u.items || []).forEach((it) => { if (!it.extra && /[。？！]$/.test(it.ja) && !/[\n～［]/.test(it.ja) && Array.from(it.ja).length <= 18) pool.push([u, it]); }));
+  if (!pool.length) return null;
+  const d = new Date();
+  const day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+  return pool[(day * 7919) % pool.length];
+}
+function coverExtras() {
+  const all = progressOf(UNITS);
+  const pct = (n) => (all.total ? (n / all.total * 100).toFixed(1) : 0) + "%";
+  const prog = '<div class="cover-prog" aria-label="全部熟練度">' +
+    '<span class="cp-bar" aria-hidden="true"><i class="cp2" style="width:' + pct(all.lv[2]) + '"></i><i class="cp1" style="width:' + pct(all.lv[1]) + '"></i></span>' +
+    '<span class="cp-legend"><span class="cp-l0">不熟 <b>' + all.lv[0] + '</b></span><span class="cp-l1">普通 <b>' + all.lv[1] + '</b></span><span class="cp-l2">熟練 <b>' + all.lv[2] + "</b></span></span></div>";
+  const pick = todayPick();
+  if (!pick) return { prog, today: "" };
+  const [u, it] = pick;
+  const today = '<section class="today ' + ((lessonOf(u.group) || {}).cls || "") + '" aria-label="今日一句">' +
+    '<p class="today-k"><span>TODAY</span>今日一句</p>' +
+    '<p class="today-ja">' + jaHTML(it.ja) + "</p>" +
+    '<p class="today-zh">' + zhHTML(it.zh) + "</p>" +
+    '<div class="today-acts"><button type="button" class="primary today-play" id="today-play">' + PLAY_ICON + "<span>聽一次</span></button>" +
+    '<button type="button" class="link today-go" id="today-go">' + esc(u.group + "・" + u.short) + " ›</button></div></section>";
+  return { prog, today, u, it };
+}
+
 function renderHome() {
   const box = $("v-home");
+  const cx = coverExtras();
   box.innerHTML =
-    '<section class="hero"><p class="kicker">大家的日本語・初級Ⅰ</p>' +
+    '<div class="cover"><section class="hero"><p class="kicker">大家的日本語・初級Ⅰ</p>' +
     '<h2>日文<span>聽讀本</span><i class="hanko" aria-hidden="true">学</i></h2>' +
     "<p>先選一課，再看單字、文法教學或做測驗。<br>每一句點一下就會念出來。</p>" +
     (() => { const p = progressOf(UNITS); return '<p class="hero-stat">' + (p.lv[1] || p.lv[2] ? "已熟練 <b>" + p.lv[2] + "</b> / " + p.total + " 句" : "共 <b>" + p.total + "</b> 句等你來學") + "</p>"; })() +
-    "</section>";
+    cx.prog + "</section>" + cx.today + "</div>";
+  if (cx.u) {
+    $("today-play").addEventListener("click", (e) => speak(sayOf(cx.it), e.currentTarget));
+    $("today-go").addEventListener("click", () => go(cx.u.id));
+  }
   const last = lastSpot();
   if (last) {
     box.appendChild(card("resume", '<span class="r-ico">' + PLAY_ICON + '</span><span><small>繼續上次</small><b>' + esc(last.label) + "</b></span>" +
@@ -4947,7 +5140,7 @@ function renderHome() {
   box.appendChild(stack(LESSONS.map((L) => {
     const p = progressOf(L.units);
     return card("lesson-card " + L.cls,
-      '<span class="lesson-no"><small>' + (L.id === "base" ? "BASIC" : "LESSON") + "</small><b>" + esc(L.big) + "</b></span>" +
+      '<span class="lesson-no" data-mark="' + esc(L.mark) + '"><small>' + (L.id === "base" ? "BASIC" : "LESSON") + "</small><b>" + esc(L.big) + "</b></span>" +
       '<span class="lc-body"><span class="lc-jp">' + toRuby(L.jp) + '</span><span class="lc-zh">' + esc(L.zh) + "</span>" +
       meterHTML(p) +
       '<span class="lc-meta"><span>' + L.units.length + " 個單元・" + L.guides.length + " 堂文法</span>" +
