@@ -136,6 +136,7 @@ input.txt{background:#0d0a1a;color:#fff;border:2px solid #5a4fa0;padding:6px 8px
         <button class="btn s" data-a="speed" data-n="2" title="2倍速">2x</button>
         <button class="btn s b" data-a="openMap" title="城鎮地圖與導航 (M / X)">🗺️ 地圖</button>
         <button class="btn s y" data-a="openMe" title="個人狀態與手機 (Tab / Y)">👤 狀態</button>
+        <button class="btn s g" data-a="quick" title="外送補給 (F)：任何地方叫外送便當，加收 50% 外送費">🛵 外送 (F)</button>
         <button class="btn s" data-a="openSys" title="系統與說明">⚙️</button>
       </div>
       <div id="minimapWrap" title="點擊開啟大地圖與導航">
@@ -593,7 +594,7 @@ function newState(){
     energy: 90, mood: 75, health: 95, hunger: 80,
     px: 5.5, py: 10.65, dir: 2, step: 0, // 2D 座標（格）與朝向 0上 1左 2下 3右
     lastSleepEnd: 7.0, todayLongSleep: 0, todayNaps: 0,
-    todayWorkShifts: 0, todayCoffees: 0, gigToday: {}, dineTotal: 0, noAnim: false,
+    todayWorkShifts: 0, todayCoffees: 0, gigToday: {}, dineTotal: 0, noAnim: false, ach: {}, walked: 0,
     sk: {body:0,comm:0,pro:0,fin:0,mgmt:0,tech:0}, certs: {},
     job: 0, works: 0, totalEarned: 0,
     companies: [], civic: {},
@@ -1189,10 +1190,11 @@ function renderMenu(){
   } else if(UI.subMenu === 'map'){
     title = '🗺️ 像素大鎮 48×48 全區地圖與導航'; body = renderBigMapPanel();
   } else if(UI.subMenu === 'me'){
-    title = '👤 個人狀態・隨身資訊'; tabs = ['基本狀態','技能與證照','手機交易','新聞與紀錄'];
+    title = '👤 個人狀態・隨身資訊'; tabs = ['基本狀態','技能與證照','手機交易','成就','新聞與紀錄'];
     if(UI.subTab===0) body = renderMeStatus();
     else if(UI.subTab===1) body = renderMeSkills();
     else if(UI.subTab===2) body = S.own.phone ? `<div class="dim">📱 智慧型手機 24H 加密貨幣交易</div>`+renderInvestPanel(a=>a.t==='加密',false) : `<p>你尚未購買<b>智慧型手機</b>，請前往「像素百貨公司」購買。</p>`;
+    else if(UI.subTab===3) body = renderAchPanel();
     else body = renderLogPanel();
   } else if(UI.subMenu === 'sys'){
     title = '⚙️ 系統設定與操作指南'; body = renderSysPanel();
@@ -1480,7 +1482,7 @@ function renderLogPanel(){
 }
 function renderSysPanel(){
   return `<div class="row"><div><b>🎮 操作說明</b>
-    <div class="dim"><b>鍵盤滑鼠</b>：WASD 或方向鍵移動、<b>E / 空白鍵 / Enter</b> 進入建築定點、M 地圖導航、Tab 個人狀態、ESC 離開選單。<br>
+    <div class="dim"><b>鍵盤滑鼠</b>：WASD 或方向鍵移動、<b>E / 空白鍵 / Enter</b> 進入建築定點、M 地圖導航、Tab 個人狀態（含成就）、<b>F 外送補給</b>、ESC 離開選單。<br>
     <b>遊戲手把</b>：左搖桿或十字鍵移動、<b>A</b> 進入定點／確認、<b>B</b> 離開選單、<b>X</b> 大地圖、<b>Y</b> 個人狀態、<b>LB/RB</b> 換分頁或調時間。</div></div></div>
     <div class="row"><div><b>🎬 打工過場動畫</b><div class="dim">發傳單時播放的短動畫（點擊或按任意鍵可跳過）</div></div><div>${btn(S.noAnim?'已關閉（點擊開啟）':'動畫開啟中','data-a="noAnim"','b s')}</div></div>
     <div class="row"><div><b>🔊 音效</b></div><div>${btn(S.mute?'已靜音（點擊開啟）':'音效開啟中','data-a="mute"','b s')}</div></div>
@@ -1547,6 +1549,12 @@ function act(a, d){
       advance(g.h,g.n);
       if(g.anim==='flyer' && !S.noAnim) playFlyer({count:Math.round(rnd(60,90)), pay, crit:false, hours:g.h});
       break;
+    }
+    case 'quick':{
+      const need = S.hunger<75, fee=Math.round(85*1.5);
+      if(!need){toast('現在還不餓，不需要叫外送','bad');return}
+      if(!spend(fee)){noMoney();return}
+      S.hunger=Math.min(100,S.hunger+44); S.mood=Math.min(100,S.mood+1); advance(0.5,'等外送、吃飯'); toast(`🛵 外送便當 ${fmt(fee)}（含外送費）`,'good'); beep('buy'); break;
     }
     case 'noAnim': S.noAnim=!S.noAnim; renderMenu(); return;
     case 'job':{const i=+d.i; if(reqOk(JOBS[i].req)){S.job=i; beep('win'); toast('🎉 轉職成功：'+JOBS[i].n,'good')} break}
@@ -1837,6 +1845,58 @@ function csDraw(){
 }
 $('#cutscene').addEventListener('click',()=>closeCutscene());
 
+
+/* ====================== 成就系統（給玩家更多目標與獎勵） ====================== */
+const ACH = [
+  {id:'a1',n:'第一桶金',d:'累計賺進 $1,000',ok:()=>S.totalEarned>=1e3,rw:300},
+  {id:'a2',n:'勞動模範',d:'累計打工 100 班',ok:()=>S.works>=100,rw:1500},
+  {id:'a3',n:'斜槓青年',d:'完成 20 次設施零工',ok:()=>(S.st.gigs||0)>=20,rw:3000},
+  {id:'a4',n:'十萬富翁',d:'累計賺進 $100,000',ok:()=>S.totalEarned>=1e5,rw:8000},
+  {id:'a5',n:'當老闆了',d:'創立第一間公司',ok:()=>S.companies.length>=1,rw:10000},
+  {id:'a6',n:'終身學習',d:'任一技能達 Lv5',ok:()=>Object.values(S.sk).some(v=>v>=5),rw:6000},
+  {id:'a7',n:'全能新鮮人',d:'六項技能都達 Lv3',ok:()=>Object.values(S.sk).every(v=>v>=3),rw:15000},
+  {id:'a8',n:'證照達人',d:'取得 2 張證照',ok:()=>Object.keys(S.certs).length>=2,rw:20000},
+  {id:'a9',n:'跑腿小幫手',d:'完成 5 件跑腿委託',ok:()=>S.st.quests>=5,rw:5000},
+  {id:'a10',n:'熟客',d:'餐廳累計消費 $20,000',ok:()=>(S.dineTotal||0)>=2e4,rw:4000},
+  {id:'a11',n:'百萬富翁',d:'淨資產達 $1,000,000',ok:()=>netWorth()>=1e6,rw:50000},
+  {id:'a12',n:'有車一族',d:'購買任一載具',ok:()=>Object.keys(S.ownVeh).length>=1,rw:5000},
+  {id:'a13',n:'居者有其屋',d:'搬進更好的住宅',ok:()=>S.house>=1,rw:5000},
+  {id:'a14',n:'千萬企業家',d:'淨資產達 $10,000,000',ok:()=>netWorth()>=1e7,rw:300000}
+];
+function checkAch(){
+  if(!S.ach) S.ach={};
+  for(const a of ACH){
+    if(S.ach[a.id]) continue;
+    let ok=false; try{ok=a.ok()}catch(e){}
+    if(ok){ S.ach[a.id]=1; earn(a.rw); toast(`🏆 成就解鎖：${a.n}！獎勵 ${fmt(a.rw)}`,'good'); log(`🏆 成就「${a.n}」+${fmt(a.rw)}`,'gold'); beep('big'); }
+  }
+}
+function renderAchPanel(){
+  const n=ACH.filter(a=>S.ach&&S.ach[a.id]).length;
+  return `<div class="dim">已解鎖 ${n} / ${ACH.length}，每個成就都有現金獎勵。</div>`+ACH.map(a=>{const has=S.ach&&S.ach[a.id];
+    return `<div class="row ${has?'cur':''}"><div><b>${has?'🏆':'🔒'} ${a.n}</b><div class="dim">${a.d} · 獎勵 ${fmt(a.rw)}</div></div><div>${has?'<span class="tag g">完成</span>':''}</div></div>`}).join('');
+}
+
+/* ====================== 街頭隨機事件與狀態提醒 ====================== */
+let warnCd = {};
+function warnOnce(k, msg){ const n=Date.now(); if(n-(warnCd[k]||0)>25000){ warnCd[k]=n; toast(msg,'bad'); } }
+function statusWarnings(){
+  if(S.energy < cap()*0.2) warnOnce('en','⚡ 體力很低了！喝杯咖啡或回家休息（按 F 可叫外送補給）');
+  if(S.hunger < 20) warnOnce('hu','🍚 肚子很餓！去超商外帶，或按 F 叫外送');
+  if(S.health < 30) warnOnce('he','❤️ 健康過低，快去醫院！');
+  if(S.mood < 20) warnOnce('mo','😞 心情低落，去公園散步或看場電影吧');
+}
+function streetEvent(){
+  const sc = Math.max(1, S.ema);
+  const r = Math.random();
+  if(r<0.28){ const v=Math.round(rnd(0.3,1.5)*sc*0.5+20); earn(v); toast(`💰 路上撿到 ${fmt(v)}！`,'good'); }
+  else if(r<0.5){ S.mood=Math.min(100,S.mood+6); toast('🎸 路邊街頭藝人表演很棒，心情 +6','good'); }
+  else if(r<0.66){ S.hunger=Math.min(100,S.hunger+12); toast('🍡 攤販請你免費試吃，飽足 +12','good'); }
+  else if(r<0.8){ S.energy=Math.min(cap(),S.energy+8); toast('🧃 路人發送免費飲料，體力 +8','good'); }
+  else if(r<0.9){ S.mood=Math.min(100,S.mood+4); S.karma=(S.karma||0)+1; toast('👵 幫老奶奶提重物，心情 +4','good'); }
+  else { const v=Math.min(S.cash*0.04, sc*3)*(S.ins.loss?0.3:1); if(v>=20){ S.cash-=v; toast(`🥷 被扒手摸走 ${fmt(Math.round(v))}！`,'bad'); } else toast('🐕 被流浪狗追了一小段路','bad'); }
+}
+
 /* ====================== 輸入事件 ====================== */
 document.addEventListener('click', e=>{
   const t = e.target.closest('[data-a]');
@@ -1849,6 +1909,7 @@ document.addEventListener('keydown', e=>{
   if(e.target.tagName === 'INPUT') return;
   keys[e.code] = true;
   if(e.code === 'Escape'){ if(modalOpen()) closeModal(); else if(UI.menuLoc||UI.subMenu) closeMenu(); return; }
+  if(e.code === 'KeyF' && !e.repeat && !UI.menuLoc && !UI.subMenu && !modalOpen()){ act('quick',{}); return; }
   if(e.code === 'KeyM' && !e.repeat){ e.preventDefault(); if(UI.subMenu==='map') closeMenu(); else openSubMenu('map'); return; }
   if(e.code === 'Tab' && !e.repeat){ e.preventDefault(); if(UI.subMenu==='me') closeMenu(); else openSubMenu('me'); return; }
   if((e.code==='KeyE'||e.code==='Space'||e.code==='Enter') && !e.repeat){
@@ -1886,13 +1947,14 @@ function loop(now){
       S.dir = Math.abs(mx) > Math.abs(my) ? (mx<0?1:3) : (my<0?0:2);
     }
     updateWorldEntities(dt);
+    if(mag > 0.05){ S.walked = (S.walked||0) + Math.min(1,mag)*moveSpeed()*dt; if(S.walked > 70){ S.walked = 0; if(Math.random()<0.55) streetEvent(); } }
     nearTarget = findNearInteractable();
   }
 
   renderWorld(now);
   renderMinimap();
   hudTimer += dt;
-  if(hudTimer > 0.22){ hudTimer = 0; renderHUD(); }
+  if(hudTimer > 0.22){ hudTimer = 0; renderHUD(); if(!S.over&&!CS.on&&!modalOpen()){ statusWarnings(); checkAch(); } }
   requestAnimationFrame(loop);
 }
 
