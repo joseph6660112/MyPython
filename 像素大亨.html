@@ -95,7 +95,7 @@ svg.sp{width:90px;height:28px;background:#0c0a16;border:2px solid #000;vertical-
 'use strict';
 /* ====================== 資料定義 ====================== */
 const SAVE_KEY='pixelTycoon_v2';
-const DAYSEC=480;              // 1 倍速：現實 480 秒 = 遊戲 1 天（20 秒 = 1 小時）。打工、吃飯、睡覺等「行動」才會快轉時間
+const DAYSEC=960;              // 1 倍速：現實 960 秒 = 遊戲 1 天（40 秒 = 1 小時）。打工、吃飯、睡覺等「行動」才會快轉時間
 const W=256,H=160,T=8,GW=32,GH=20;
 const WD=['週一','週二','週三','週四','週五','週六','週日'];
 const SKN={body:'體能',comm:'口才',pro:'專業',fin:'理財'};
@@ -746,7 +746,7 @@ function doWork(){
  pay=Math.round(pay);earn(pay);S.works++;S.todayWork+=pay;
  if(S.buff&&S.buff.n>0){S.buff.n--;if(S.buff.n<=0)S.buff=null}
  P.workAnim=performance.now();pop((crit?'小費! ':'')+'+'+fmt(pay),crit?'#ffd23f':'#7dffb0');
- beep('coin');advance(0.5);renderFast();checkAch();
+ beep('coin');advance(0.25);renderFast();checkAch();
 }
 function tradeAsset(a,d){
  const as=ASSETS.find(x=>x.id===d.id),m=S.mk[as.id],fee=feeRate(as);
@@ -832,7 +832,7 @@ function renderSide(){
  const c=cap();
  const wb=$('#workbtn');
  let wt;
- if(S.at==='work')wt=`⛏️ 打工：${JOBS[S.job].n}　+${fmt(workPay())}<br><small>體力 -${workCost()}・耗時 30 分鐘（空白鍵）</small>`;
+ if(S.at==='work')wt=`⛏️ 打工：${JOBS[S.job].n}　+${fmt(workPay())}<br><small>體力 -${workCost()}・耗時 15 分鐘（空白鍵）</small>`;
  else wt=`📍 前往工作場所打工<br><small>${JOBS[S.job].n}　每班約 ${fmt(workPay())}</small>`;
  if(wb._h!==wt){wb._h=wt;wb.innerHTML=wt}
  const bar=(v,m,col,l)=>`<div class="bar"><i style="width:${clamp(v/m*100,0,100)}%;background:${col}"></i><span>${l}</span></div>`;
@@ -928,7 +928,7 @@ const PANELS={
   <h3 style="margin-top:8px">🍳 廚房</h3>${foodRows('home')}`;
  },
  work(){
-  let h=`<div class="dim">在這裡才能打工。每班耗時 30 分鐘、消耗體力。累計打工 ${S.works} 班。</div>${btn(`⛏️ 打工一班 +${fmt(workPay())}`,'data-a="work"','y big')}<h3>職業階梯</h3>`;
+  let h=`<div class="dim">在這裡才能打工。每班耗時 15 分鐘、消耗體力。累計打工 ${S.works} 班。</div>${btn(`⛏️ 打工一班 +${fmt(workPay())}`,'data-a="work"','y big')}<h3>職業階梯</h3>`;
   JOBS.forEach((j,i)=>{const ok=reqOk(j.req),cur=i===S.job;
    h+=`<div class="row ${cur?'cur':''}"><div><b>${j.n}</b> <span class="gold">${fmt(j.pay)}/班</span><div class="dim">條件：${reqText(j.req)}</div></div>
    <div>${cur?'<span class="tag">目前</span>':i<S.job?'<span class="dim">已晉升過</span>':btn(ok?'轉職':'未達成',`data-a="job" data-i="${i}"`,'g',!ok)}</div></div>`});
