@@ -3,94 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>像素大亨 v3：第一人稱開放小鎮</title>
+<title>像素大亨 v3.1：開放像素大鎮</title>
 <style>
 :root{
-  --bg:#0d0b18;--panel:rgba(22,19,38,0.94);--panel2:rgba(36,31,61,0.92);
+  --bg:#0d0b18;--panel:rgba(22,19,38,0.96);--panel2:rgba(36,31,61,0.94);
   --tx:#f2eeff;--dim:#a59ccf;--gold:#ffd23f;--up:#ff5d6c;--down:#3ddc84;--blue:#4dc3ff;
-  --border:#000;--accent:#6b5ce7;
 }
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;color:var(--tx);
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0a14;color:var(--tx);
   font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Courier New",monospace;font-size:14px;line-height:1.45}
-#gameWrap{position:relative;width:100vw;height:100vh;overflow:hidden;background:#000}
-canvas#fpv{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:crosshair}
+#gameWrap{position:relative;width:100vw;height:100vh;overflow:hidden;background:#1a2b1e}
+canvas#world{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:pointer}
 
-/* HUD 覆蓋層（平時極簡不擋視線） */
+/* 極簡透明 HUD（不擋視線） */
 #hud{position:absolute;inset:0;pointer-events:none;z-index:10}
-.hud-box{background:rgba(15,12,28,0.78);border:2px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.14),3px 3px 0 rgba(0,0,0,0.65);padding:6px 10px;pointer-events:auto}
+.hud-box{background:rgba(15,12,28,0.82);border:2px solid #000;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.12),3px 3px 0 rgba(0,0,0,0.6);padding:6px 10px;pointer-events:auto}
 #hudTopLeft{position:absolute;top:10px;left:10px;min-width:255px}
 #hudTopRight{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #hudBottomLeft{position:absolute;bottom:10px;left:10px;width:270px}
-#hudBottomRight{position:absolute;bottom:10px;right:10px;max-width:290px;text-align:right}
-#minimapWrap{position:relative;width:168px;height:168px;border:3px solid #000;background:#111;box-shadow:3px 3px 0 rgba(0,0,0,.7);pointer-events:auto;cursor:pointer}
+#hudBottomRight{position:absolute;bottom:10px;right:10px;max-width:300px;text-align:right}
+#minimapWrap{position:relative;width:144px;height:144px;border:3px solid #000;background:#111;box-shadow:3px 3px 0 rgba(0,0,0,.65);pointer-events:auto;cursor:pointer}
 canvas#minimap{width:100%;height:100%;display:block;image-rendering:pixelated}
 #mmLabel{position:absolute;bottom:2px;left:4px;font-size:10px;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}
-#compass{font-size:12px;font-weight:bold;letter-spacing:1px;color:var(--gold);text-align:center;margin-top:2px}
 
-/* 準心與定點互動提示 */
-#crosshair{position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);pointer-events:none;opacity:.75}
-#crosshair::before,#crosshair::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
-#crosshair::before{left:4px;top:0;width:2px;height:10px}
-#crosshair::after{top:4px;left:0;height:2px;width:10px}
-
+/* 定點互動提示（走到門口才出現，進去才開選單） */
 #interactPrompt{
-  position:absolute;left:50%;bottom:20%;transform:translateX(-50%);
-  background:rgba(16,13,30,0.92);border:3px solid var(--gold);box-shadow:0 6px 20px rgba(0,0,0,.8);
+  position:absolute;left:50%;bottom:18%;transform:translateX(-50%);
+  background:rgba(16,13,30,0.94);border:3px solid var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.8);
   padding:10px 18px;text-align:center;pointer-events:auto;cursor:pointer;display:none;
-  animation:pulse 1.4s infinite ease-in-out;min-width:240px;z-index:15
+  min-width:240px;z-index:15
 }
-#interactPrompt.locked{border-color:#ff5d6c;animation:none}
-@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.03)}}
-
-#gpBadge{font-size:11px;padding:3px 7px;background:rgba(31,143,78,0.88);border:2px solid #000;color:#fff;display:none}
+#interactPrompt.locked{border-color:#ff5d6c}
+#gpBadge{font-size:11px;padding:3px 7px;background:#1f8f4e;border:2px solid #000;color:#fff;display:none}
 #gpBadge.on{display:inline-block}
 #timeSkipBanner{
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  background:rgba(0,0,0,0.88);border:3px solid var(--gold);padding:12px 24px;
-  font-size:17px;font-weight:bold;color:var(--gold);z-index:90;display:none;pointer-events:none
+  background:rgba(0,0,0,0.9);border:3px solid var(--gold);padding:12px 24px;
+  font-size:16px;font-weight:bold;color:var(--gold);z-index:90;display:none;pointer-events:none
 }
 
 /* 狀態條 */
 .bar{height:13px;background:#090714;border:2px solid #000;position:relative;margin:3px 0}
-.bar i{position:absolute;left:0;top:0;bottom:0;display:block;transition:width .2s}
+.bar i{position:absolute;left:0;top:0;bottom:0;display:block}
 .bar span{position:absolute;left:4px;top:-2px;font-size:10px;font-weight:bold;text-shadow:1px 1px 0 #000;white-space:nowrap}
 .bars2{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}
 
-/* 按鈕與通用元素 */
+/* 按鈕與排版 */
 .gold{color:var(--gold)} .up{color:var(--up)} .down{color:var(--down)} .blue{color:var(--blue)} .dim{color:var(--dim);font-size:12px} .warn{color:#ffb3ba}
 .btn{
   background:#4a3fa0;color:#fff;border:2px solid #000;
   box-shadow:inset -2px -2px 0 rgba(0,0,0,.35),inset 2px 2px 0 rgba(255,255,255,.2);
   padding:5px 10px;cursor:pointer;font:inherit;font-weight:bold;margin:2px;font-size:13px
 }
-.btn:hover{filter:brightness(1.16)}
+.btn:hover{filter:brightness(1.15)}
 .btn:active{transform:translateY(1px)}
 .btn[disabled]{opacity:.38;cursor:not-allowed;filter:none;transform:none}
 .btn.g{background:#1f8f4e} .btn.r{background:#b8283a} .btn.y{background:#e0b01c;color:#221700} .btn.b{background:#1f6fb8} .btn.s{padding:3px 7px;font-size:12px}
 .btn.big{font-size:16px;padding:10px;width:100%;margin:6px 0}
-.btn.sel{outline:2px solid var(--gold)}
-.gp-focus{outline:3px solid #ffd23f !important;box-shadow:0 0 12px rgba(255,210,63,0.9) !important;filter:brightness(1.22)}
+.gp-focus{outline:3px solid #ffd23f !important;box-shadow:0 0 10px rgba(255,210,63,0.9) !important;filter:brightness(1.2)}
 
-/* 進入建築後的選單視窗 */
+/* 進入建築後的選單視窗（移除 blur 以確保 60fps 不卡頓） */
 #menuOverlay{
-  position:absolute;inset:0;background:rgba(8,6,18,0.78);backdrop-filter:blur(3px);
+  position:absolute;inset:0;background:rgba(8,6,18,0.8);
   z-index:40;display:none;align-items:center;justify-content:center;padding:16px
 }
 #menuOverlay.open{display:flex}
 #menuCard{
   width:min(860px,96vw);max-height:90vh;background:var(--panel);border:3px solid #000;
-  box-shadow:inset 0 0 0 2px #463d78,0 12px 40px rgba(0,0,0,.85);
+  box-shadow:inset 0 0 0 2px #463d78,0 10px 32px rgba(0,0,0,.85);
   display:flex;flex-direction:column;overflow:hidden
 }
-#menuHead{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-  padding:10px 14px;background:rgba(14,11,26,0.95);border-bottom:3px solid #000
-}
+#menuHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#100d1f;border-bottom:3px solid #000}
 #menuHead h2{margin:0;font-size:18px;color:var(--gold);text-shadow:2px 2px 0 #000}
-#menuSubTabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 14px;background:rgba(24,20,44,0.95);border-bottom:2px solid #000}
+#menuSubTabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 14px;background:#191530;border-bottom:2px solid #000}
 #menuBody{padding:12px 14px;overflow-y:auto;flex:1}
-#menuFoot{padding:7px 14px;background:rgba(14,11,26,0.95);border-top:2px solid #000;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim)}
+#menuFoot{padding:7px 14px;background:#100d1f;border-top:2px solid #000;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim)}
 
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:2px solid #000;padding:8px 10px;margin:6px 0}
 .row.cur{outline:2px solid var(--gold)}
@@ -104,24 +91,22 @@ svg.sp{width:92px;height:28px;background:#0a0814;border:2px solid #000;vertical-
 input.txt{background:#0d0a1a;color:#fff;border:2px solid #5a4fa0;padding:6px 8px;font:inherit;width:100%;max-width:260px}
 .result{font-size:18px;text-align:center;padding:10px;background:#0a0814;border:2px solid var(--gold);margin:8px 0}
 
-/* 觸控 / 快速操作按鈕 */
 #hudCtl{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
-#toasts{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:5px;pointer-events:none;align-items:center}
-.toast{background:rgba(0,0,0,0.9);border:2px solid var(--gold);padding:5px 12px;font-size:13px;font-weight:bold;white-space:nowrap}
+#toasts{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:5px;pointer-events:none;align-items:center}
+.toast{background:rgba(0,0,0,0.92);border:2px solid var(--gold);padding:5px 12px;font-size:13px;font-weight:bold;white-space:nowrap}
 .toast.bad{border-color:var(--up);color:#ffb3ba} .toast.good{border-color:var(--down);color:#9effc6}
 #modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:14px}
 #modal.open{display:flex}
 .modalCard{max-width:560px;width:100%;max-height:88vh;overflow:auto;background:var(--panel);border:3px solid #000;box-shadow:inset 0 0 0 2px #463d78;padding:14px}
 
-/* 行動裝置虛擬方向控制（小螢幕顯示） */
+/* 小螢幕虛擬方向鍵 */
 #touchPad{position:absolute;bottom:96px;right:12px;display:none;grid-template-columns:repeat(3,44px);gap:3px;pointer-events:auto;z-index:14}
 @media(max-width:760px){#touchPad{display:grid}}
 </style>
 </head>
 <body>
 <div id="gameWrap">
-  <canvas id="fpv" width="400" height="225"></canvas>
-  <div id="crosshair"></div>
+  <canvas id="world" width="480" height="270"></canvas>
 
   <div id="hud">
     <div id="hudTopLeft" class="hud-box">
@@ -141,10 +126,9 @@ input.txt{background:#0d0a1a;color:#fff;border:2px solid #5a4fa0;padding:6px 8px
         <button class="btn s" data-a="openSys" title="系統與說明">⚙️</button>
       </div>
       <div id="minimapWrap" title="點擊開啟大地圖與導航">
-        <canvas id="minimap" width="168" height="168"></canvas>
-        <div id="mmLabel">M / X 放大地圖</div>
+        <canvas id="minimap" width="144" height="144"></canvas>
+        <div id="mmLabel">M / X 大地圖</div>
       </div>
-      <div id="compass" class="hud-box" style="padding:2px 8px;width:168px">N 北</div>
     </div>
 
     <div id="hudBottomLeft" class="hud-box">
@@ -154,8 +138,8 @@ input.txt{background:#0d0a1a;color:#fff;border:2px solid #5a4fa0;padding:6px 8px
 
     <div id="hudBottomRight" class="hud-box">
       <div id="hudNews" class="dim" style="font-size:11px"></div>
-      <div id="hudControls" class="dim" style="font-size:11px;margin-top:3px">
-        WASD 移動 · 滑鼠/←→ 轉視角 · E 進入定點 · M 地圖 · Tab 狀態
+      <div class="dim" style="font-size:11px;margin-top:3px">
+        WASD/方向鍵/手把左搖桿 移動 · E/空白鍵/A 進入定點 · M 地圖 · Tab 狀態
       </div>
     </div>
 
@@ -163,7 +147,7 @@ input.txt{background:#0d0a1a;color:#fff;border:2px solid #5a4fa0;padding:6px 8px
 
     <div id="touchPad">
       <span></span><button class="btn s" data-tk="up">▲</button><span></span>
-      <button class="btn s" data-tk="turnL">↺</button><button class="btn s" data-tk="down">▼</button><button class="btn s" data-tk="turnR">↻</button>
+      <button class="btn s" data-tk="left">◀</button><button class="btn s" data-tk="down">▼</button><button class="btn s" data-tk="right">▶</button>
     </div>
   </div>
 
@@ -179,7 +163,7 @@ input.txt{background:#0d0a1a;color:#fff;border:2px solid #5a4fa0;padding:6px 8px
       <div id="menuSubTabs"></div>
       <div id="menuBody"></div>
       <div id="menuFoot">
-        <span id="menuFootLeft">十字鍵 / 搖桿選擇 · A 確認 · B 離開 · LB/RB 換分頁</span>
+        <span>十字鍵 / 搖桿選擇 · A 確認 · B 離開 · LB/RB 換分頁</span>
         <span id="menuFootRight"></span>
       </div>
     </div>
@@ -193,12 +177,13 @@ input.txt{background:#0d0a1a;color:#fff;border:2px solid #5a4fa0;padding:6px 8px
 <script>
 'use strict';
 /* ============================================================================
-   像素大亨 v3：第一人稱開放小鎮 · 防刷錢 · 完整手把 · 自由創業
+   像素大亨 v3.1：流暢 2D 俯視像素大地圖 · 防刷錢 · 完整手把 · 自由創業
    ============================================================================ */
-const SAVE_KEY = 'pixelTycoon_v3_fpv';
-const MW = 48, MH = 48;          // 48x48 超大開放城鎮地圖（2,304 格）
-const RW = 400, RH = 225;        // 第一人稱像素寬螢幕渲染解析度
-const DAY_REAL_SEC = 1080;       // 1x 速度：現實 1080 秒 = 遊戲 24 小時（45 秒 = 1 小時），防掛機刷錢
+const SAVE_KEY = 'pixelTycoon_v3_fpv'; // 沿用 v3 存檔，資料完全相容
+const MW = 48, MH = 48;                // 48×48 超大開放城鎮地圖
+const TILE = 16;                       // 每格 16×16 像素，總地圖 768×768 像素
+const VW = 480, VH = 270;              // 攝影機像素視窗解析度（16:9 清晰像素風）
+const DAY_REAL_SEC = 1080;             // 1x 速度：現實 1080 秒 = 遊戲 24 小時（防掛機刷錢）
 const WD = ['週一','週二','週三','週四','週五','週六','週日'];
 
 /* ====================== 基礎資料庫 ====================== */
@@ -232,7 +217,6 @@ const JOBS = [
   {n:'執行長顧問',pay:1150,req:{comm:9,pro:9,mgmt:6,fin:5}}
 ];
 
-/* 8 種玩家可自由選擇創辦的產業！ */
 const INDUSTRIES = [
   {id:'cafe',n:'連鎖咖啡餐飲',ic:'☕',start:3500,req:{},vol:0.15,baseOut:180,empCost:450,empSal:70,empOut:165,
    desc:'低門檻穩定現金流，受景氣波動小，適合新手起步。',
@@ -291,10 +275,10 @@ const ASSETS = [
 ];
 
 const VEHICLES = [
-  {id:'bike',n:'折疊腳踏車',cost:2200,spd:1.35,st:1,d:'第一人稱移動速度 ×1.35'},
-  {id:'scooter',n:'電動機車',cost:48000,spd:1.75,st:5,d:'移動速度 ×1.75、打工耗體力 -15%'},
-  {id:'car',n:'都會休旅車',cost:780000,spd:2.25,st:25,d:'移動速度 ×2.25、打工收入 +10%'},
-  {id:'sport',n:'像素超跑',cost:14000000,spd:2.85,st:120,d:'移動速度 ×2.85、心情 +2/天'}
+  {id:'bike',n:'折疊腳踏車',cost:2200,spd:1.4,st:1,d:'地圖移動速度 ×1.4'},
+  {id:'scooter',n:'電動機車',cost:48000,spd:1.85,st:5,d:'移動速度 ×1.85、打工耗體力 -15%'},
+  {id:'car',n:'都會休旅車',cost:780000,spd:2.4,st:25,d:'移動速度 ×2.4、打工收入 +10%'},
+  {id:'sport',n:'像素超跑',cost:14000000,spd:3.1,st:120,d:'移動速度 ×3.1、心情 +2/天'}
 ];
 
 const ITEMS = [
@@ -355,12 +339,7 @@ const NEWS = [
   ['flat',.04,'捷運延伸線核定，市區套房看漲'],['etf',.04,'外資連續買超，大盤穩健上攻']
 ];
 
-/* ====================== 48x48 大地圖與建築規劃 ======================
-   道路系統：
-   - 東西主幹道：y = 11..13（北大道）、y = 23..25（中央大道）、y = 35..37（南大道）
-   - 南北主幹道：x = 11..13（西大道）、x = 23..25（中軸大道）、x = 35..37（東大道）
-   每個街區都是寬敞的大街與人行道，每棟建築都有精確的大門面朝馬路！
-   ==================================================================== */
+/* ====================== 48×48 超大 2D 像素城鎮 ====================== */
 const LOCS = [
   // 西北區：住宅與生活區
   {id:'home',   n:'我的家',         sn:'家',     ic:'🏠',zone:'住宅生活區',bx:3, by:5, bw:5,bh:5,face:'S',col:'#d98c5f',roof:'#9c3d2b',unl:0},
@@ -386,16 +365,15 @@ const LOCS = [
   {id:'agent',  n:'房產仲介中心',   sn:'房仲',   ic:'🏘️',zone:'金融地產區',bx:27,by:39,bw:5,bh:5,face:'N',col:'#d9a84a',roof:'#8a5a1a',hours:[9,19],unl:5000},
   {id:'ins',    n:'安心保險公司',   sn:'保險',   ic:'🛡️',zone:'金融地產區',bx:3, by:20,bw:5,bh:3,face:'E',col:'#4a8ad9',roof:'#1f4a8a',hours:[9,17],wk:1,unl:1500},
 
-  // 東南區：打工派遣、市政研發與夜生活
+  // 東南與打工區
   {id:'work',   n:'打工派遣中心',   sn:'打工',   ic:'⛏️',zone:'科技與南區',bx:20,by:6, bw:3,bh:4,face:'S',col:'#b5a86b',roof:'#e0b01c',hours:[6,23],unl:0},
   {id:'civic',  n:'市政研發園區',   sn:'市政園', ic:'🌐',zone:'科技與南區',bx:39,by:39,bw:6,bh:5,face:'N',col:'#3e8ec4',roof:'#1a4e73',hours:[8,21],unl:10000},
   {id:'casino', n:'夜光娛樂賭場',   sn:'賭場',   ic:'🎰',zone:'科技與南區',bx:33,by:39,bw:5,bh:5,face:'N',col:'#2e2854',roof:'#d9a010',hours:[18,5],unl:1000}
 ];
 const LOCM = {}; LOCS.forEach(l => LOCM[l.id] = l);
 
-/* 計算每棟建築的門牆格與門口站立定點 */
 function locDoorInfo(l){
-  let wx, wy, dx, dy; // wx,wy = 門所在牆壁格; dx,dy = 站在門口的地面格中心
+  let wx, wy, dx, dy;
   if(l.face==='S'){ wx = l.bx + Math.floor(l.bw/2); wy = l.by + l.bh - 1; dx = wx + 0.5; dy = l.by + l.bh + 0.65; }
   else if(l.face==='N'){ wx = l.bx + Math.floor(l.bw/2); wy = l.by; dx = wx + 0.5; dy = l.by - 0.65; }
   else if(l.face==='E'){ wx = l.bx + l.bw - 1; wy = l.by + Math.floor(l.bh/2); dx = l.bx + l.bw + 0.65; dy = wy + 0.5; }
@@ -403,12 +381,14 @@ function locDoorInfo(l){
   return {wx, wy, dx, dy};
 }
 
-/* ====================== 建構 48x48 地圖網格 ====================== */
-// MAP[y][x] = 0 (可通行地面), >0 (建築ID索引+1), -1 (外圍圍牆)
 const MAP = Array.from({length:MH}, ()=>new Int16Array(MW));
-const FLOOR = Array.from({length:MH}, ()=>new Uint8Array(MW)); // 0草地, 1柏油路, 2人行道, 3公園步道, 4水池
-const DOOR_MAP = {}; // "x,y" -> loc.id
-const SPRITES_STATIC = []; // 樹木、路燈
+const FLOOR = Array.from({length:MH}, ()=>new Uint8Array(MW));
+const TREES = [[2,2],[9,2],[16,2],[28,2],[38,2],[45,2],[2,45],[10,45],[22,45],[32,45],[45,45],
+               [27,15],[33,15],[27,21],[33,21],[9,18],[9,32],[21,21],[33,33],[45,20],[45,32],[1,10],[46,10],[1,35],[46,35]];
+const LAMPS = [[10,10],[14,10],[22,10],[26,10],[34,10],[38,10],
+               [10,22],[14,22],[22,22],[26,22],[34,22],[38,22],
+               [10,34],[14,34],[22,34],[26,34],[34,34],[38,34]];
+const WINDOWS = [];
 
 function buildWorldGrid(){
   for(let y=0;y<MH;y++){
@@ -422,122 +402,142 @@ function buildWorldGrid(){
       FLOOR[y][x] = isRoad ? 1 : isSidewalk ? 2 : 0;
     }
   }
-  // 建築格與大門標記
   LOCS.forEach((l, idx)=>{
     const d = locDoorInfo(l);
     l._door = d;
     if(l.park){
-      // 中央公園：保留可走步道，中心做噴泉小亭子作為互動定點
       for(let y=l.by;y<l.by+l.bh;y++)for(let x=l.bx;x<l.bx+l.bw;x++) FLOOR[y][x]=3;
       const cx=l.bx+2, cy=l.by+2;
       MAP[cy][cx] = idx + 1;
-      DOOR_MAP[`${cx},${cy}`] = l.id;
       l._door = {wx:cx, wy:cy, dx:cx+0.5, dy:cy-1.2};
       return;
     }
-    for(let y=l.by;y<l.by+l.bh;y++){
-      for(let x=l.bx;x<l.bx+l.bw;x++){
-        MAP[y][x] = idx + 1;
-      }
-    }
-    DOOR_MAP[`${d.wx},${d.wy}`] = l.id;
+    for(let y=l.by;y<l.by+l.bh;y++)
+      for(let x=l.bx;x<l.bx+l.bw;x++) MAP[y][x] = idx + 1;
   });
-  // 靜態裝飾：行道樹與路燈（避開建築與門口）
-  SPRITES_STATIC.length = 0;
-  const lamps = [[10.5,10.5],[14.5,10.5],[22.5,10.5],[26.5,10.5],[34.5,10.5],[38.5,10.5],
-                 [10.5,22.5],[14.5,22.5],[22.5,22.5],[26.5,22.5],[34.5,22.5],[38.5,22.5],
-                 [10.5,34.5],[14.5,34.5],[22.5,34.5],[26.5,34.5],[34.5,34.5],[38.5,34.5]];
-  for(const [lx,ly] of lamps) SPRITES_STATIC.push({x:lx,y:ly,t:'lamp'});
-  const trees = [[2,2],[9,2],[16,2],[28,2],[38,2],[45,2],[2,45],[10,45],[22,45],[32,45],[45,45],
-                 [27,15],[33,15],[27,21],[33,21],[9,18],[9,32],[21,21],[33,33],[45,20],[45,32]];
-  for(const [tx,ty] of trees){
-    if(MAP[ty] && MAP[ty][tx]===0) SPRITES_STATIC.push({x:tx+0.5,y:ty+0.5,t:'tree'});
-  }
+  for(const [tx,ty] of TREES){ if(MAP[ty] && MAP[ty][tx]===0) MAP[ty][tx] = -2; }
 }
 
-/* ====================== 程序化像素紋理生成 (32x32) ====================== */
-const TEX = {}; // id -> {wall, wallNight, door}
-function makeTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;fn(g,w,h);return c}
-function shadeHex(hex, amt){
-  const n = parseInt(hex.slice(1),16);
-  const r = Math.max(0,Math.min(255,((n>>16)&255)+amt));
-  const g = Math.max(0,Math.min(255,((n>>8)&255)+amt));
-  const b = Math.max(0,Math.min(255,(n&255)+amt));
-  return `rgb(${r},${g},${b})`;
-}
-function buildTextures(){
-  // 外圍邊界樹籬/圍牆
-  TEX.border = makeTex(32,32,(g)=>{
-    g.fillStyle='#2a3b2c';g.fillRect(0,0,32,32);
-    for(let y=0;y<32;y+=4)for(let x=0;x<32;x+=4){
-      g.fillStyle=((x+y)%8===0)?'#38523b':'#223024';g.fillRect(x,y,4,4);
-    }
-    g.fillStyle='#19241a';g.fillRect(0,28,32,4);
-  });
-  LOCS.forEach(l=>{
-    const mkWall = (night, isDoor) => makeTex(32,32,(g)=>{
-      // 屋頂飾條
-      g.fillStyle = l.roof; g.fillRect(0,0,32,5);
-      g.fillStyle = shadeHex(l.roof,-28); g.fillRect(0,5,32,1);
-      // 主牆體＋像素磚紋
-      g.fillStyle = l.col; g.fillRect(0,6,32,26);
-      g.fillStyle = shadeHex(l.col,-18);
-      for(let y=8;y<30;y+=6){g.fillRect(0,y,32,1); for(let x=(y%12===0?4:12);x<32;x+=16)g.fillRect(x,y,1,6);}
-      // 底部踢腳板
-      g.fillStyle = shadeHex(l.col,-38); g.fillRect(0,28,32,4);
-      if(l.park){
-        // 公園噴泉亭
-        g.fillStyle='#6fc2ff';g.fillRect(4,14,24,14);
-        g.fillStyle='#bde6ff';g.fillRect(12,6,8,16);
-        g.fillStyle='#d9d9e6';g.fillRect(2,24,28,8);
-        return;
-      }
-      if(isDoor){
-        // 建築大門＋發光招牌
-        g.fillStyle='#ffd23f'; g.fillRect(5,7,22,4);
-        g.fillStyle='#221810'; g.fillRect(7,12,18,20);
-        g.fillStyle=night?'#ffe27a':'#55361d'; g.fillRect(9,14,14,18);
-        g.fillStyle='#ffd23f'; g.fillRect(15,14,2,18);
-        g.fillStyle='#fff'; g.fillRect(19,22,2,2);
+/* ====================== 離屏快取預渲染（極致 60fps 關鍵！） ====================== */
+let groundCache = null, mmCache = null, cacheKey = '';
+const hash = (x,y)=>((x*73856093)^(y*19349663))>>>0;
+
+function rebuildCaches(){
+  const key = LOCS.map(l=>isUnl(l.id)?1:0).join('');
+  if(groundCache && key === cacheKey) return;
+  cacheKey = key;
+
+  // 1. 預渲染 768×768 像素大地圖
+  if(!groundCache){
+    groundCache = document.createElement('canvas');
+    groundCache.width = MW*TILE; groundCache.height = MH*TILE;
+  }
+  const g = groundCache.getContext('2d'); g.imageSmoothingEnabled = false;
+  WINDOWS.length = 0;
+
+  for(let y=0;y<MH;y++){
+    for(let x=0;x<MW;x++){
+      const px = x*TILE, py = y*TILE, fl = FLOOR[y][x], h = hash(x,y)%6;
+      if(fl===1){
+        g.fillStyle = '#3d3d4a'; g.fillRect(px,py,TILE,TILE);
+        // 馬路虛線
+        if((y===12||y===24||y===36) && x%2===0){ g.fillStyle='#c8c8d8'; g.fillRect(px+3,py+7,10,2); }
+        if((x===12||x===24||x===36) && y%2===0){ g.fillStyle='#c8c8d8'; g.fillRect(px+7,py+3,2,10); }
+      } else if(fl===2){
+        g.fillStyle = '#8b8b9c'; g.fillRect(px,py,TILE,TILE);
+        g.fillStyle = '#757586'; g.fillRect(px,py+TILE-1,TILE,1); g.fillRect(px+TILE-1,py,1,TILE);
+      } else if(fl===3){
+        g.fillStyle = h<2?'#46a856':'#3e994e'; g.fillRect(px,py,TILE,TILE);
+        if(h===0){ g.fillStyle='#ffd23f'; g.fillRect(px+4,py+5,2,2); }
       } else {
-        // 窗戶
-        const wc = night ? '#ffe382' : '#9ad8ff';
-        const wf = shadeHex(l.col,-45);
-        for(const wx of [4,18]){
-          g.fillStyle=wf; g.fillRect(wx-1,11,11,11);
-          g.fillStyle=wc; g.fillRect(wx,12,9,9);
-          g.fillStyle=wf; g.fillRect(wx+4,12,1,9); g.fillRect(wx,16,9,1);
-        }
+        g.fillStyle = h<2?'#367d40':'#31733a'; g.fillRect(px,py,TILE,TILE);
+        if(h===0){ g.fillStyle='#4fa359'; g.fillRect(px+3,py+4,2,2); }
+        if(h===4){ g.fillStyle='#285e30'; g.fillRect(px+10,py+9,2,2); }
       }
-    });
-    TEX[l.id] = {wall:mkWall(false,false), wallNight:mkWall(true,false), door:mkWall(false,true), doorNight:mkWall(true,true)};
-  });
-  // 精靈貼圖：樹、路燈、路人
-  TEX.tree = makeTex(32,32,(g)=>{
-    g.fillStyle='#5c3a1a';g.fillRect(13,18,6,14);
-    g.fillStyle='#1c5e2c';g.fillRect(5,6,22,14);
-    g.fillStyle='#2b823f';g.fillRect(7,3,18,12);
-    g.fillStyle='#48ad58';g.fillRect(10,5,6,4);
-  });
-  TEX.lampDay = makeTex(32,32,(g)=>{
-    g.fillStyle='#3a3a48';g.fillRect(15,8,2,24);g.fillRect(12,30,8,2);
-    g.fillStyle='#d0d0dc';g.fillRect(12,5,8,4);
-  });
-  TEX.lampNight = makeTex(32,32,(g)=>{
-    g.fillStyle='rgba(255,225,110,0.35)';g.fillRect(6,1,20,14);
-    g.fillStyle='#3a3a48';g.fillRect(15,8,2,24);g.fillRect(12,30,8,2);
-    g.fillStyle='#fff2a6';g.fillRect(12,5,8,4);
-  });
-}
-function makeNpcTex(shirt, hair){
-  return makeTex(32,32,(g)=>{
-    g.fillStyle='rgba(0,0,0,0.35)';g.fillRect(9,29,14,3);
-    g.fillStyle='#222';g.fillRect(11,22,4,8);g.fillRect(17,22,4,8);
-    g.fillStyle=shirt;g.fillRect(9,12,14,11);
-    g.fillStyle='#f4cba4';g.fillRect(11,4,10,8);
-    g.fillStyle=hair;g.fillRect(10,2,12,4);
-    g.fillStyle='#111';g.fillRect(13,7,2,2);g.fillRect(17,7,2,2);
-  });
+      // 外圍圍牆
+      if(MAP[y][x]===-1){
+        g.fillStyle='#243627'; g.fillRect(px,py,TILE,TILE);
+        g.fillStyle='#19261b'; g.fillRect(px+2,py+2,TILE-4,TILE-4);
+      }
+    }
+  }
+
+  // 建築物與大門定點光圈
+  for(const l of LOCS){
+    const un = isUnl(l.id);
+    if(l.park){
+      const cx=(l.bx+2)*TILE, cy=(l.by+2)*TILE;
+      g.fillStyle='#2e74d6'; g.fillRect(cx-6,cy-6,TILE+12,TILE+12);
+      g.fillStyle='#7ac2ff'; g.fillRect(cx-2,cy-2,TILE+4,TILE+4);
+      g.fillStyle='#e8f6ff'; g.fillRect(cx+4,cy+4,8,8);
+      continue;
+    }
+    const x=l.bx*TILE, y=l.by*TILE, w=l.bw*TILE, h=l.bh*TILE;
+    const col = un ? l.col : '#5e5e6c', roof = un ? l.roof : '#3d3d48';
+    // 陰影 + 牆體 + 屋頂
+    g.fillStyle='rgba(0,0,0,0.35)'; g.fillRect(x+4,y+4,w,h);
+    g.fillStyle=col; g.fillRect(x,y,w,h);
+    g.fillStyle=roof; g.fillRect(x,y,w,10);
+    g.fillStyle='rgba(0,0,0,0.28)'; g.fillRect(x,y+10,w,2);
+    g.strokeStyle='#000'; g.lineWidth=2; g.strokeRect(x+1,y+1,w-2,h-2);
+    // 窗戶
+    for(let wy=y+16; wy<y+h-16; wy+=14){
+      for(let wx=x+8; wx<x+w-12; wx+=14){
+        g.fillStyle = un ? '#9ad8ff' : '#444'; g.fillRect(wx,wy,8,8);
+        g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(wx,wy+8,8,2);
+        if(un) WINDOWS.push([wx,wy]);
+      }
+    }
+    // 大門（依朝向繪製清楚的金色入口門框）
+    const d = l._door, mx = d.wx*TILE, my = d.wy*TILE;
+    g.fillStyle = un ? '#3a2210' : '#222';
+    g.fillRect(mx+2, my+2, TILE-4, TILE-2);
+    g.fillStyle = '#ffd23f';
+    g.fillRect(mx+2, my+2, TILE-4, 2);
+    // 門口地面互動定點地墊
+    const padX = Math.floor(d.dx*TILE)-6, padY = Math.floor(d.dy*TILE)-4;
+    g.fillStyle = un ? 'rgba(255,210,63,0.45)' : 'rgba(255,93,108,0.35)';
+    g.fillRect(padX, padY, 12, 8);
+  }
+
+  // 樹木與路燈
+  for(const [tx,ty] of TREES){
+    if(MAP[ty][tx]!==-2) continue;
+    const px=tx*TILE, py=ty*TILE;
+    g.fillStyle='rgba(0,0,0,0.3)'; g.fillRect(px+3,py+12,10,4);
+    g.fillStyle='#5c3a18'; g.fillRect(px+6,py+9,4,6);
+    g.fillStyle='#1b5e2b'; g.fillRect(px+2,py+2,12,9);
+    g.fillStyle='#2f8a42'; g.fillRect(px+4,py+1,8,7);
+    g.fillStyle='#52b865'; g.fillRect(px+5,py+2,3,3);
+  }
+  for(const [lx,ly] of LAMPS){
+    const px=lx*TILE+6, py=ly*TILE+2;
+    g.fillStyle='#333340'; g.fillRect(px+1,py+4,2,10);
+    g.fillStyle='#ffd23f'; g.fillRect(px,py+2,4,3);
+  }
+
+  // 2. 預渲染 144×144 迷你小地圖底圖
+  if(!mmCache){
+    mmCache = document.createElement('canvas');
+    mmCache.width = 144; mmCache.height = 144;
+  }
+  const mg = mmCache.getContext('2d'); mg.imageSmoothingEnabled = false;
+  const sc = 144 / MW;
+  mg.fillStyle = '#254f2b'; mg.fillRect(0,0,144,144);
+  for(let y=0;y<MH;y++){
+    for(let x=0;x<MW;x++){
+      const fl = FLOOR[y][x];
+      if(fl===1){ mg.fillStyle='#3d3d4a'; mg.fillRect(x*sc,y*sc,sc+0.5,sc+0.5); }
+      else if(fl===2){ mg.fillStyle='#757587'; mg.fillRect(x*sc,y*sc,sc+0.5,sc+0.5); }
+      else if(fl===3){ mg.fillStyle='#3ea856'; mg.fillRect(x*sc,y*sc,sc+0.5,sc+0.5); }
+    }
+  }
+  for(const l of LOCS){
+    mg.fillStyle = isUnl(l.id) ? l.col : '#555';
+    mg.fillRect(l.bx*sc, l.by*sc, l.bw*sc, l.bh*sc);
+    mg.fillStyle = '#ffd23f';
+    mg.fillRect(l._door.dx*sc-1, l._door.dy*sc-1, 2, 2);
+  }
 }
 
 /* ====================== 工具函式 ====================== */
@@ -546,6 +546,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(rnd(a,b+1));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+function setHTML(el,h){if(el && el._h!==h){el._h=h;el.innerHTML=h}}
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 function trimZ(s){return s.indexOf('.')<0?s:s.replace(/0+$/,'').replace(/\.$/,'')}
 function fmt(n){
@@ -565,50 +566,28 @@ let S;
 function newState(){
   return {
     v:3,
-    totalH: 7.0,              // 單調連續時鐘（小時）：0 = 第1天 00:00，起始 07:00
-    lastDayDone: 0,           // 上一次完成每日結算的天數
+    totalH: 7.0, lastDayDone: 0,
     cash: 220, dep: 0, debt: 0, mort: 0,
     energy: 90, mood: 75, health: 95, hunger: 80,
-    // 第一人稱位置與朝向（出生在「我的家」大門前，面朝南方大道）
-    px: 5.5, py: 10.65, pa: Math.PI/2,
-    // 防刷錢 & 睡眠限制狀態
-    lastSleepEnd: 7.0,        // 上次睡醒的 totalH
-    todayLongSleep: 0,        // 今日長睡次數
-    todayNaps: 0,             // 今日小睡次數
-    todayWorkShifts: 0,       // 今日打工班數（上限 32 班 = 8 小時）
-    todayCoffees: 0,          // 今日咖啡杯數（上限 3 杯）
-    // 技能、證照、職業
-    sk: {body:0,comm:0,pro:0,fin:0,mgmt:0,tech:0},
-    certs: {},
+    px: 5.5, py: 10.65, dir: 2, step: 0, // 2D 座標（格）與朝向 0上 1左 2下 3右
+    lastSleepEnd: 7.0, todayLongSleep: 0, todayNaps: 0,
+    todayWorkShifts: 0, todayCoffees: 0,
+    sk: {body:0,comm:0,pro:0,fin:0,mgmt:0,tech:0}, certs: {},
     job: 0, works: 0, totalEarned: 0,
-    // 自由創業（可擁有多間自選產業公司！）
-    companies: [],            // [{id, name, indId, tier, emp, empLv, rdLv, focus, createdDay, revTotal}]
-    selComp: 0,               // 總部中目前選擇檢視的公司索引
-    civic: {},                // 市政投資
-    // 資產、載具、住宅與裝潢
-    veh: null,                // 目前擁有最高載具 id
-    ownVeh: {},
-    own: {},
-    house: 0,
-    homeUpg: {},
+    companies: [], civic: {},
+    veh: null, ownVeh: {}, own: {}, house: 0, homeUpg: {},
     hold: {}, mk: {}, regime: 0, demand: 1.0,
-    ins: {med:false,loss:false},
-    tip: null, karma: 0,
+    ins: {med:false,loss:false}, tip: null, karma: 0,
     lotto: 0, jackpot: 20000000, addict: 0, gambledToday: false, bet: 1000,
     st: {paid:0,won:0,realized:0,bigWin:0,lottoWin:0,borrowed:false,repaid:false,taxPaid:0,spent:0,crit:0,talks:0,div:0,quests:0},
     qIncome: 0, ema: 80, todayWork: 0,
-    log: [], ach: {}, unl: {}, tier: 0, won: false, over: false,
-    speed: 1, mute: false, navTarget: null,
-    activeQuest: null,        // NPC 支線跑腿委託
-    newsLine: '歡迎來到像素大鎮！走到建築大門前按 E 或手把 A 即可進入。',
+    log: [], unl: {}, tier: 0, won: false, over: false,
+    speed: 1, mute: false, navTarget: null, activeQuest: null,
+    newsLine: '歡迎來到像素大鎮！走到建築門口定點按 E 或手把 A 即可進入。',
     lastGamble: null
   };
 }
-
-function initMarket(){
-  ASSETS.forEach(a=>{S.mk[a.id]={p:a.p0,h:[a.p0]}});
-  for(let i=0;i<50;i++) stepPrices();
-}
+function initMarket(){ASSETS.forEach(a=>{S.mk[a.id]={p:a.p0,h:[a.p0]}});for(let i=0;i<50;i++)stepPrices()}
 function stepPrices(){
   const mkt=0.0055*gauss(), rd=[-0.001,0,0.0008][S.regime+1];
   for(const a of ASSETS){
@@ -634,15 +613,8 @@ function load(){
 /* ====================== 統一時間與核心計算 ====================== */
 const curDay = ()=>Math.floor(S.totalH / 24);
 const curTod = ()=>((S.totalH % 24) + 24) % 24;
-function clockStr(h){
-  const t = h===undefined ? curTod() : ((h%24)+24)%24;
-  const hh = Math.floor(t), mm = Math.floor((t - hh) * 60);
-  return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-}
-function dateStr(){
-  const d=curDay(), y=Math.floor(d/360)+1, m=Math.floor((d%360)/30)+1, dd=d%30+1;
-  return `第${y}年${m}月${dd}日 ${WD[d%7]}`;
-}
+function clockStr(h){const t=h===undefined?curTod():((h%24)+24)%24,hh=Math.floor(t),mm=Math.floor((t-hh)*60);return`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`}
+function dateStr(){const d=curDay(),y=Math.floor(d/360)+1,m=Math.floor((d%360)/30)+1,dd=d%30+1;return`第${y}年${m}月${dd}日 ${WD[d%7]}`}
 
 const cap = ()=>100 + 10*S.sk.body;
 const maxCompanies = ()=>1 + (S.sk.mgmt>=2?1:0) + (S.sk.mgmt>=5?1:0) + (S.sk.mgmt>=8?1:0) + (S.sk.mgmt>=10?1:0) + (S.certs.mba?1:0);
@@ -650,7 +622,7 @@ function itemFx(k){let v=0;for(const it of ITEMS)if(S.own[it.id]&&it.fx[k])v+=it
 function moveSpeed(){
   let mul = 1.0;
   for(const v of VEHICLES) if(S.ownVeh[v.id]) mul = Math.max(mul, v.spd);
-  return 3.4 * mul; // 格 / 秒
+  return 4.6 * mul; // 格 / 秒（2D 大地圖輕快好走）
 }
 function moodMul(){return S.mood>=70?1.1:S.mood>=40?1:S.mood>=20?0.8:0.65}
 function bodyMul(){return (S.health<30?0.7:1)*(S.hunger<20?0.8:1)}
@@ -661,36 +633,31 @@ function workPay(){
 }
 function workCost(){
   let base = 7 * (S.ownVeh.scooter ? 0.85 : 1);
-  if(S.todayWorkShifts >= 24) base *= 1.5; // 超過 6 小時加班更累
+  if(S.todayWorkShifts >= 24) base *= 1.5;
   return Math.max(3, Math.round(base));
 }
 const reqOk = req => Object.entries(req||{}).every(([k,v])=>S.sk[k]>=v);
 const reqText = req => {const e=Object.entries(req||{}); return e.length ? e.map(([k,v])=>`${SKN[k]}Lv${v}${S.sk[k]>=v?'✓':''}`).join(' ') : '無限制'};
 const skillCost = lv => Math.round(140 * Math.pow(2.5, lv));
 
-/* 公司收益計算（結合產業特性、研發、員工、專注度防掛機） */
 function calcCompany(c){
-  const ind = INDUSTRIES.find(x=>x.id===c.indId);
-  const tier = CORP_TIERS[c.tier];
-  let rdMul = 1;
-  for(let i=0;i<c.rdLv;i++) rdMul *= ind.rd[i].mul;
+  const ind = INDUSTRIES.find(x=>x.id===c.indId), tier = CORP_TIERS[c.tier];
+  let rdMul = 1; for(let i=0;i<c.rdLv;i++) rdMul *= ind.rd[i].mul;
   if(S.certs.ai_arch && ['ai','game','bio'].includes(c.indId)) rdMul *= 1.25;
   const certMul = (c.indId==='cafe'&&S.certs.food_lic ? 1.15 : 1) * (S.certs.mba ? 1.18 : 1);
   const civicMul = S.civic.techpark ? 1.10 : 1;
   const commMul = 1 + 0.04*S.sk.comm + itemFx('emp');
-  const eff = clamp(c.focus/100, 0.35, 1.2); // 老闆不巡視會掉到 35%
+  const eff = clamp(c.focus/100, 0.35, 1.2);
   const empGross = c.emp > 0 ? ind.empOut * Math.pow(c.emp, 0.92) * (1 + 0.16*c.empLv) : 0;
   const gross = (ind.baseOut + empGross) * rdMul * certMul * civicMul * commMul * eff * S.demand;
   const sal = c.emp * ind.empSal * (1 + 0.08*c.empLv);
-  const rent = tier.rent;
-  return {gross, sal, rent, net: gross - sal - rent, ind, tier};
+  return {gross, sal, rent:tier.rent, net:gross-sal-tier.rent, ind, tier};
 }
 function totalBizCalc(){
   let gross=0,sal=0,rent=0,heads=0;
   for(const c of S.companies){const r=calcCompany(c); gross+=r.gross; sal+=r.sal; rent+=r.rent; heads+=c.emp;}
   return {gross,sal,rent,net:gross-sal-rent,heads};
 }
-
 function invValue(){let v=0;for(const a of ASSETS){const h=S.hold[a.id];if(h&&h.q>0)v+=h.q*S.mk[a.id].p}return v}
 const netWorth = ()=>S.cash + S.dep + invValue() - S.debt - S.mort;
 const feeRate = a => (a.t==='房產'?0.01:0.002) * (1 - 0.05*S.sk.fin) * (S.certs.cfa?0.75:1);
@@ -709,33 +676,28 @@ const insPrem = ()=>(S.ins.med?medPrem():0)+(S.ins.loss?lossPrem():0);
 
 const isUnl = id => S.totalEarned >= LOCM[id].unl || !!S.unl[id];
 function isOpen(id){
-  const l = LOCM[id];
-  if(l.wk && curDay()%7>=5) return false;
-  if(!l.hours) return true;
-  const [a,b] = l.hours, t = curTod();
-  return a<b ? (t>=a && t<b) : (t>=a || t<b);
+  const l = LOCM[id]; if(l.wk && curDay()%7>=5) return false; if(!l.hours) return true;
+  const [a,b] = l.hours, t = curTod(); return a<b ? (t>=a && t<b) : (t>=a || t<b);
 }
 const hoursText = l => (l.wk?'平日 ':'每天 ') + (l.hours ? `${l.hours[0]}:00–${l.hours[1]}:00` : '24 小時');
 
-/* ====================== 睡眠限制檢查（不可以一直睡覺！） ====================== */
+/* ====================== 睡眠限制檢查（不可一直睡覺） ====================== */
 function canLongSleep(){
-  const awake = S.totalH - S.lastSleepEnd;
-  const tod = curTod();
-  const isNight = (tod >= 21 || tod < 5);
+  const awake = S.totalH - S.lastSleepEnd, tod = curTod(), isNight = (tod>=21 || tod<5);
   if(S.todayLongSleep >= 1 && awake < 12) return {ok:false, reason:`今天已經睡過長覺了（需再清醒 ${(12-awake).toFixed(1)} 小時）`};
   if(awake < 6) return {ok:false, reason:`才剛睡醒 ${awake.toFixed(1)} 小時，完全睡不著！（至少清醒 6 小時）`};
-  if(!isNight && awake < 10 && S.energy >= cap()*0.45) return {ok:false, reason:`精神還很好（體力 ${Math.floor(S.energy)}/${cap()}），晚上 21:00 後或更累再睡吧`};
+  if(!isNight && awake < 10 && S.energy >= cap()*0.45) return {ok:false, reason:`精神還很好（體力 ${Math.floor(S.energy)}/${cap()}），晚上 21:00 後或更累再睡`};
   return {ok:true};
 }
 function canNap(){
   const awake = S.totalH - S.lastSleepEnd;
   if(S.todayNaps >= 1) return {ok:false, reason:'今天已經小睡過 1 次了'};
-  if(awake < 5) return {ok:false, reason:`剛睡醒不到 5 小時，現在睡不著`};
+  if(awake < 5) return {ok:false, reason:'剛睡醒不到 5 小時，現在睡不著'};
   if(S.energy >= cap()*0.75) return {ok:false, reason:'體力還很充足，不需要小睡'};
   return {ok:true};
 }
 
-/* ====================== 音效與提示 ====================== */
+/* ====================== 音效與通知 ====================== */
 let AC;
 function beep(k){
   if(S && S.mute) return;
@@ -745,8 +707,7 @@ function beep(k){
       win:[[523,.07],[659,.07],[784,.07],[1047,.18]],big:[[523,.06],[659,.06],[784,.06],[1047,.06],[1319,.06],[1568,.25]]}[k]||[];
     let t = AC.currentTime;
     for(const [f,d] of seq){
-      const o=AC.createOscillator(), g=AC.createGain();
-      o.type='square'; o.frequency.value=f;
+      const o=AC.createOscillator(), g=AC.createGain(); o.type='square'; o.frequency.value=f;
       g.gain.setValueAtTime(.035,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
       o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d); t+=d;
     }
@@ -758,65 +719,51 @@ function toast(m,k){
   const n=Date.now(); if(lastToast.m===m && n-lastToast.t<1200) return; lastToast={m,t:n};
   const b=$('#toasts'); while(b.children.length>=3) b.firstChild.remove();
   const d=document.createElement('div'); d.className='toast '+(k||''); d.textContent=m; b.appendChild(d);
-  setTimeout(()=>d.remove(),3000);
+  setTimeout(()=>d.remove(),2800);
 }
 let bannerTimer=null;
 function showTimeBanner(msg){
   const el=$('#timeSkipBanner'); el.textContent=msg; el.style.display='block';
-  clearTimeout(bannerTimer); bannerTimer=setTimeout(()=>{el.style.display='none'},1400);
+  clearTimeout(bannerTimer); bannerTimer=setTimeout(()=>{el.style.display='none'},1300);
 }
 function earn(v){S.cash+=v; S.totalEarned+=v; S.qIncome+=v}
 function spend(v){if(S.cash<v)return false; S.cash-=v; S.st.spent+=v; return true}
 function payForced(v){let r=v;const c=Math.min(S.cash,r);S.cash-=c;r-=c;if(r>0){const d=Math.min(S.dep,r);S.dep-=d;r-=d}if(r>0)S.debt+=r}
 function noMoney(){toast('現金不足！','bad');beep('bad')}
 
-/* ====================== 精準單調時間推進（確保銜接無縫） ====================== */
-let sleeping=false, inAdvance=false;
+/* ====================== 單調時間推進 ====================== */
+let sleeping=false;
 function advance(hours, label){
   if(hours<=0 || S.over) return;
-  inAdvance = true;
   let left = hours;
   while(left > 1e-6){
-    const dh = Math.min(left, 0.25);
-    left -= dh;
-    hourStep(dh);
-    S.totalH += dh;
-    // 嚴格跨日偵測：每跨越一個整數天即觸發每日結算
-    while(curDay() > S.lastDayDone){
-      S.lastDayDone++;
-      dailyTick();
-      if(S.over) break;
-    }
+    const dh = Math.min(left, 0.25); left -= dh;
+    hourStep(dh); S.totalH += dh;
+    while(curDay() > S.lastDayDone){ S.lastDayDone++; dailyTick(); if(S.over) break; }
     if(S.over) break;
   }
-  inAdvance = false;
   if(label && hours >= 0.4){
     const hh=Math.floor(hours), mm=Math.round((hours-hh)*60);
     showTimeBanner(`⏰ ${label}（經過 ${hh?hh+'小時':''}${mm?mm+'分':''} → ${clockStr()}）`);
   }
-  // 檢查過勞昏倒／送醫
   const awake = S.totalH - S.lastSleepEnd;
   if(!sleeping && awake >= 30 && !S.over){
     S.health = Math.max(8, S.health-10); S.mood = Math.max(0, S.mood-10);
-    toast('😵 你連續清醒超過 30 小時，體力透支昏倒了！','bad');
-    log('連續過勞昏倒，被送回家強制休息 8 小時','bad'); beep('bad');
+    toast('😵 連續清醒超過 30 小時昏倒了！','bad');
     S.px = LOCM.home._door.dx; S.py = LOCM.home._door.dy;
     forceSleep(8);
   } else if(S.health <= 0 && !S.over){
     const c = Math.round((S.ema*2.5 + 1500) * (S.ins.med?0.2:1));
     payForced(c); S.health = 55; S.mood = Math.max(0, S.mood-15);
-    toast('🚑 健康歸零被送醫急救！住院 18 小時','bad');
-    log(`健康歸零住院，花費 ${fmt(c)}`,'bad'); beep('bad');
+    toast('🚑 健康歸零住院 18 小時！','bad');
     S.px = LOCM.hosp._door.dx; S.py = LOCM.hosp._door.dy;
     forceSleep(18);
   }
-  // 如果目前在建築內，而時間推進後該建築打烊了，友善通知並請出
   if(UI.menuLoc && !isOpen(UI.menuLoc)){
-    toast(`🔒 ${LOCM[UI.menuLoc].n} 已過營業時間（${hoursText(LOCM[UI.menuLoc])}），請先離開`,'bad');
+    toast(`🔒 ${LOCM[UI.menuLoc].n} 已過營業時間，請先離開`,'bad');
     closeMenu();
   }
 }
-
 function hourStep(dh){
   S.hunger = Math.max(0, S.hunger - 0.75*dh);
   if(sleeping){
@@ -829,26 +776,18 @@ function hourStep(dh){
   if(S.hunger <= 0) S.health = Math.max(0, S.health - 0.4*dh);
   S.mood = Math.max(0, S.mood - 0.14*dh);
 }
-
 function forceSleep(h){
-  sleeping = true;
-  advance(h, '強制休息');
-  sleeping = false;
-  S.lastSleepEnd = S.totalH;
-  S.mood = Math.min(100, S.mood + 0.2*h);
+  sleeping = true; advance(h,'強制休息'); sleeping = false;
+  S.lastSleepEnd = S.totalH; S.mood = Math.min(100, S.mood + 0.2*h);
 }
-
 function dailyTick(){
   if(S.over) return;
-  // 重置每日防刷錢計數器
-  S.todayLongSleep = 0; S.todayNaps = 0; S.todayWorkShifts = 0; S.todayCoffees = 0;
-  // 市場與景氣波動
+  S.todayLongSleep=0; S.todayNaps=0; S.todayWorkShifts=0; S.todayCoffees=0;
   if(Math.random()<1/65){const r=Math.random(); S.regime=r<.35?1:r<.75?0:-1; log('市場氣氛轉為「'+REG[S.regime+1]+'」','news')}
   let civicDemand = 1 + (S.civic.solar?0.03:0) + (S.civic.metro?0.06:0) + (S.civic.bridge?0.12:0);
   S.demand = clamp(S.demand + 0.05*gauss() - 0.12*(S.demand - civicDemand), 0.65, 1.65);
   stepPrices(); applyTip(); marketNews();
 
-  // 公司每日營運結算（並扣減未巡視的專注度！）
   let dayInc = S.todayWork;
   const decay = S.certs.pmp ? 6 : Math.max(5, 12 - S.sk.mgmt);
   for(const c of S.companies){
@@ -857,21 +796,16 @@ function dailyTick(){
     else payForced(-r.net);
     c.focus = Math.max(35, c.focus - decay);
   }
-  // 市政投資每日回饋
   for(const p of CIVIC_PROJECTS){ if(S.civic[p.id]){ earn(p.daily); dayInc += p.daily; } }
-  // 房租收入
   let rentInc = 0;
   for(const a of ASSETS) if(a.rent){const h=S.hold[a.id]; if(h&&h.q>0) rentInc += h.q*S.mk[a.id].p*a.rent;}
   if(rentInc>0){earn(rentInc); dayInc+=rentInc;}
-  // 生活與保費固定支出
   payForced(12 + HOUSES[S.house].cost + insPrem());
-  // 存款利息、負債與房貸
   const cfaMul = S.certs.cfa ? 1.12 : 1;
-  if(S.dep>0){const di = S.dep * 0.00016 * (1 + 0.08*S.sk.fin) * cfaMul; S.dep+=di; S.totalEarned+=di; S.qIncome+=di;}
+  if(S.dep>0){const di = S.dep*0.00016*(1+0.08*S.sk.fin)*cfaMul; S.dep+=di; S.totalEarned+=di; S.qIncome+=di;}
   if(S.debt>0) S.debt *= 1.0006;
   if(S.mort>0) S.mort *= 1.00022;
   S.ema = S.ema*0.9 + dayInc*0.1; S.todayWork = 0;
-  // 每日心情與賭癮
   S.mood = clamp(S.mood + itemFx('mood') + HOUSES[S.house].mood + (S.ownVeh.sport?2:0), 0, 100);
   if(S.addict>60 && !S.gambledToday){S.mood=Math.max(0,S.mood-3); log('手癢想賭博，心情 -3','bad')}
   S.addict = Math.max(0, S.addict-1); S.gambledToday = false;
@@ -881,20 +815,14 @@ function dailyTick(){
   const d = curDay();
   if(d%90===45) payDividends();
   if(d%90===0 && d>0) payTax();
-  // 破產、晉升、解鎖
   const nw = netWorth();
-  if(nw < -100000){
-    S.over = true; save();
-    showModal(`<h3>💀 破產了⋯⋯</h3><p>負債失控，淨資產跌至 ${fmt(nw)}。</p>`,[['重新開始','r','confirmReset']]);
-    return;
-  }
+  if(nw < -100000){ S.over=true; save(); showModal(`<h3>💀 破產了⋯⋯</h3><p>淨資產跌至 ${fmt(nw)}。</p>`,[['重新開始','r','confirmReset']]); return; }
   const t = tierOf(nw);
   if(t > S.tier){S.tier=t; toast(`🏅 晉升稱號「${TIERS[t][1]}」！`,'good'); log(`晉升「${TIERS[t][1]}」`,'gold'); beep('big')}
-  for(const l of LOCS){if(!S.unl[l.id] && S.totalEarned>=l.unl){S.unl[l.id]=1; if(l.unl>0){toast(`🔓 新設施開放：${l.n}`,'good'); log(`新設施「${l.n}」已開放`,'gold'); beep('win')}}}
-  if(!S.won && nw>=1e8){S.won=true; beep('big'); showModal(`<h3>🎉 恭喜成為億萬大亨！</h3><p>你的淨資產突破 <b class="gold">1 億</b>！你可以繼續擴張你的跨產業商業帝國。</p>`,[['繼續遊玩','y','closeModal']])}
+  for(const l of LOCS){if(!S.unl[l.id] && S.totalEarned>=l.unl){S.unl[l.id]=1; if(l.unl>0){toast(`🔓 新設施開放：${l.n}`,'good'); rebuildCaches(); beep('win')}}}
+  if(!S.won && nw>=1e8){S.won=true; beep('big'); showModal(`<h3>🎉 恭喜成為億萬大亨！</h3><p>你的淨資產突破 <b class="gold">1 億</b>！</p>`,[['繼續遊玩','y','closeModal']])}
   save();
 }
-
 function marketNews(){
   const r=Math.random();
   if(r<.035){S.newsLine='全球股災！股市重挫（黃金避險走揚）'; applyMacro(-.07); log(S.newsLine,'news'); return}
@@ -915,16 +843,13 @@ function payDividends(){
 }
 function drawLotto(){
   let won=0, jp=false;
-  for(let i=0;i<S.lotto;i++){
-    if(Math.random()<1/200000){won+=S.jackpot; jp=true; S.jackpot=20000000; S.st.lottoWin++; break}
-    if(Math.random()<1/38) won+=4500;
-  }
+  for(let i=0;i<S.lotto;i++){if(Math.random()<1/200000){won+=S.jackpot;jp=true;S.jackpot=20000000;S.st.lottoWin++;break} if(Math.random()<1/38)won+=4500;}
   const n=S.lotto; S.lotto=0;
   if(won>0){S.cash+=won; S.st.won+=won; S.mood=Math.min(100,S.mood+8); log(jp?`🎊 大樂透頭獎！獲得 ${fmt(won)}`:`大樂透 ${n} 張中獎 ${fmt(won)}`,'gold'); beep(jp?'big':'win')}
   else log(`大樂透 ${n} 張未中獎`,'bad');
 }
 function payTax(){
-  const inc=Math.max(0,S.qIncome); const br=[[30000,0],[300000,.08],[3000000,.18],[30000000,.28],[Infinity,.38]];
+  const inc=Math.max(0,S.qIncome), br=[[30000,0],[300000,.08],[3000000,.18],[30000000,.28],[Infinity,.38]];
   let prev=0, tax=0; for(const [lim,r] of br){if(inc>prev)tax+=(Math.min(inc,lim)-prev)*r; prev=lim}
   tax = Math.round(tax * (1 - 0.02*S.sk.fin)); S.qIncome = 0;
   if(tax>0){payForced(tax); S.st.taxPaid+=tax; log(`📋 季度報稅：所得 ${fmt(inc)}，繳稅 ${fmt(tax)}`,'bad'); toast('季度繳稅 '+fmt(tax),'bad')}
@@ -941,7 +866,7 @@ function randomEvent(){
   pick(L)();
 }
 
-/* ====================== NPC 路人與跑腿委託 ====================== */
+/* ====================== NPC 與街頭車流 ====================== */
 const NPCS = [];
 const NPC_DEFS = [
   {name:'阿明',shirt:'#d94a4a',hair:'#222'},{name:'小美',shirt:'#4a8ad9',hair:'#5a3818'},
@@ -949,42 +874,52 @@ const NPC_DEFS = [
   {name:'阿財',shirt:'#b04ad9',hair:'#663322'},{name:'林學長',shirt:'#3ec4c4',hair:'#222'},
   {name:'張經理',shirt:'#5c6bc0',hair:'#333'},{name:'凱文',shirt:'#e07a5f',hair:'#4a321a'}
 ];
+const CARS = [
+  {x:5,y:11.6,vx:3.8,vy:0,col:'#e84a4a'},{x:35,y:12.8,vx:-3.2,vy:0,col:'#4a8ae8'},
+  {x:18,y:23.6,vx:4.2,vy:0,col:'#e8d24a'},{x:40,y:24.8,vx:-3.6,vy:0,col:'#52d98a'},
+  {x:10,y:35.6,vx:3.4,vy:0,col:'#d970e8'},{x:11.6,y:8,vx:0,vy:3.5,col:'#f08840'},
+  {x:24.8,y:38,vx:0,vy:-3.5,col:'#4ad2e8'}
+];
 function initNPCs(){
   NPCS.length = 0;
-  const roadSpots = [[12.5,12.5],[24.5,12.5],[36.5,12.5],[12.5,24.5],[24.5,24.5],[36.5,24.5],[12.5,36.5],[24.5,36.5]];
+  const spots = [[12.5,12.5],[24.5,12.5],[36.5,12.5],[12.5,24.5],[24.5,24.5],[36.5,24.5],[12.5,36.5],[24.5,36.5]];
   NPC_DEFS.forEach((d,i)=>{
-    const [x,y] = roadSpots[i%roadSpots.length];
-    NPCS.push({id:i, name:d.name, x, y, vx:0, vy:0, wait:rnd(0,2), cd:-1, tex:makeNpcTex(d.shirt,d.hair)});
+    const [x,y] = spots[i%spots.length];
+    NPCS.push({id:i, name:d.name, shirt:d.shirt, hair:d.hair, x, y, vx:0, vy:0, dir:2, step:0, wait:rnd(0,2), cd:-1});
   });
 }
-function updateNPCs(dt){
+function updateWorldEntities(dt){
   if(S.speed===0 || UI.menuLoc || UI.subMenu || modalOpen()) return;
   for(const n of NPCS){
     n.wait -= dt;
     if(n.wait <= 0){
-      const dirs = [[1,0],[-1,0],[0,1],[0,-1],[0,0]];
-      const [dx,dy] = pick(dirs);
-      n.vx = dx*1.1; n.vy = dy*1.1; n.wait = rnd(1.5, 4.5);
+      const [dx,dy] = pick([[1,0],[-1,0],[0,1],[0,-1],[0,0]]);
+      n.vx = dx*1.3; n.vy = dy*1.3; n.wait = rnd(1.5, 4.2);
+      if(dx<0) n.dir=1; else if(dx>0) n.dir=3; else if(dy<0) n.dir=0; else if(dy>0) n.dir=2;
     }
     const nx = n.x + n.vx*dt, ny = n.y + n.vy*dt;
-    if(nx>1 && nx<MW-1 && ny>1 && ny<MH-1 && MAP[Math.floor(ny)][Math.floor(nx)]===0){ n.x=nx; n.y=ny; }
-    else { n.vx*=-1; n.vy*=-1; n.wait=0.5; }
+    if(nx>1 && nx<MW-1 && ny>1 && ny<MH-1 && MAP[Math.floor(ny)][Math.floor(nx)]===0){
+      n.x=nx; n.y=ny; if(n.vx||n.vy) n.step += dt*6;
+    } else { n.vx*=-1; n.vy*=-1; n.wait=0.4; }
+  }
+  const sp = Math.min(S.speed, 2);
+  for(const c of CARS){
+    c.x += c.vx * dt * sp; c.y += c.vy * dt * sp;
+    if(c.x > MW+1) c.x = -1; if(c.x < -1) c.x = MW+1;
+    if(c.y > MH+1) c.y = -1; if(c.y < -1) c.y = MH+1;
   }
 }
 
-/* ====================== 互動偵測（必須走到定點才開啟！） ====================== */
-let nearTarget = null; // {type:'loc', id, dist} or {type:'npc', npc, dist}
-
+/* ====================== 互動定點偵測 ====================== */
+let nearTarget = null;
 function findNearInteractable(){
-  // 1. 檢查是否在任何建築大門定點範圍內（距離門口 <= 2.3 格）
-  let bestLoc = null, bestD = 2.3;
+  let bestLoc = null, bestD = 1.65;
   for(const l of LOCS){
     const d = Math.hypot(S.px - l._door.dx, S.py - l._door.dy);
     if(d < bestD){ bestD = d; bestLoc = l; }
   }
   if(bestLoc) return {type:'loc', id:bestLoc.id, dist:bestD};
-  // 2. 檢查是否靠近 NPC（距離 <= 2.1 格）
-  let bestNpc = null, bestND = 2.1;
+  let bestNpc = null, bestND = 1.6;
   for(const n of NPCS){
     const d = Math.hypot(S.px - n.x, S.py - n.y);
     if(d < bestND){ bestND = d; bestNpc = n; }
@@ -992,7 +927,6 @@ function findNearInteractable(){
   if(bestNpc) return {type:'npc', npc:bestNpc, dist:bestND};
   return null;
 }
-
 function currentZoneName(){
   if(S.px<24 && S.py<24) return '住宅生活區';
   if(S.px>=24 && S.py<24) return '文教與公園區';
@@ -1000,220 +934,168 @@ function currentZoneName(){
   return '商業與科技東區';
 }
 
-/* ====================== 第一人稱 2.5D Raycaster 渲染引擎 ====================== */
-const fpv = $('#fpv'), ctx = fpv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+/* ====================== 絲滑 2D 俯視像素世界渲染 ====================== */
+const cv = $('#world'), ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
 const mm = $('#minimap'), mmx = mm.getContext('2d'); mmx.imageSmoothingEnabled = false;
-const zBuf = new Float32Array(RW);
-let walkBob = 0;
+let camX = 0, camY = 0;
 
-function getSkyPalette(){
+function skyNightAlpha(){
   const t = curTod();
-  // 平順日夜過渡
-  if(t>=6 && t<8){ const k=(t-6)/2; return {top:lerpCol('#141838','#3b82d6',k), bot:lerpCol('#d97852','#9ad4ff',k), night:1-k}; }
-  if(t>=8 && t<17) return {top:'#3b82d6', bot:'#9ad4ff', night:0};
-  if(t>=17 && t<19.5){ const k=(t-17)/2.5; return {top:lerpCol('#3b82d6','#141634',k), bot:lerpCol('#9ad4ff','#c95f3c',k), night:k*0.75}; }
-  if(t>=19.5 && t<21){ const k=(t-19.5)/1.5; return {top:'#141634', bot:lerpCol('#c95f3c','#1d2148',k), night:0.75+k*0.25}; }
-  return {top:'#0b0e24', bot:'#191d42', night:1};
-}
-function lerpCol(a,b,t){
-  const pa=parseInt(a.slice(1),16), pb=parseInt(b.slice(1),16);
-  const r=Math.round(((pa>>16)&255)*(1-t)+((pb>>16)&255)*t);
-  const g=Math.round(((pa>>8)&255)*(1-t)+((pb>>8)&255)*t);
-  const bl=Math.round((pa&255)*(1-t)+(pb&255)*t);
-  return `rgb(${r},${g},${bl})`;
+  if(t>=7 && t<17) return 0;
+  if(t>=17 && t<20) return (t-17)/3 * 0.42;
+  if(t>=20 || t<5) return 0.48;
+  return 0.48 - (t-5)/2 * 0.48;
 }
 
-function renderFirstPerson(){
-  const sky = getSkyPalette();
-  const halfH = Math.floor(RH/2 + Math.sin(walkBob)*3.5);
-  // 1. 天空漸層
-  const grad = ctx.createLinearGradient(0,0,0,halfH);
-  grad.addColorStop(0, sky.top); grad.addColorStop(1, sky.bot);
-  ctx.fillStyle = grad; ctx.fillRect(0,0,RW,halfH);
-  // 星星與太陽/月亮
-  if(sky.night > 0.4){
-    ctx.fillStyle = `rgba(255,255,230,${(sky.night-0.4)*1.4})`;
-    for(let i=0;i<28;i++){
-      const sx = ((i*97 - S.pa*120)%RW + RW)%RW, sy = (i*31) % Math.max(20, halfH-18);
-      ctx.fillRect(Math.floor(sx), Math.floor(sy), 2, 2);
-    }
+function drawPerson(px, py, shirt, hair, dir, step, isMe, name){
+  const x = Math.round(px - camX), y = Math.round(py - camY);
+  if(x < -16 || y < -20 || x > VW+16 || y > VH+16) return;
+  const leg = Math.floor(step)%2;
+  // 陰影
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x-5, y+2, 10, 3);
+  // 載具底盤（若玩家有車）
+  if(isMe && S.veh){
+    const vc = S.veh==='sport'?'#ff3b5c':S.veh==='car'?'#4dc3ff':S.veh==='scooter'?'#ffd23f':'#90e060';
+    ctx.fillStyle = vc; ctx.fillRect(x-7, y-4, 14, 7);
+    ctx.fillStyle = '#111'; ctx.fillRect(x-6, y+2, 3, 2); ctx.fillRect(x+3, y+2, 3, 2);
   }
-  // 2. 地面漸層（依玩家腳下路面微調）
-  const curFl = FLOOR[clamp(Math.floor(S.py),0,MH-1)][clamp(Math.floor(S.px),0,MW-1)];
-  const gGrad = ctx.createLinearGradient(0,halfH,0,RH);
-  gGrad.addColorStop(0, curFl===1?'#2a2a34':curFl===3?'#2d5e35':'#3b3b48');
-  gGrad.addColorStop(1, curFl===1?'#434352':curFl===3?'#3f824a':'#5e5e6e');
-  ctx.fillStyle = gGrad; ctx.fillRect(0,halfH,RW,RH-halfH);
+  // 腿 + 身體 + 頭
+  ctx.fillStyle = '#222';
+  ctx.fillRect(x-3, y-1, 2, leg?3:4); ctx.fillRect(x+1, y-1, 2, leg?4:3);
+  ctx.fillStyle = shirt; ctx.fillRect(x-4, y-7, 8, 6);
+  ctx.fillStyle = '#f5cba2'; ctx.fillRect(x-3, y-12, 6, 5);
+  ctx.fillStyle = hair; ctx.fillRect(x-4, y-13, 8, 3);
+  ctx.fillStyle = '#111';
+  if(dir===2){ ctx.fillRect(x-2, y-10, 1, 1); ctx.fillRect(x+1, y-10, 1, 1); }
+  else if(dir===1){ ctx.fillRect(x-2, y-10, 1, 1); }
+  else if(dir===3){ ctx.fillRect(x+1, y-10, 1, 1); }
+  if(isMe){
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(x-2, y-18, 4, 2); ctx.fillRect(x-1, y-16, 2, 1);
+  } else if(name){
+    ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x-15, y-22, 30, 9);
+    ctx.fillStyle = '#fff'; ctx.fillText(name, x, y-15);
+  }
+}
 
-  // 3. DDA 射線投射（牆面與建築大門）
-  const dirX = Math.cos(S.pa), dirY = Math.sin(S.pa);
-  const fov = 0.72;
-  const planeX = -dirY * fov, planeY = dirX * fov;
-  const isNight = sky.night > 0.55;
+function renderWorld(now){
+  rebuildCaches();
+  // 平滑跟隨攝影機（夾在地圖邊界內）
+  const targetX = clamp(S.px*TILE - VW/2, 0, MW*TILE - VW);
+  const targetY = clamp(S.py*TILE - VH/2, 0, MH*TILE - VH);
+  camX += (targetX - camX) * 0.22;
+  camY += (targetY - camY) * 0.22;
+  const cx = Math.round(camX), cy = Math.round(camY);
 
-  for(let x=0;x<RW;x++){
-    const camX = 2*x/RW - 1;
-    const rdx = dirX + planeX*camX, rdy = dirY + planeY*camX;
-    let mx = Math.floor(S.px), my = Math.floor(S.py);
-    const ddx = rdx===0 ? 1e9 : Math.abs(1/rdx);
-    const ddy = rdy===0 ? 1e9 : Math.abs(1/rdy);
-    let stepX, stepY, sdx, sdy;
-    if(rdx<0){stepX=-1; sdx=(S.px-mx)*ddx} else {stepX=1; sdx=(mx+1-S.px)*ddx}
-    if(rdy<0){stepY=-1; sdy=(S.py-my)*ddy} else {stepY=1; sdy=(my+1-S.py)*ddy}
+  // 1. 一次 drawImage 貼上視野內的預渲染像素大地圖（超快！）
+  ctx.drawImage(groundCache, cx, cy, VW, VH, 0, 0, VW, VH);
 
-    let hit = 0, side = 0, steps = 0;
-    while(hit===0 && steps<36){
-      if(sdx < sdy){ sdx+=ddx; mx+=stepX; side=0; }
-      else { sdy+=ddy; my+=stepY; side=1; }
-      steps++;
-      if(mx<0||my<0||mx>=MW||my>=MH){ hit=-1; break; }
-      hit = MAP[my][mx];
-    }
-    const dist = hit===0 ? 36 : Math.max(0.15, side===0 ? (sdx-ddx) : (sdy-ddy));
-    zBuf[x] = dist;
-    if(hit===0) continue;
-
-    const lineH = Math.floor(RH / dist);
-    const drawStart = Math.floor(-lineH/2 + halfH);
-    let wallX = side===0 ? (S.py + dist*rdy) : (S.px + dist*rdx);
-    wallX -= Math.floor(wallX);
-    const texX = Math.floor(wallX * 32) & 31;
-
-    let tex;
-    if(hit === -1) tex = TEX.border;
-    else {
-      const loc = LOCS[hit-1];
-      const isDoorCell = DOOR_MAP[`${mx},${my}`] === loc.id;
-      const tset = TEX[loc.id];
-      tex = isDoorCell ? (isNight ? tset.doorNight : tset.door) : (isNight ? tset.wallNight : tset.wall);
-    }
-    ctx.drawImage(tex, texX, 0, 1, 32, x, drawStart, 1, lineH);
-    // 側面陰影與遠距霧化
-    const shade = Math.min(0.82, (side===1?0.18:0) + dist*0.022 + sky.night*0.32);
-    if(shade > 0.02){
-      ctx.fillStyle = `rgba(8,10,24,${shade.toFixed(2)})`;
-      ctx.fillRect(x, drawStart, 1, lineH);
-    }
+  // 2. 導航目標地上指引箭頭與門口閃爍光框
+  if(S.navTarget && LOCM[S.navTarget]){
+    const d = LOCM[S.navTarget]._door;
+    const tx = d.dx*TILE - cx, ty = d.dy*TILE - cy;
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(S.px*TILE-cx, S.py*TILE-cy); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if(nearTarget && nearTarget.type==='loc'){
+    const d = LOCM[nearTarget.id]._door;
+    const pulse = (Math.floor(now/280)%2) ? '#ffd23f' : '#fff';
+    ctx.strokeStyle = pulse; ctx.lineWidth = 2;
+    ctx.strokeRect(Math.round(d.dx*TILE-cx-7), Math.round(d.dy*TILE-cy-5), 14, 10);
   }
 
-  // 4. 繪製 3D 精靈（樹、路燈、NPC 路人）
-  const sprites = [];
-  for(const sp of SPRITES_STATIC){
-    const d2 = (sp.x-S.px)**2 + (sp.y-S.py)**2;
-    if(d2 < 320) sprites.push({x:sp.x, y:sp.y, d2, tex:sp.t==='tree'?TEX.tree:(isNight?TEX.lampNight:TEX.lampDay), scale:sp.t==='tree'?1.05:0.95});
+  // 3. 街頭車輛
+  for(const c of CARS){
+    const x = Math.round(c.x*TILE - cx), y = Math.round(c.y*TILE - cy);
+    if(x<-20||y<-20||x>VW+20||y>VH+20) continue;
+    const horiz = Math.abs(c.vx) > Math.abs(c.vy);
+    const w = horiz ? 16 : 10, h = horiz ? 10 : 16;
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x-w/2+2, y-h/2+2, w, h);
+    ctx.fillStyle = c.col; ctx.fillRect(x-w/2, y-h/2, w, h);
+    ctx.fillStyle = '#bfe9ff'; ctx.fillRect(x-w/2+3, y-h/2+2, w-6, h-5);
   }
-  for(const n of NPCS){
-    const d2 = (n.x-S.px)**2 + (n.y-S.py)**2;
-    if(d2 < 260) sprites.push({x:n.x, y:n.y, d2, tex:n.tex, scale:0.78, label:n.name});
-  }
-  sprites.sort((a,b)=>b.d2 - a.d2);
-  const invDet = 1 / (planeX*dirY - dirX*planeY);
-  for(const sp of sprites){
-    const sx = sp.x - S.px, sy = sp.y - S.py;
-    const tx = invDet * (dirY*sx - dirX*sy);
-    const ty = invDet * (-planeY*sx + planeX*sy);
-    if(ty <= 0.25) continue;
-    const screenX = Math.floor((RW/2) * (1 + tx/ty));
-    const spH = Math.floor(Math.abs(RH / ty) * sp.scale);
-    const spW = spH;
-    const drawY = Math.floor(halfH + (RH/ty)*0.5 - spH);
-    const startX = Math.floor(screenX - spW/2);
-    for(let stripe=Math.max(0,startX); stripe<Math.min(RW, startX+spW); stripe++){
-      if(ty < zBuf[stripe]){
-        const u = Math.floor((stripe - startX) * 32 / spW);
-        ctx.drawImage(sp.tex, u, 0, 1, 32, stripe, drawY, 1, spH);
+
+  // 4. 依 Y 座標排序繪製路人與玩家
+  const ents = NPCS.map(n=>({y:n.y, f:()=>drawPerson(n.x*TILE, n.y*TILE, n.shirt, n.hair, n.dir, n.step, false, n.name)}));
+  ents.push({y:S.py, f:()=>drawPerson(S.px*TILE, S.py*TILE, '#ffd23f', '#1a1a1a', S.dir, S.step, true, null)});
+  ents.sort((a,b)=>a.y-b.y);
+  for(const e of ents) e.f();
+
+  // 5. 日夜光影與夜景窗戶／路燈暖光
+  const night = skyNightAlpha();
+  if(night > 0.01){
+    ctx.fillStyle = `rgba(10,12,42,${night.toFixed(2)})`;
+    ctx.fillRect(0,0,VW,VH);
+    if(night > 0.2){
+      ctx.fillStyle = 'rgba(255,228,125,0.88)';
+      for(const [wx,wy] of WINDOWS){
+        const sx = wx-cx, sy = wy-cy;
+        if(sx>-10 && sy>-10 && sx<VW && sy<VH) ctx.fillRect(sx,sy,8,8);
+      }
+      ctx.fillStyle = 'rgba(255,224,115,0.22)';
+      for(const [lx,ly] of LAMPS){
+        const sx = lx*TILE+8-cx, sy = ly*TILE+8-cy;
+        if(sx>-30 && sy>-30 && sx<VW+30 && sy<VH+30){
+          ctx.beginPath(); ctx.arc(sx,sy,22,0,Math.PI*2); ctx.fill();
+        }
       }
     }
-    if(sp.label && ty < 9 && screenX>10 && screenX<RW-10 && ty < zBuf[clamp(screenX,0,RW-1)]){
-      ctx.font = 'bold 9px sans-serif'; ctx.textAlign='center';
-      ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(screenX-20, drawY-12, 40, 11);
-      ctx.fillStyle='#ffd23f'; ctx.fillText(sp.label, screenX, drawY-3);
-    }
   }
 
-  // 5. 建築招牌立體投影（14 格內顯示，協助第一人稱認路！）
-  ctx.font = 'bold 9px sans-serif'; ctx.textAlign='center';
+  // 6. 建築物精簡像素招牌（只繪製在視野內的建築）
+  ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
   for(const l of LOCS){
-    const sx = l._door.dx - S.px, sy = l._door.dy - S.py;
-    const dist = Math.hypot(sx,sy);
-    if(dist > 14 || dist < 0.6) continue;
-    const tx = invDet * (dirY*sx - dirX*sy);
-    const ty = invDet * (-planeY*sx + planeX*sy);
-    if(ty <= 0.4) continue;
-    const screenX = Math.floor((RW/2)*(1 + tx/ty));
-    if(screenX < 25 || screenX > RW-25) continue;
-    if(ty > zBuf[screenX] + 1.2) continue;
-    const yPos = Math.floor(halfH - (RH/ty)*0.58);
+    const sx = Math.round((l.bx + l.bw/2)*TILE - cx);
+    const sy = Math.round(l.by*TILE - cy + 9);
+    if(sx < -40 || sy < -12 || sx > VW+40 || sy > VH+12) continue;
     const un = isUnl(l.id), op = isOpen(l.id);
     const txt = `${l.ic}${l.sn}${!un?'🔒':!op?'(休)':''}`;
     const w = ctx.measureText(txt).width + 8;
-    ctx.fillStyle = (S.navTarget===l.id) ? 'rgba(224,176,28,0.92)' : 'rgba(10,8,22,0.8)';
-    ctx.fillRect(screenX - w/2, yPos - 10, w, 12);
+    ctx.fillStyle = (S.navTarget===l.id) ? 'rgba(224,176,28,0.95)' : 'rgba(10,8,22,0.8)';
+    ctx.fillRect(sx - w/2, sy - 9, w, 11);
     ctx.fillStyle = (S.navTarget===l.id) ? '#000' : (!un||!op ? '#ff9ea8' : '#fff');
-    ctx.fillText(txt, screenX, yPos - 1);
+    ctx.fillText(txt, sx, sy);
   }
 }
 
-/* ====================== 迷你小地圖繪製 ====================== */
 function renderMinimap(){
-  const sc = 168 / MW;
-  mmx.fillStyle = '#254f2b'; mmx.fillRect(0,0,168,168);
-  for(let y=0;y<MH;y++){
-    for(let x=0;x<MW;x++){
-      const fl = FLOOR[y][x];
-      if(fl===1){ mmx.fillStyle='#3d3d4a'; mmx.fillRect(x*sc,y*sc,sc+0.5,sc+0.5); }
-      else if(fl===2){ mmx.fillStyle='#757587'; mmx.fillRect(x*sc,y*sc,sc+0.5,sc+0.5); }
-      else if(fl===3){ mmx.fillStyle='#3ea856'; mmx.fillRect(x*sc,y*sc,sc+0.5,sc+0.5); }
-    }
-  }
-  for(const l of LOCS){
-    mmx.fillStyle = !isUnl(l.id) ? '#555' : (S.navTarget===l.id ? '#ffd23f' : l.col);
-    mmx.fillRect(l.bx*sc, l.by*sc, l.bw*sc, l.bh*sc);
-    // 門口小點
-    mmx.fillStyle = isOpen(l.id) ? '#fff' : '#ff5d6c';
-    mmx.fillRect(l._door.dx*sc-1, l._door.dy*sc-1, 2.5, 2.5);
-  }
-  // 導航線
+  if(!mmCache) return;
+  // 1 次貼上快取底圖，絕不跑 2304 次迴圈！
+  mmx.drawImage(mmCache, 0, 0);
+  const sc = 144 / MW;
   if(S.navTarget && LOCM[S.navTarget]){
     const d = LOCM[S.navTarget]._door;
-    mmx.strokeStyle='#ffd23f'; mmx.lineWidth=1.5; mmx.beginPath();
-    mmx.moveTo(S.px*sc, S.py*sc); mmx.lineTo(d.dx*sc, d.dy*sc); mmx.stroke();
+    mmx.strokeStyle = '#ffd23f'; mmx.lineWidth = 1.5;
+    mmx.beginPath(); mmx.moveTo(S.px*sc, S.py*sc); mmx.lineTo(d.dx*sc, d.dy*sc); mmx.stroke();
   }
-  // 玩家視野扇形與位置
-  const px=S.px*sc, py=S.py*sc;
-  mmx.fillStyle='rgba(255,210,63,0.35)';
-  mmx.beginPath(); mmx.moveTo(px,py);
-  mmx.arc(px,py,14,S.pa-0.55,S.pa+0.55); mmx.closePath(); mmx.fill();
-  mmx.fillStyle='#ffeb3b'; mmx.fillRect(px-2,py-2,4,4);
+  // 玩家位置紅黃亮點
+  mmx.fillStyle = '#000'; mmx.fillRect(S.px*sc-3, S.py*sc-3, 6, 6);
+  mmx.fillStyle = '#ffeb3b'; mmx.fillRect(S.px*sc-2, S.py*sc-2, 4, 4);
 }
 
-/* ====================== HUD 更新 ====================== */
-function compassText(a){
-  const deg = ((a*180/Math.PI)%360+360)%360;
-  const dirs = ['E 東','SE 東南','S 南','SW 西南','W 西','NW 西北','N 北','NE 東北'];
-  return dirs[Math.round(deg/45)%8];
-}
+/* ====================== HUD 更新（DOM 差異比對防卡頓） ====================== */
 function renderHUD(){
   const nw = netWorth();
-  $('#hudDate').innerHTML = `📅 ${dateStr()} <span class="gold">${clockStr()}</span> ${S.speed===0?'<span class="tag r">暫停</span>':S.speed===2?'<span class="tag b">2x</span>':''}`;
-  $('#hudMoney').innerHTML = `💵 <b class="gold">${fmt(S.cash)}</b>　💎 淨資產 <b>${fmt(nw)}</b>`;
+  setHTML($('#hudDate'), `📅 ${dateStr()} <span class="gold">${clockStr()}</span> ${S.speed===0?'<span class="tag r">暫停</span>':S.speed===2?'<span class="tag b">2x</span>':''}`);
+  setHTML($('#hudMoney'), `💵 <b class="gold">${fmt(S.cash)}</b>　💎 淨資產 <b>${fmt(nw)}</b>`);
   const vehName = S.veh ? VEHICLES.find(v=>v.id===S.veh).n : '步行';
-  $('#hudZone').innerHTML = `📍 ${currentZoneName()} · 🏅 ${TIERS[tierOf(nw)][1]} · 🚶 ${vehName}`;
-  $('#compass').textContent = compassText(S.pa) + (S.navTarget ? ` → ${LOCM[S.navTarget].sn}` : '');
+  setHTML($('#hudZone'), `📍 ${currentZoneName()} · 🏅 ${TIERS[tierOf(nw)][1]} · 🚶 ${vehName}`);
 
   const c = cap();
   const bar=(v,m,col,l)=>`<div class="bar"><i style="width:${clamp(v/m*100,0,100)}%;background:${col}"></i><span>${l}</span></div>`;
-  $('#hudBars').innerHTML = `<div class="bars2">
+  setHTML($('#hudBars'), `<div class="bars2">
     ${bar(S.energy,c,'#e0b01c',`⚡ 體力 ${Math.floor(S.energy)}/${c}`)}
     ${bar(S.mood,100,'#ff7ad9',`😊 心情 ${Math.floor(S.mood)}`)}
     ${bar(S.hunger,100,'#e8843a',`🍚 飽足 ${Math.floor(S.hunger)}`)}
     ${bar(S.health,100,'#4ad98a',`❤️ 健康 ${Math.floor(S.health)}`)}
-  </div>`;
+  </div>`);
   const awake = S.totalH - S.lastSleepEnd;
-  $('#hudGoal').innerHTML = `清醒 ${awake.toFixed(1)}h · 今日打工 ${S.todayWorkShifts}/32班${S.activeQuest?` · <span class="gold">委託:${LOCM[S.activeQuest.dest].sn}</span>`:''}`;
-  $('#hudNews').textContent = `📣 ${S.newsLine}（${REG[S.regime+1]}）`;
+  setHTML($('#hudGoal'), `清醒 ${awake.toFixed(1)}h · 今日打工 ${S.todayWorkShifts}/32班${S.activeQuest?` · <span class="gold">委託:${LOCM[S.activeQuest.dest].sn}</span>`:''}`);
+  setHTML($('#hudNews'), `📣 ${S.newsLine}（${REG[S.regime+1]}）`);
 
-  // 定點互動提示（唯有靠近門口或 NPC 才出現！）
   const pr = $('#interactPrompt');
   if(!UI.menuLoc && !UI.subMenu && !modalOpen() && nearTarget){
     if(nearTarget.type==='loc'){
@@ -1221,29 +1103,28 @@ function renderHUD(){
       pr.style.display = 'block';
       pr.className = (!un||!op) ? 'locked' : '';
       const keyTxt = GP.connected ? '手把 A / E' : 'E / 空白鍵 / 點擊';
-      if(!un) pr.innerHTML = `<b>🚧 ${l.n}（施工中）</b><div class="dim">需累計賺滿 ${fmt(l.unl)} 解鎖</div>`;
-      else if(!op) pr.innerHTML = `<b>🔒 ${l.n}（休息中）</b><div class="dim">營業：${hoursText(l)}</div>`;
-      else pr.innerHTML = `<b class="gold">${l.ic} 進入「${l.n}」</b><div class="dim">[${keyTxt}] 開啟建築選單</div>`;
+      const html = !un ? `<b>🚧 ${l.n}（施工中）</b><div class="dim">需累計賺滿 ${fmt(l.unl)} 解鎖</div>`
+        : !op ? `<b>🔒 ${l.n}（休息中）</b><div class="dim">營業：${hoursText(l)}</div>`
+        : `<b class="gold">${l.ic} 進入「${l.n}」</b><div class="dim">[${keyTxt}] 開啟建築選單</div>`;
+      setHTML(pr, html);
     } else {
       const n = nearTarget.npc;
       pr.style.display = 'block'; pr.className = '';
       const keyTxt = GP.connected ? '手把 A / E' : 'E / 空白鍵 / 點擊';
-      pr.innerHTML = `<b class="gold">🗣️ 與「${n.name}」交談</b><div class="dim">[${keyTxt}] 聊天或接委託</div>`;
+      setHTML(pr, `<b class="gold">🗣️ 與「${n.name}」交談</b><div class="dim">[${keyTxt}] 聊天或接委託</div>`);
     }
   } else {
     pr.style.display = 'none';
   }
 }
 
-/* ====================== 選單管理（進去之後才是選單！） ====================== */
+/* ====================== 選單管理（進去之後才是選單） ====================== */
 const UI = { menuLoc: null, subMenu: null, subTab: 0, gpIdx: 0 };
 
 function openLocationMenu(id){
   const l = LOCM[id];
   if(!isUnl(id)){ toast(`🚧 ${l.n} 尚未解鎖（需累計賺滿 ${fmt(l.unl)}）`,'bad'); return; }
   if(!isOpen(id)){ toast(`🔒 ${l.n} 目前休息中（${hoursText(l)}）`,'bad'); return; }
-  if(document.pointerLockElement) document.exitPointerLock();
-  // 完成跑腿委託檢查
   if(S.activeQuest && S.activeQuest.dest === id){
     const q = S.activeQuest; S.activeQuest = null;
     earn(q.reward); S.st.quests++; S.mood = Math.min(100, S.mood+5);
@@ -1255,140 +1136,88 @@ function openLocationMenu(id){
   $('#menuOverlay').classList.add('open');
   renderMenu();
 }
-
 function openSubMenu(kind){
-  if(document.pointerLockElement) document.exitPointerLock();
   UI.menuLoc = null; UI.subMenu = kind; UI.subTab = 0; UI.gpIdx = 0;
   $('#menuOverlay').classList.add('open');
   renderMenu();
 }
-
-function closeMenu(){
-  UI.menuLoc = null; UI.subMenu = null;
-  $('#menuOverlay').classList.remove('open');
-  clearGpFocus();
-}
-
-function btn(label, attr, cls, dis){
-  return `<button class="btn ${cls||''}" ${attr} ${dis?'disabled':''}>${label}</button>`;
-}
+function closeMenu(){ UI.menuLoc = null; UI.subMenu = null; $('#menuOverlay').classList.remove('open'); clearGpFocus(); }
+function btn(label, attr, cls, dis){ return `<button class="btn ${cls||''}" ${attr} ${dis?'disabled':''}>${label}</button>`; }
 
 function renderMenu(){
   if(!UI.menuLoc && !UI.subMenu) return;
   let title='', tabs=[], body='';
   $('#menuHeaderMeta').textContent = `💵 ${fmt(S.cash)} · ⏰ ${clockStr()}`;
   if(UI.menuLoc){
-    const l = LOCM[UI.menuLoc];
-    title = `${l.ic} ${l.n}`;
+    const l = LOCM[UI.menuLoc]; title = `${l.ic} ${l.n}`;
     const res = LOC_PANELS[UI.menuLoc]();
-    if(typeof res === 'string'){ body = res; }
-    else { tabs = res.tabs || []; body = res.html; }
+    if(typeof res === 'string') body = res; else { tabs = res.tabs||[]; body = res.html; }
   } else if(UI.subMenu === 'map'){
-    title = '🗺️ 像素大鎮 48×48 全區地圖與導航';
-    body = renderBigMapPanel();
+    title = '🗺️ 像素大鎮 48×48 全區地圖與導航'; body = renderBigMapPanel();
   } else if(UI.subMenu === 'me'){
-    title = '👤 個人狀態・隨身資訊';
-    tabs = ['基本狀態','技能與證照','手機交易','新聞與紀錄'];
+    title = '👤 個人狀態・隨身資訊'; tabs = ['基本狀態','技能與證照','手機交易','新聞與紀錄'];
     if(UI.subTab===0) body = renderMeStatus();
     else if(UI.subTab===1) body = renderMeSkills();
     else if(UI.subTab===2) body = S.own.phone ? `<div class="dim">📱 智慧型手機 24H 加密貨幣交易</div>`+renderInvestPanel(a=>a.t==='加密',false) : `<p>你尚未購買<b>智慧型手機</b>，請前往「像素百貨公司」購買。</p>`;
     else body = renderLogPanel();
   } else if(UI.subMenu === 'sys'){
-    title = '⚙️ 系統設定與操作指南';
-    body = renderSysPanel();
+    title = '⚙️ 系統設定與操作指南'; body = renderSysPanel();
   }
   $('#menuTitle').textContent = title;
   const st = $('#menuSubTabs');
-  if(tabs.length){
-    st.style.display = 'flex';
-    st.innerHTML = tabs.map((t,i)=>btn(t, `data-a="subTab" data-i="${i}"`, UI.subTab===i?'y s':'s')).join('');
-  } else { st.style.display = 'none'; st.innerHTML = ''; }
-  const mb = $('#menuBody');
-  const scrollPos = mb.scrollTop;
-  mb.innerHTML = body;
-  mb.scrollTop = scrollPos;
+  if(tabs.length){ st.style.display='flex'; st.innerHTML=tabs.map((t,i)=>btn(t,`data-a="subTab" data-i="${i}"`,UI.subTab===i?'y s':'s')).join(''); }
+  else { st.style.display='none'; st.innerHTML=''; }
+  const mb = $('#menuBody'), sp = mb.scrollTop; mb.innerHTML = body; mb.scrollTop = sp;
   $('#menuFootRight').textContent = UI.menuLoc ? `營業時間：${hoursText(LOCM[UI.menuLoc])}` : '隨身介面';
   if(GP.connected) applyGpFocus();
 }
 
-/* ====================== 各建築內部選單（進去才看得到！） ====================== */
 const foodRows = at => FOODS.filter(f=>f.at===at).map(f=>`
   <div class="row"><div><b>${f.n}</b><div class="dim">飽足 +${f.h}${f.mood?' · 心情 +'+f.mood:''}${f.hp?' · 健康 +'+f.hp:''} · 耗時 ${f.t} 小時</div></div>
   <div>${btn(fmt(f.cost),`data-a="eat" data-id="${f.id}"`,'g s',S.cash<f.cost)}</div></div>`).join('');
 
 const LOC_PANELS = {
   home(){
-    const ls = canLongSleep(), np = canNap();
-    const mh = (7 - curTod() + 24) % 24;
-    const morningH = mh < 4 ? mh + 12 : mh;
+    const ls = canLongSleep(), np = canNap(), mh = (7 - curTod() + 24)%24, morningH = mh<4 ? mh+12 : mh;
     let h = `<div class="dim">目前住所：<b>${HOUSES[S.house].n}</b>（睡眠回復倍率 ×${(HOUSES[S.house].sleepBonus*(S.homeUpg.bed?1.2:1)).toFixed(2)}）。<br>⚠️ 為防止刷錢，不能連續一直睡覺；需清醒滿 6~10 小時或體力偏低／夜間才能入睡。</div>
-    <div class="row"><div><b>😴 睡眠休息</b><div class="dim">${ls.ok ? `可正常睡眠（睡到天亮約 ${morningH.toFixed(1)} 小時）` : `<span class="warn">${ls.reason}</span>`}</div></div>
+    <div class="row"><div><b>😴 睡眠休息</b><div class="dim">${ls.ok?`可正常睡眠（睡到天亮約 ${morningH.toFixed(1)} 小時）`:`<span class="warn">${ls.reason}</span>`}</div></div>
     <div>${btn('睡 6 小時','data-a="sleep" data-n="6"','b s',!ls.ok)}${btn('睡 8 小時','data-a="sleep" data-n="8"','b s',!ls.ok)}${btn('睡到天亮','data-a="sleep" data-n="morning"','y s',!ls.ok)}</div></div>
-    <div class="row"><div><b>🛋️ 小睡片刻（2 小時）</b><div class="dim">${np.ok ? '回復體力、每日限 1 次' : `<span class="warn">${np.reason}</span>`}</div></div>
+    <div class="row"><div><b>🛋️ 小睡片刻（2 小時）</b><div class="dim">${np.ok?'回復體力、每日限 1 次':`<span class="warn">${np.reason}</span>`}</div></div>
     <div>${btn('小睡 2 小時','data-a="nap"','b s',!np.ok)}</div></div>
     <h3 style="margin-top:10px">🍳 居家廚房</h3>${foodRows('home')}
     <h3 style="margin-top:10px">🛋️ 居家裝潢升級</h3>`;
-    HOME_UPG.forEach(u=>{
-      const has = !!S.homeUpg[u.id];
-      h += `<div class="row ${has?'cur':''}"><div><b>${u.n}</b><div class="dim">${u.d}</div></div>
-      <div>${has?'<span class="tag g">已安裝</span>':btn(fmt(u.cost),`data-a="homeUpg" data-id="${u.id}"`,'y s',S.cash<u.cost)}</div></div>`;
-    });
+    HOME_UPG.forEach(u=>{const has=!!S.homeUpg[u.id]; h+=`<div class="row ${has?'cur':''}"><div><b>${u.n}</b><div class="dim">${u.d}</div></div><div>${has?'<span class="tag g">已安裝</span>':btn(fmt(u.cost),`data-a="homeUpg" data-id="${u.id}"`,'y s',S.cash<u.cost)}</div></div>`});
     return h;
   },
-
   work(){
     const left = 32 - S.todayWorkShifts;
-    let h = `<div class="dim">今日工時：<b>${(S.todayWorkShifts*0.25).toFixed(2)} / 8.00 小時</b>（剩餘 ${left} 班，超過 6 小時加班體力消耗 +50%）。每日有工時上限，無法無限刷錢！</div>
+    let h = `<div class="dim">今日工時：<b>${(S.todayWorkShifts*0.25).toFixed(2)} / 8.00 小時</b>（剩餘 ${left} 班，超過 6 小時加班體力消耗 +50%）。</div>
     ${btn(left>0 ? `⛏️ 執行一班：${JOBS[S.job].n}（+${fmt(workPay())} · 體力 -${workCost()} · 15分鐘）` : '今日工時已滿（明日 00:00 重置）', 'data-a="work"', 'y big', left<=0 || S.energy<workCost())}
     <h3>📋 職業晉升階梯</h3>`;
-    JOBS.forEach((j,i)=>{
-      const ok = reqOk(j.req), cur = i===S.job;
-      h += `<div class="row ${cur?'cur':''}"><div><b>${j.n}</b> <span class="gold">${fmt(j.pay)}/班</span><div class="dim">條件：${reqText(j.req)}</div></div>
-      <div>${cur?'<span class="tag">現職</span>':i<S.job?'<span class="dim">已晉升</span>':btn(ok?'應徵轉職':'未達標',`data-a="job" data-i="${i}"`,'g s',!ok)}</div></div>`;
-    });
+    JOBS.forEach((j,i)=>{const ok=reqOk(j.req),cur=i===S.job; h+=`<div class="row ${cur?'cur':''}"><div><b>${j.n}</b> <span class="gold">${fmt(j.pay)}/班</span><div class="dim">條件：${reqText(j.req)}</div></div><div>${cur?'<span class="tag">現職</span>':i<S.job?'<span class="dim">已晉升</span>':btn(ok?'應徵轉職':'未達標',`data-a="job" data-i="${i}"`,'g s',!ok)}</div></div>`});
     return h;
   },
-
   school(){
     let h = `<div class="dim">市民學校進修課程：每次上課耗時 <b>2.5 小時</b>、體力 -15。</div>`;
-    SKILLS.filter(s=>s.at==='school').forEach(s=>{
-      const lv=S.sk[s.id], c=skillCost(lv);
-      h += `<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${lv}/10<div class="dim">${s.d}</div></div>
-      <div>${lv>=10?'<span class="tag">MAX</span>':btn('上課 '+fmt(c),`data-a="train" data-id="${s.id}"`,'b s',S.cash<c||S.energy<15)}</div></div>`;
-    });
+    SKILLS.filter(s=>s.at==='school').forEach(s=>{const lv=S.sk[s.id],c=skillCost(lv); h+=`<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${lv}/10<div class="dim">${s.d}</div></div><div>${lv>=10?'<span class="tag">MAX</span>':btn('上課 '+fmt(c),`data-a="train" data-id="${s.id}"`,'b s',S.cash<c||S.energy<15)}</div></div>`});
     return h;
   },
-
   academy(){
-    const tabs = ['高階管理與科技課程','專業商業證照'];
-    let html = '';
+    const tabs=['高階管理與科技課程','專業商業證照']; let html='';
     if(UI.subTab===0){
-      html = `<div class="dim">學習高階「管理」可同時開創多家公司；學習「科技」可解鎖遊戲、AI、製造與生技產業。耗時 3 小時、體力 -18。</div>`;
-      SKILLS.filter(s=>s.at==='academy').forEach(s=>{
-        const lv=S.sk[s.id], c=Math.round(skillCost(lv)*1.4);
-        html += `<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${lv}/10<div class="dim">${s.d}</div></div>
-        <div>${lv>=10?'<span class="tag">MAX</span>':btn('進修 '+fmt(c),`data-a="train" data-id="${s.id}"`,'b s',S.cash<c||S.energy<18)}</div></div>`;
-      });
+      html=`<div class="dim">學習高階「管理」可同時開創多家公司；學習「科技」可解鎖高階產業。耗時 3 小時、體力 -18。</div>`;
+      SKILLS.filter(s=>s.at==='academy').forEach(s=>{const lv=S.sk[s.id],c=Math.round(skillCost(lv)*1.4); html+=`<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${lv}/10<div class="dim">${s.d}</div></div><div>${lv>=10?'<span class="tag">MAX</span>':btn('進修 '+fmt(c),`data-a="train" data-id="${s.id}"`,'b s',S.cash<c||S.energy<18)}</div></div>`});
     } else {
-      html = `<div class="dim">考取專業證照可獲得永久被動商業與金融加成！</div>`;
-      CERTS.forEach(ct=>{
-        const has = !!S.certs[ct.id], ok = reqOk(ct.req);
-        html += `<div class="row ${has?'cur':''}"><div><b>📜 ${ct.n}</b><div class="dim">${ct.fx} · 條件：${reqText(ct.req)} · 耗時 ${ct.h}h</div></div>
-        <div>${has?'<span class="tag g">已取得</span>':btn('考取 '+fmt(ct.cost),`data-a="cert" data-id="${ct.id}"`,'y s',!ok||S.cash<ct.cost||S.energy<20)}</div></div>`;
-      });
+      html=`<div class="dim">考取專業證照獲得永久被動商業與金融加成！</div>`;
+      CERTS.forEach(ct=>{const has=!!S.certs[ct.id],ok=reqOk(ct.req); html+=`<div class="row ${has?'cur':''}"><div><b>📜 ${ct.n}</b><div class="dim">${ct.fx} · 條件：${reqText(ct.req)} · 耗時 ${ct.h}h</div></div><div>${has?'<span class="tag g">已取得</span>':btn('考取 '+fmt(ct.cost),`data-a="cert" data-id="${ct.id}"`,'y s',!ok||S.cash<ct.cost||S.energy<20)}</div></div>`});
     }
     return {tabs, html};
   },
-
   gym(){
     const lv=S.sk.body, c=skillCost(lv);
-    return `<div class="row"><div><b>💪 體能教練課</b> Lv${lv}/10<div class="dim">${SKILLS[0].d} · 耗時 2.5h、體力 -15</div></div>
-      <div>${lv>=10?'<span class="tag">MAX</span>':btn('上課 '+fmt(c),'data-a="train" data-id="body"','b s',S.cash<c||S.energy<15)}</div></div>
-      <div class="row"><div><b>🏃 自由重訓有氧</b><div class="dim">$90 · 1.5h · 體力 -12、健康 +8、心情 +5</div></div>
-      <div>${btn('運動 $90','data-a="workout"','g s',S.cash<90||S.energy<12)}</div></div>`;
+    return `<div class="row"><div><b>💪 體能教練課</b> Lv${lv}/10<div class="dim">${SKILLS[0].d} · 耗時 2.5h、體力 -15</div></div><div>${lv>=10?'<span class="tag">MAX</span>':btn('上課 '+fmt(c),'data-a="train" data-id="body"','b s',S.cash<c||S.energy<15)}</div></div>
+      <div class="row"><div><b>🏃 自由重訓有氧</b><div class="dim">$90 · 1.5h · 體力 -12、健康 +8、心情 +5</div></div><div>${btn('運動 $90','data-a="workout"','g s',S.cash<90||S.energy<12)}</div></div>`;
   },
-
-  /* 創業註冊局：讓玩家自由選擇要開什麼公司！ */
   reg(){
     const canMore = S.companies.length < maxCompanies();
     let h = `<div class="row cur"><div><b>🏛️ 公司設立登記處</b>
@@ -1403,151 +1232,95 @@ const LOC_PANELS = {
     });
     return h;
   },
-
-  /* 我的創業總部：管理所有自選創辦的公司 */
   corp(){
-    if(S.companies.length === 0){
-      return `<div class="row"><div><b>🏢 你還沒有創立任何公司</b>
-        <div class="dim">請前往南邊的<b>「🏛️ 創業註冊局」</b>，從 8 種不同產業中自由選擇你想開的公司！</div></div>
+    if(S.companies.length===0){
+      return `<div class="row"><div><b>🏢 你還沒有創立任何公司</b><div class="dim">請前往南邊的<b>「🏛️ 創業註冊局」</b>，從 8 種產業自由選擇你要開的公司！</div></div>
         <div>${btn('🗺️ 導航至創業註冊局','data-a="setNav" data-id="reg"','y s')}</div></div>`;
     }
     const tabs = S.companies.map(c=>`${INDUSTRIES.find(x=>x.id===c.indId).ic} ${c.name}`);
-    const idx = clamp(UI.subTab, 0, S.companies.length-1);
-    const c = S.companies[idx];
-    const r = calcCompany(c);
-    const nextTier = CORP_TIERS[c.tier+1];
-    const nextRd = r.ind.rd[c.rdLv];
-    const rdDiscount = 1 - 0.04*S.sk.tech;
-    const rdCost = nextRd ? Math.round(nextRd.cost * rdDiscount) : 0;
+    const idx = clamp(UI.subTab, 0, S.companies.length-1), c = S.companies[idx], r = calcCompany(c);
+    const nextTier = CORP_TIERS[c.tier+1], nextRd = r.ind.rd[c.rdLv];
+    const rdCost = nextRd ? Math.round(nextRd.cost * (1 - 0.04*S.sk.tech)) : 0;
     const trainCost = Math.round(r.ind.empCost * 2.2 * Math.pow(1.65, c.empLv));
 
     let html = `<div class="row cur"><div><b>${r.ind.ic} ${c.name}</b> <span class="tag">${r.ind.n}</span> <span class="tag b">${r.tier.n}</span>
       <div class="dim">員工 ${c.emp}/${r.tier.cap} 人 · 預估日營收 ${fmt(r.gross)} − 薪資 ${fmt(r.sal)} − 場租 ${fmt(r.rent)} = <b class="${r.net>=0?'down':'up'}">${fmt(r.net)}/日</b></div>
-      <div class="dim">營運專注度：<b class="${c.focus<60?'up':'down'}">${Math.round(c.focus)}%</b>（若多日不進公司巡視，效率會逐日下滑至 35%！）</div></div>
-      <div>${btn('📋 巡視指導 (1h, 體力-8)',`data-a="manageComp" data-i="${idx}"`,'g s',S.energy<8)}</div></div>`;
-
-    // 專屬研發升級
-    html += `<div class="row"><div><b>🔬 產業研發 (${c.rdLv}/${r.ind.rd.length})</b>
-      <div class="dim">${nextRd ? `下一項：<b>${nextRd.n}</b>（營收倍率 ×${nextRd.mul} · 耗時 3h）` : '已完成此產業全部尖端研發！'}</div></div>
-      <div>${nextRd ? btn('研發 '+fmt(rdCost),`data-a="rdComp" data-i="${idx}"`,'y s',S.cash<rdCost||S.energy<15) : '<span class="tag g">研發滿級</span>'}</div></div>`;
-
-    // 遊戲工作室專屬：發行專案爆發獲利（有冷卻防刷）
-    if(c.indId === 'game'){
-      const ready = (curDay() - (c.lastRelease||-99)) >= 5;
-      html += `<div class="row"><div><b>🎮 專案衝刺與發售</b>
-        <div class="dim">每 5 天可推出一款新遊戲版本，依團隊人數與研發獲得一次性版稅收入（耗時 4h、體力 -20）。</div></div>
+      <div class="dim">營運專注度：<b class="${c.focus<60?'up':'down'}">${Math.round(c.focus)}%</b>（長期不巡視效率會降至 35%！）</div></div>
+      <div>${btn('📋 巡視指導 (1h, 體力-8)',`data-a="manageComp" data-i="${idx}"`,'g s',S.energy<8)}</div></div>
+      <div class="row"><div><b>🔬 產業研發 (${c.rdLv}/${r.ind.rd.length})</b><div class="dim">${nextRd?`下一項：<b>${nextRd.n}</b>（營收倍率 ×${nextRd.mul} · 耗時 3h）`:'已完成全部尖端研發！'}</div></div>
+      <div>${nextRd?btn('研發 '+fmt(rdCost),`data-a="rdComp" data-i="${idx}"`,'y s',S.cash<rdCost||S.energy<15):'<span class="tag g">研發滿級</span>'}</div></div>`;
+    if(c.indId==='game'){
+      const ready=(curDay()-(c.lastRelease||-99))>=5;
+      html += `<div class="row"><div><b>🎮 專案衝刺與發售</b><div class="dim">每 5 天可發售新作獲得一次性版稅（耗時 4h、體力 -20）。</div></div>
         <div>${btn(ready?'發售新遊戲':'開發冷卻中',`data-a="launchGame" data-i="${idx}"`,'b s',!ready||S.energy<20)}</div></div>`;
     }
-
-    // 擴建辦公室與員工管理
-    html += `<div class="row"><div><b>🏗️ 擴建場地</b>
-      <div class="dim">${nextTier ? `升級至「${nextTier.n}」：容納 ${nextTier.cap} 人 · 日租 ${fmt(nextTier.rent)}` : '已達跨國集團最高規模'}</div></div>
-      <div>${nextTier ? btn('升級 '+fmt(nextTier.cost),`data-a="upTier" data-i="${idx}"`,'y s',S.cash<nextTier.cost) : '<span class="tag">MAX</span>'}</div></div>
-    <div class="row"><div><b>👥 招募與培訓團隊</b> <span class="dim">目前 ${c.emp} 人（培訓 Lv${c.empLv}/10）</span>
-      <div class="dim">招募費 ${fmt(r.ind.empCost)}/人 · 日薪 ${fmt(r.ind.empSal*(1+0.08*c.empLv))} · 培訓全組產出 +16%</div></div>
-      <div>${btn('僱用 1 人',`data-a="hireComp" data-i="${idx}"`,'g s',S.cash<r.ind.empCost||c.emp>=r.tier.cap)}
-      ${btn('裁員 1 人',`data-a="fireComp" data-i="${idx}"`,'r s',c.emp<1)}<br>
+    html += `<div class="row"><div><b>🏗️ 擴建場地</b><div class="dim">${nextTier?`升級至「${nextTier.n}」：容納 ${nextTier.cap} 人 · 日租 ${fmt(nextTier.rent)}`:'已達最高規模'}</div></div>
+      <div>${nextTier?btn('升級 '+fmt(nextTier.cost),`data-a="upTier" data-i="${idx}"`,'y s',S.cash<nextTier.cost):'<span class="tag">MAX</span>'}</div></div>
+    <div class="row"><div><b>👥 招募與培訓團隊</b> <span class="dim">目前 ${c.emp} 人（培訓 Lv${c.empLv}/10）</span><div class="dim">招募費 ${fmt(r.ind.empCost)}/人 · 日薪 ${fmt(r.ind.empSal*(1+0.08*c.empLv))}</div></div>
+      <div>${btn('僱用 1 人',`data-a="hireComp" data-i="${idx}"`,'g s',S.cash<r.ind.empCost||c.emp>=r.tier.cap)}${btn('裁員 1 人',`data-a="fireComp" data-i="${idx}"`,'r s',c.emp<1)}<br>
       ${c.empLv>=10?'<span class="tag">培訓MAX</span>':btn('培訓 '+fmt(trainCost),`data-a="trainComp" data-i="${idx}"`,'b s',c.emp<1||S.cash<trainCost)}</div></div>`;
     return {tabs, html};
   },
-
   civic(){
-    let h = `<div class="dim">投資像素大鎮的公共建設！完成後每日領取市政回饋分紅、永久提升全鎮景氣與地位。</div>`;
-    CIVIC_PROJECTS.forEach(p=>{
-      const has = !!S.civic[p.id];
-      h += `<div class="row ${has?'cur':''}"><div><b>🌐 ${p.n}</b> <span class="tag">地位 +${p.st}</span><div class="dim">${p.d}</div></div>
-      <div>${has?'<span class="tag g">已完工</span>':btn('投資 '+fmt(p.cost),`data-a="civic" data-id="${p.id}"`,'y s',S.cash<p.cost)}</div></div>`;
-    });
+    let h = `<div class="dim">投資像素大鎮公共建設！每日領取分紅、永久提升景氣與地位。</div>`;
+    CIVIC_PROJECTS.forEach(p=>{const has=!!S.civic[p.id]; h+=`<div class="row ${has?'cur':''}"><div><b>🌐 ${p.n}</b> <span class="tag">地位 +${p.st}</span><div class="dim">${p.d}</div></div><div>${has?'<span class="tag g">已完工</span>':btn('投資 '+fmt(p.cost),`data-a="civic" data-id="${p.id}"`,'y s',S.cash<p.cost)}</div></div>`});
     return h;
   },
-
   auto(){
-    let h = `<div class="dim">購買載具可大幅提升你在 48×48 第一人稱城鎮中的移動速度！</div>`;
-    VEHICLES.forEach(v=>{
-      const has = !!S.ownVeh[v.id];
-      h += `<div class="row ${has?'cur':''}"><div><b>🚗 ${v.n}</b> <span class="dim">地位 +${v.st}</span><div class="dim">${v.d}</div></div>
-      <div>${has?'<span class="tag g">已擁有</span>':btn(fmt(v.cost),`data-a="buyVeh" data-id="${v.id}"`,'y s',S.cash<v.cost)}</div></div>`;
-    });
+    let h = `<div class="dim">購買載具大幅提升在 48×48 像素大鎮中的移動速度！</div>`;
+    VEHICLES.forEach(v=>{const has=!!S.ownVeh[v.id]; h+=`<div class="row ${has?'cur':''}"><div><b>🚗 ${v.n}</b> <span class="dim">地位 +${v.st}</span><div class="dim">${v.d}</div></div><div>${has?'<span class="tag g">已擁有</span>':btn(fmt(v.cost),`data-a="buyVeh" data-id="${v.id}"`,'y s',S.cash<v.cost)}</div></div>`});
     return h;
   },
-
   bank(){
-    const di = 0.00016 * (1 + 0.08*S.sk.fin) * (S.certs.cfa?1.12:1);
+    const di = 0.00016*(1+0.08*S.sk.fin)*(S.certs.cfa?1.12:1);
     const row = (a,ns)=>`<div class="chips">${ns.map(([n,t])=>btn(t,`data-a="${a}" data-n="${n}"`,'s b')).join('')}</div>`;
     return `<div class="row"><div><b>🏦 活期存款</b> ${fmt(S.dep)}<div class="dim">日利率 ${(di*100).toFixed(3)}%（年化約 ${(di*360*100).toFixed(1)}%）</div></div></div>
     存入：${row('dep',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['half','一半'],['all','全部']])}
     提領：${row('wd',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['half','一半'],['all','全部']])}
-    <div class="row" style="margin-top:10px"><div><b>💳 信用貸款</b> <span class="${S.debt>0?'up':''}">${fmt(S.debt)}</span>
-      <div class="dim">日利率 0.06% · 可借額度 ${fmt(creditLeft())}</div></div></div>
+    <div class="row" style="margin-top:10px"><div><b>💳 信用貸款</b> <span class="${S.debt>0?'up':''}">${fmt(S.debt)}</span><div class="dim">日利率 0.06% · 可借額度 ${fmt(creditLeft())}</div></div></div>
     借款：${row('loan',[[5000,'$5,000'],[50000,'5萬'],[500000,'50萬'],['all','借滿']])}
     還款：${row('repay',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['all','全還']])}
-    ${S.mort>0?`<div class="row"><div><b>🏠 房貸餘額</b> <span class="up">${fmt(S.mort)}</span></div></div>還房貸：${row('repayM',[[10000,'1萬'],[100000,'10萬'],['all','全還']])}`:''}
-    <div class="dim" style="margin-top:8px">📋 本季累計所得 ${fmt(S.qIncome)} · 每 90 天報稅一次。</div>`;
+    ${S.mort>0?`<div class="row"><div><b>🏠 房貸餘額</b> <span class="up">${fmt(S.mort)}</span></div></div>還房貸：${row('repayM',[[10000,'1萬'],[100000,'10萬'],['all','全還']])}`:''}`;
   },
-
   stock(){ return renderInvestPanel(a=>a.t!=='房產', false); },
-
   agent(){
-    let h = `<div class="dim">房產每日收租，可用 20% 自備款辦房貸。</div>` + renderInvestPanel(a=>a.t==='房產', true);
-    h += `<h3 style="margin-top:10px">🏠 更換自住住宅</h3>`;
-    HOUSES.forEach((x,i)=>{
-      h += `<div class="row ${i===S.house?'cur':''}"><div><b>${x.n}</b><div class="dim">日維持費 ${fmt(12+x.cost)} · 心情 +${x.mood}/天 · 睡眠回復 ×${x.sleepBonus} · 地位 +${x.st}</div></div>
-      <div>${i===S.house?'<span class="tag">現居</span>':i<S.house?'':btn('購買搬家 '+fmt(x.price),`data-a="house" data-i="${i}"`,'y s',S.cash<x.price)}</div></div>`;
-    });
+    let h = `<div class="dim">房產每日收租，可用 20% 自備款辦房貸。</div>` + renderInvestPanel(a=>a.t==='房產', true) + `<h3 style="margin-top:10px">🏠 更換自住住宅</h3>`;
+    HOUSES.forEach((x,i)=>{h+=`<div class="row ${i===S.house?'cur':''}"><div><b>${x.n}</b><div class="dim">日維持費 ${fmt(12+x.cost)} · 心情 +${x.mood}/天 · 睡眠回復 ×${x.sleepBonus} · 地位 +${x.st}</div></div><div>${i===S.house?'<span class="tag">現居</span>':i<S.house?'':btn('購買搬家 '+fmt(x.price),`data-a="house" data-i="${i}"`,'y s',S.cash<x.price)}</div></div>`});
     return h;
   },
-
   store(){
     const cofLeft = 3 - S.todayCoffees;
     return `<h3>🏪 熟食</h3>${foodRows('store')}
-    <div class="row"><div><b>☕ 現煮美式咖啡</b><div class="dim">體力 +18 · 今日剩餘 ${cofLeft}/3 杯（防止咖啡因過量刷體力）</div></div>
-    <div>${btn(cofLeft>0?'$45':'今日上限','data-a="coffee"','g s',cofLeft<=0||S.cash<45)}</div></div>
-    <div class="row"><div><b>🎫 像素大樂透</b>（$500/張，隔日開獎）<div class="dim">頭獎 ${fmt(S.jackpot)} · 持有 ${S.lotto} 張</div></div>
-    <div>${btn('買 1 張','data-a="lotto" data-n="1"','y s',S.cash<500)}${btn('買 5 張','data-a="lotto" data-n="5"','y s',S.cash<2500)}</div></div>`;
+    <div class="row"><div><b>☕ 現煮美式咖啡</b><div class="dim">體力 +18 · 今日剩餘 ${cofLeft}/3 杯</div></div><div>${btn(cofLeft>0?'$45':'今日上限','data-a="coffee"','g s',cofLeft<=0||S.cash<45)}</div></div>
+    <div class="row"><div><b>🎫 像素大樂透</b>（$500/張）<div class="dim">頭獎 ${fmt(S.jackpot)} · 持有 ${S.lotto} 張</div></div><div>${btn('買 1 張','data-a="lotto" data-n="1"','y s',S.cash<500)}${btn('買 5 張','data-a="lotto" data-n="5"','y s',S.cash<2500)}</div></div>`;
   },
-
   food(){ return foodRows('food'); },
-
   hosp(){
-    const c = Math.round((300 + S.ema*.5) * (S.ins.med?0.2:1));
+    const c = Math.round((300+S.ema*.5)*(S.ins.med?0.2:1));
     return `<div class="dim">目前健康 ${Math.floor(S.health)}/100${S.ins.med?'（醫療險自付 20%）':''}。</div>
     <div class="row"><div><b>🩺 門診治療</b><div class="dim">健康 +45 · 耗時 2 小時</div></div><div>${btn(fmt(c),'data-a="heal"','g s',S.cash<c)}</div></div>`;
   },
-
   mall(){
     let h = `<h3>🎡 休閒放鬆</h3>`;
-    FUN.forEach(f=>{
-      h += `<div class="row"><div><b>${f.n}</b><div class="dim">心情 +${f.mood}${f.hp?' · 健康 +'+f.hp:''} · 耗時 ${f.t}h</div></div>
-      <div>${btn(fmt(f.cost),`data-a="fun" data-id="${f.id}"`,'g s',S.cash<f.cost)}</div></div>`;
-    });
+    FUN.forEach(f=>{h+=`<div class="row"><div><b>${f.n}</b><div class="dim">心情 +${f.mood}${f.hp?' · 健康 +'+f.hp:''} · 耗時 ${f.t}h</div></div><div>${btn(fmt(f.cost),`data-a="fun" data-id="${f.id}"`,'g s',S.cash<f.cost)}</div></div>`});
     h += `<h3 style="margin-top:10px">💎 精品與頂級資產（地位 ⭐${statusPts()}）</h3>`;
-    ITEMS.forEach(it=>{
-      const has = !!S.own[it.id];
-      h += `<div class="row ${has?'cur':''}"><div><b>${it.n}</b> <span class="dim">地位 +${it.st}</span><div class="dim">${it.d}</div></div>
-      <div>${has?'<span class="tag g">已擁有</span>':btn(fmt(it.cost),`data-a="item" data-id="${it.id}"`,'y s',S.cash<it.cost)}</div></div>`;
-    });
+    ITEMS.forEach(it=>{const has=!!S.own[it.id]; h+=`<div class="row ${has?'cur':''}"><div><b>${it.n}</b> <span class="dim">地位 +${it.st}</span><div class="dim">${it.d}</div></div><div>${has?'<span class="tag g">已擁有</span>':btn(fmt(it.cost),`data-a="item" data-id="${it.id}"`,'y s',S.cash<it.cost)}</div></div>`});
     return h;
   },
-
   ins(){
-    return `<div class="row"><div><b>🏥 醫療險</b> ${S.ins.med?'<span class="tag g">投保中</span>':''}<div class="dim">就醫與住院自付 20% · 日保費 ${fmt(medPrem())}</div></div>
-      <div>${btn(S.ins.med?'退保':'投保','data-a="insMed"',S.ins.med?'r s':'g s')}</div></div>
-      <div class="row"><div><b>🛡️ 財損險</b> ${S.ins.loss?'<span class="tag g">投保中</span>':''}<div class="dim">罰單與竊盜只賠 30% · 日保費 ${fmt(lossPrem())}</div></div>
-      <div>${btn(S.ins.loss?'退保':'投保','data-a="insLoss"',S.ins.loss?'r s':'g s')}</div></div>`;
+    return `<div class="row"><div><b>🏥 醫療險</b> ${S.ins.med?'<span class="tag g">投保中</span>':''}<div class="dim">就醫自付 20% · 日保費 ${fmt(medPrem())}</div></div><div>${btn(S.ins.med?'退保':'投保','data-a="insMed"',S.ins.med?'r s':'g s')}</div></div>
+      <div class="row"><div><b>🛡️ 財損險</b> ${S.ins.loss?'<span class="tag g">投保中</span>':''}<div class="dim">意外損失只賠 30% · 日保費 ${fmt(lossPrem())}</div></div><div>${btn(S.ins.loss?'退保':'投保','data-a="insLoss"',S.ins.loss?'r s':'g s')}</div></div>`;
   },
-
   park(){
     const np = canNap();
-    return `<div class="dim">中央噴泉公園綠意盎然，適合放鬆心情。</div>
+    return `<div class="dim">中央噴泉公園綠意盎然，適合散步放鬆。</div>
       <div class="row"><div><b>🚶 公園慢步</b><div class="dim">免費 · 耗時 1h · 心情 +6、健康 +2</div></div><div>${btn('散步','data-a="stroll"','g s')}</div></div>
-      <div class="row"><div><b>🛋️ 林蔭長椅小睡（2h）</b><div class="dim">${np.ok?'免費回復體力（每日小睡限 1 次）':`<span class="warn">${np.reason}</span>`}</div></div>
-      <div>${btn('小睡','data-a="nap"','b s',!np.ok)}</div></div>`;
+      <div class="row"><div><b>🛋️ 林蔭長椅小睡（2h）</b><div class="dim">${np.ok?'免費回復體力（每日小睡限 1 次）':`<span class="warn">${np.reason}</span>`}</div></div><div>${btn('小睡','data-a="nap"','b s',!np.ok)}</div></div>`;
   },
-
   casino(){
     const lost = S.st.paid - S.st.won, can = S.bet>0 && S.bet<=S.cash;
-    return `<div class="dim">⚠️ 賭場期望值為負，且會增加賭癮（${Math.floor(S.addict)}/100）。累計淨 <span class="${lost>0?'down':'up'}">${lost>0?'輸 ':'贏 '}${fmt(Math.abs(lost))}</span></div>
-    <div style="margin:6px 0"><b>下注金額：</b>${fmt(S.bet)} <div class="chips">${BETS.map(b=>btn(fmt(b),`data-a="bet" data-n="${b}"`,'s'+(S.bet===b?' y':''))).join('')}</div></div>
+    return `<div class="dim">⚠️ 賭場期望值為負，賭癮 ${Math.floor(S.addict)}/100 · 累計淨 <span class="${lost>0?'down':'up'}">${lost>0?'輸 ':'贏 '}${fmt(Math.abs(lost))}</span></div>
+    <div style="margin:6px 0"><b>下注：</b>${fmt(S.bet)} <div class="chips">${BETS.map(b=>btn(fmt(b),`data-a="bet" data-n="${b}"`,'s'+(S.bet===b?' y':''))).join('')}</div></div>
     ${S.lastGamble?`<div class="result">${S.lastGamble}</div>`:''}
     <div class="grid2">
       <div class="row" style="display:block"><b>🎰 拉霸機</b><div class="dim">777 = ×150</div>${btn('拉霸','data-a="slot"','y s',!can)}</div>
@@ -1564,29 +1337,24 @@ function spark(h,up){
 function renderInvestPanel(filter, mortgage){
   let h = `<div class="dim">台股習慣：<span class="up">紅漲</span> <span class="down">綠跌</span> · 每次下單耗時 5 分鐘 · 持股總市值 ${fmt(invValue())}</div>`;
   ASSETS.filter(filter).forEach(a=>{
-    const m=S.mk[a.id], hd=S.hold[a.id]||{q:0,c:0}, prev=m.h[m.h.length-2]||m.p, ch=m.p/prev-1;
-    const fee=feeRate(a), pnl=hd.q>0?m.p*hd.q-hd.c:0;
+    const m=S.mk[a.id], hd=S.hold[a.id]||{q:0,c:0}, prev=m.h[m.h.length-2]||m.p, ch=m.p/prev-1, fee=feeRate(a), pnl=hd.q>0?m.p*hd.q-hd.c:0;
     h += `<div class="row" style="flex-wrap:wrap"><div style="min-width:170px"><b>${a.n}</b> <span class="tag">${a.t}</span>
       <div>${fmtP(m.p)} <span class="${colCls(ch)}">${pct(ch)}</span></div>
       <div class="dim">${a.d}${hd.q>0?` · 持有 ${hd.q}（<span class="${colCls(pnl)}">${pnl>=0?'賺':'賠'}${fmt(Math.abs(pnl))}</span>）`:''}</div></div>
       <div>${spark(m.h, m.h[m.h.length-1]>=m.h[0])}<br>
       ${btn('買1',`data-a="buy" data-id="${a.id}" data-n="1"`,'r s',S.cash<m.p*(1+fee))}
       ${mortgage?btn('房貸買1',`data-a="buyM" data-id="${a.id}"`,'y s',S.cash<m.p*(0.2+fee)):btn('買10',`data-a="buy" data-id="${a.id}" data-n="10"`,'r s',S.cash<m.p*10*(1+fee))}
-      ${btn('賣1',`data-a="sell" data-id="${a.id}" data-n="1"`,'g s',hd.q<1)}
-      ${btn('全賣',`data-a="sell" data-id="${a.id}" data-n="all"`,'g s',hd.q<1)}</div></div>`;
+      ${btn('賣1',`data-a="sell" data-id="${a.id}" data-n="1"`,'g s',hd.q<1)}${btn('全賣',`data-a="sell" data-id="${a.id}" data-n="all"`,'g s',hd.q<1)}</div></div>`;
   });
   return h;
 }
-
-/* ====================== 隨身選單（大地圖導航 / 個人狀態 / 系統） ====================== */
 function renderBigMapPanel(){
-  let h = `<div class="dim">點擊任一地點可設定<b>小地圖導航線</b>（必須親自第一人稱走到門口定點才能進入喔！）。</div><div class="grid2">`;
+  let h = `<div class="dim">點擊地點可設定<b>黃色導航虛線</b>（需親自走到建築門口定點才能進入！）。</div><div class="grid2">`;
   LOCS.forEach(l=>{
-    const dist = Math.hypot(S.px - l._door.dx, S.py - l._door.dy);
-    const un = isUnl(l.id), op = isOpen(l.id);
+    const dist = Math.hypot(S.px - l._door.dx, S.py - l._door.dy), un=isUnl(l.id), op=isOpen(l.id);
     h += `<div class="row ${S.navTarget===l.id?'cur':''}"><div><b>${l.ic} ${l.n}</b> <span class="dim">${l.zone}</span>
       <div class="dim">距離 ${dist.toFixed(1)} 格 · ${un?hoursText(l):'🔒 賺滿 '+fmt(l.unl)} ${un&&!op?'<span class="warn">(休息)</span>':''}</div></div>
-      <div>${S.navTarget===l.id?btn('取消導航','data-a="clearNav"','r s'):btn('導航',`data-a="setNav" data-id="${l.id}"`,'b s')}</div></div>`;
+      <div>${S.navTarget===l.id?btn('取消','data-a="clearNav"','r s'):btn('導航',`data-a="setNav" data-id="${l.id}"`,'b s')}</div></div>`;
   });
   return h + `</div>`;
 }
@@ -1602,24 +1370,21 @@ function renderMeSkills(){
   SKILLS.forEach(s=>{h+=`<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${S.sk[s.id]}/10<div class="dim">${s.d}</div></div></div>`});
   h += `</div><h3>已取得證照</h3>`;
   const owned = CERTS.filter(c=>S.certs[c.id]);
-  h += owned.length ? owned.map(c=>`<div class="row cur"><div><b>📜 ${c.n}</b><div class="dim">${c.fx}</div></div></div>`).join('') : `<div class="dim">尚未考取證照，請前往「進修與證照中心」。</div>`;
-  return h;
+  return h + (owned.length ? owned.map(c=>`<div class="row cur"><div><b>📜 ${c.n}</b><div class="dim">${c.fx}</div></div></div>`).join('') : `<div class="dim">尚未考取證照，請前往「進修與證照中心」。</div>`);
 }
 function renderLogPanel(){
-  return `<div style="max-height:360px;overflow:auto;font-size:12px">${S.log.slice().reverse().map(l=>`<div style="margin:3px 0" class="${l.k}">[D${l.d} ${l.t}] ${l.m}</div>`).join('') || '<div class="dim">暫無紀錄</div>'}</div>`;
+  return `<div style="max-height:360px;overflow:auto;font-size:12px">${S.log.slice().reverse().map(l=>`<div style="margin:3px 0" class="${l.k}">[D${l.d} ${l.t}] ${l.m}</div>`).join('')||'<div class="dim">暫無紀錄</div>'}</div>`;
 }
 function renderSysPanel(){
   return `<div class="row"><div><b>🎮 操作說明</b>
-    <div class="dim"><b>鍵盤滑鼠</b>：WASD 移動、點擊 3D 畫面鎖定滑鼠轉視角（或按 ←/→ 轉向）、E / 空白鍵進入面前的建築定點、M 開啟地圖、Tab 開啟狀態、ESC 離開選單。<br>
-    <b>遊戲手把</b>：左搖桿移動、右搖桿轉視角、<b>A</b> 進入定點／確認、<b>B</b> 離開選單、<b>X</b> 地圖、<b>Y</b> 狀態、<b>LB/RB</b> 換分頁或調時間。</div></div></div>
+    <div class="dim"><b>鍵盤滑鼠</b>：WASD 或方向鍵移動、<b>E / 空白鍵 / Enter</b> 進入建築定點、M 地圖導航、Tab 個人狀態、ESC 離開選單。<br>
+    <b>遊戲手把</b>：左搖桿或十字鍵移動、<b>A</b> 進入定點／確認、<b>B</b> 離開選單、<b>X</b> 大地圖、<b>Y</b> 個人狀態、<b>LB/RB</b> 換分頁或調時間。</div></div></div>
     <div class="row"><div><b>🔊 音效</b></div><div>${btn(S.mute?'已靜音（點擊開啟）':'音效開啟中','data-a="mute"','b s')}</div></div>
-    <div class="row"><div><b>💾 存檔與重置</b><div class="dim">進度會自動儲存於本機瀏覽器。</div></div>
-    <div>${btn('立即存檔','data-a="saveNow"','g s')}${btn('重新開始新人生','data-a="reset"','r s')}</div></div>`;
+    <div class="row"><div><b>💾 存檔與重置</b></div><div>${btn('立即存檔','data-a="saveNow"','g s')}${btn('重新開始','data-a="reset"','r s')}</div></div>`;
 }
 
 /* ====================== 動作處理 ====================== */
 function amt(n,max){return n==='all'?max:n==='half'?Math.floor(max/2):Math.min(max,+n)}
-
 function act(a, d){
   d = d || {};
   if(S.over && a!=='confirmReset') return;
@@ -1629,418 +1394,227 @@ function act(a, d){
     case 'openMap': openSubMenu('map'); return;
     case 'openMe': openSubMenu('me'); return;
     case 'openSys': openSubMenu('sys'); return;
-    case 'subTab': UI.subTab = +d.i; UI.gpIdx = 0; renderMenu(); return;
-    case 'setNav': S.navTarget = d.id; toast(`🧭 已設定導航至「${LOCM[d.id].n}」，請沿小地圖黃線前進`,'good'); closeMenu(); return;
-    case 'clearNav': S.navTarget = null; renderMenu(); return;
-    case 'speed': S.speed = +d.n; renderHUD(); return;
-    case 'mute': S.mute = !S.mute; renderMenu(); return;
+    case 'subTab': UI.subTab=+d.i; UI.gpIdx=0; renderMenu(); return;
+    case 'setNav': S.navTarget=d.id; toast(`🧭 已設定導航至「${LOCM[d.id].n}」`,'good'); closeMenu(); return;
+    case 'clearNav': S.navTarget=null; renderMenu(); return;
+    case 'speed': S.speed=+d.n; renderHUD(); return;
+    case 'mute': S.mute=!S.mute; renderMenu(); return;
     case 'saveNow': save(); toast('💾 已儲存進度','good'); return;
-    case 'reset': closeMenu(); showModal('<h3>⚠️ 確定要重新開始？</h3><p>目前所有資產與公司紀錄都會清空。</p>',[['確定重置','r','confirmReset'],['取消','','closeModal']]); return;
-    case 'confirmReset': S=newState(); initMarket(); initNPCs(); closeModal(); closeMenu(); toast('🌅 全新人生開始！','good'); save(); return;
+    case 'reset': closeMenu(); showModal('<h3>⚠️ 確定要重新開始？</h3><p>目前所有進度都會清空。</p>',[['確定重置','r','confirmReset'],['取消','','closeModal']]); return;
+    case 'confirmReset': S=newState(); initMarket(); initNPCs(); rebuildCaches(); closeModal(); closeMenu(); toast('🌅 全新人生開始！','good'); save(); return;
 
-    // 睡眠（嚴格套用防刷錢冷卻！）
     case 'sleep':{
-      const chk = canLongSleep();
-      if(!chk.ok){ toast(chk.reason,'bad'); beep('bad'); return; }
-      let h = d.n==='morning' ? ((7 - curTod() + 24)%24) : +d.n;
-      if(d.n==='morning' && h<4) h += 12;
-      h = clamp(h, 5, 10);
-      sleeping = true; advance(h, '在家熟睡'); sleeping = false;
-      S.lastSleepEnd = S.totalH; S.todayLongSleep++;
-      S.mood = Math.min(100, S.mood + (S.homeUpg.study?8:4));
-      toast('😴 睡飽醒來了！','good'); beep('win'); break;
+      const chk=canLongSleep(); if(!chk.ok){toast(chk.reason,'bad');beep('bad');return}
+      let h = d.n==='morning'?((7-curTod()+24)%24):+d.n; if(d.n==='morning'&&h<4)h+=12; h=clamp(h,5,10);
+      sleeping=true; advance(h,'在家熟睡'); sleeping=false; S.lastSleepEnd=S.totalH; S.todayLongSleep++;
+      S.mood=Math.min(100,S.mood+(S.homeUpg.study?8:4)); toast('😴 睡飽醒來了！','good'); beep('win'); break;
     }
     case 'nap':{
-      const chk = canNap();
-      if(!chk.ok){ toast(chk.reason,'bad'); beep('bad'); return; }
-      sleeping = true; advance(2, '小睡片刻'); sleeping = false;
-      S.lastSleepEnd = S.totalH; S.todayNaps++;
-      toast('😌 小睡了一下，精神好多了','good'); break;
+      const chk=canNap(); if(!chk.ok){toast(chk.reason,'bad');beep('bad');return}
+      sleeping=true; advance(2,'小睡片刻'); sleeping=false; S.lastSleepEnd=S.totalH; S.todayNaps++;
+      toast('😌 小睡了一下','good'); break;
     }
     case 'stroll': S.mood=Math.min(100,S.mood+6); S.health=Math.min(100,S.health+2); advance(1,'公園散步'); break;
-    case 'homeUpg':{
-      const u=HOME_UPG.find(x=>x.id===d.id); if(!u||S.homeUpg[u.id])return;
-      if(!spend(u.cost)){noMoney();return}
-      S.homeUpg[u.id]=1; beep('big'); toast(`🛋️ 已安裝 ${u.n}`,'good'); break;
-    }
-
-    // 打工（受每日 32 班上限限制）
+    case 'homeUpg':{const u=HOME_UPG.find(x=>x.id===d.id); if(!u||S.homeUpg[u.id])return; if(!spend(u.cost)){noMoney();return} S.homeUpg[u.id]=1; beep('big'); toast(`🛋️ 已安裝 ${u.n}`,'good'); break}
     case 'work':{
-      if(S.todayWorkShifts >= 32){ toast('今日工時已達 8 小時上限，明天再來吧！','bad'); return; }
-      const c = workCost();
-      if(S.energy < c){ toast('體力不足！先吃點東西或回家休息','bad'); beep('bad'); return; }
-      S.energy -= c; S.todayWorkShifts++; S.works++;
-      let pay = workPay(); const crit = Math.random()<0.08; if(crit){ pay*=2.5; S.st.crit++; }
-      pay = Math.round(pay); earn(pay); S.todayWork += pay;
-      toast((crit?'✨ 獲得小費！':'💵 打工收入 ')+fmt(pay), 'good'); beep('coin');
-      advance(0.25); break;
+      if(S.todayWorkShifts>=32){toast('今日工時已達 8 小時上限！','bad');return}
+      const c=workCost(); if(S.energy<c){toast('體力不足！','bad');beep('bad');return}
+      S.energy-=c; S.todayWorkShifts++; S.works++;
+      let pay=workPay(); const crit=Math.random()<0.08; if(crit){pay*=2.5;S.st.crit++}
+      pay=Math.round(pay); earn(pay); S.todayWork+=pay;
+      toast((crit?'✨ 小費！':'💵 打工 ')+fmt(pay),'good'); beep('coin'); advance(0.25); break;
     }
-    case 'job':{ const i=+d.i; if(reqOk(JOBS[i].req)){S.job=i; beep('win'); toast('🎉 轉職成功：'+JOBS[i].n,'good')} break; }
-
-    // 進修與證照
+    case 'job':{const i=+d.i; if(reqOk(JOBS[i].req)){S.job=i; beep('win'); toast('🎉 轉職成功：'+JOBS[i].n,'good')} break}
     case 'train':{
       const id=d.id, lv=S.sk[id]; if(lv>=10)return;
-      const isAcad = (id==='mgmt'||id==='tech');
-      const cost = isAcad ? Math.round(skillCost(lv)*1.4) : skillCost(lv);
-      const ec = isAcad ? 18 : 15;
-      if(S.energy<ec){toast('體力不足','bad');return}
-      if(!spend(cost)){noMoney();return}
-      S.energy-=ec; S.sk[id]++; advance(isAcad?3:2.5, `學習${SKN[id]}`);
-      toast(`🎓 ${SKN[id]} 升級至 Lv${S.sk[id]}！`,'good'); beep('win'); break;
+      const isAcad=(id==='mgmt'||id==='tech'), cost=isAcad?Math.round(skillCost(lv)*1.4):skillCost(lv), ec=isAcad?18:15;
+      if(S.energy<ec){toast('體力不足','bad');return} if(!spend(cost)){noMoney();return}
+      S.energy-=ec; S.sk[id]++; advance(isAcad?3:2.5,`學習${SKN[id]}`); toast(`🎓 ${SKN[id]} Lv${S.sk[id]}！`,'good'); beep('win'); break;
     }
     case 'cert':{
       const ct=CERTS.find(x=>x.id===d.id); if(!ct||S.certs[ct.id]||!reqOk(ct.req))return;
-      if(S.energy<20){toast('體力不足','bad');return}
-      if(!spend(ct.cost)){noMoney();return}
-      S.energy-=20; S.certs[ct.id]=1; advance(ct.h, `考取${ct.n}`);
-      toast(`📜 取得證照：${ct.n}`,'good'); beep('big'); break;
+      if(S.energy<20){toast('體力不足','bad');return} if(!spend(ct.cost)){noMoney();return}
+      S.energy-=20; S.certs[ct.id]=1; advance(ct.h,`考取${ct.n}`); toast(`📜 取得證照：${ct.n}`,'good'); beep('big'); break;
     }
-    case 'workout':{
-      if(S.energy<12){toast('體力不足','bad');return}
-      if(!spend(90)){noMoney();return}
-      S.energy-=12; S.health=Math.min(100,S.health+8); S.mood=Math.min(100,S.mood+5);
-      advance(1.5,'健身運動'); beep('buy'); break;
-    }
-
-    // 自由創業與公司經營
+    case 'workout':{if(S.energy<12){toast('體力不足','bad');return} if(!spend(90)){noMoney();return} S.energy-=12; S.health=Math.min(100,S.health+8); S.mood=Math.min(100,S.mood+5); advance(1.5,'健身運動'); beep('buy'); break}
     case 'foundComp':{
-      if(S.companies.length >= maxCompanies()){ toast('已達可創立公司上限，請提升管理技能！','bad'); return; }
-      const ind = INDUSTRIES.find(x=>x.id===d.id);
-      if(!ind || !reqOk(ind.req)){ toast('條件尚未達成','bad'); return; }
-      if(!spend(ind.start)){ noMoney(); return; }
-      const inp = $('#newCompName');
-      const rawName = inp ? inp.value.trim() : '';
-      const name = rawName || `像素${ind.n.slice(0,4)}${S.companies.length+1}號`;
-      S.companies.push({id:Date.now(), name, indId:ind.id, tier:0, emp:0, empLv:0, rdLv:0, focus:100, createdDay:curDay(), revTotal:0});
-      advance(2, `設立「${name}」`);
-      toast(`🎉 恭喜創立「${name}」（${ind.n}）！請到創業總部經營`,'good');
-      log(`創立新公司「${name}」（${ind.n}）`,'gold'); beep('big'); break;
+      if(S.companies.length>=maxCompanies()){toast('公司數量已滿，請提升管理技能！','bad');return}
+      const ind=INDUSTRIES.find(x=>x.id===d.id); if(!ind||!reqOk(ind.req))return;
+      if(!spend(ind.start)){noMoney();return}
+      const inp=$('#newCompName'), name=(inp&&inp.value.trim())||`像素${ind.n.slice(0,4)}${S.companies.length+1}號`;
+      S.companies.push({id:Date.now(),name,indId:ind.id,tier:0,emp:0,empLv:0,rdLv:0,focus:100,createdDay:curDay(),revTotal:0});
+      advance(2,`設立「${name}」`); toast(`🎉 創立「${name}」（${ind.n}）！`,'good'); log(`創立公司「${name}」`,'gold'); beep('big'); break;
     }
-    case 'manageComp':{
-      const c = S.companies[+d.i]; if(!c)return;
-      if(S.energy<8){toast('體力不足','bad');return}
-      S.energy -= 8;
-      c.focus = Math.min(115 + (S.homeUpg.study?5:0), c.focus + 45);
-      advance(1, `巡視「${c.name}」`);
-      toast(`📋 已巡視指導，營運專注度提升至 ${Math.round(c.focus)}%`,'good'); beep('win'); break;
-    }
-    case 'hireComp':{
-      const c = S.companies[+d.i]; if(!c)return;
-      const r = calcCompany(c);
-      if(c.emp >= r.tier.cap){ toast('辦公室容量已滿，請先擴建！','bad'); return; }
-      if(!spend(r.ind.empCost)){ noMoney(); return; }
-      c.emp++; beep('buy'); toast(`👥 已招募新員工（目前 ${c.emp} 人）`,'good'); break;
-    }
-    case 'fireComp':{
-      const c = S.companies[+d.i]; if(!c||c.emp<1)return;
-      c.emp--; toast('已精簡 1 名員工'); break;
-    }
-    case 'trainComp':{
-      const c = S.companies[+d.i]; if(!c||c.emp<1||c.empLv>=10)return;
-      const r = calcCompany(c), cost = Math.round(r.ind.empCost*2.2*Math.pow(1.65,c.empLv));
-      if(!spend(cost)){noMoney();return}
-      c.empLv++; advance(1.5,'員工培訓'); toast(`📚 團隊培訓升級至 Lv${c.empLv}`,'good'); beep('win'); break;
-    }
-    case 'upTier':{
-      const c = S.companies[+d.i]; if(!c)return;
-      const nt = CORP_TIERS[c.tier+1]; if(!nt)return;
-      if(!spend(nt.cost)){noMoney();return}
-      c.tier++; toast(`🏗️「${c.name}」擴建為 ${nt.n}！`,'good'); beep('big'); break;
-    }
-    case 'rdComp':{
-      const c = S.companies[+d.i]; if(!c)return;
-      const r = calcCompany(c), nextRd = r.ind.rd[c.rdLv]; if(!nextRd)return;
-      const cost = Math.round(nextRd.cost * (1 - 0.04*S.sk.tech));
-      if(S.energy<15){toast('體力不足','bad');return}
-      if(!spend(cost)){noMoney();return}
-      S.energy-=15; c.rdLv++; advance(3, `研發「${nextRd.n}」`);
-      toast(`🔬 完成研發「${nextRd.n}」！營收大增`,'good'); beep('big'); break;
-    }
-    case 'launchGame':{
-      const c = S.companies[+d.i]; if(!c||c.indId!=='game')return;
-      if(curDay()-(c.lastRelease||-99)<5) return;
-      if(S.energy<20){toast('體力不足','bad');return}
-      S.energy-=20; c.lastRelease = curDay();
-      const r = calcCompany(c), rev = Math.round(r.gross * rnd(2.2, 4.2));
-      earn(rev); advance(4, '發行新作');
-      toast(`🎮 新遊戲大賣！版稅進帳 ${fmt(rev)}`,'good'); log(`「${c.name}」發售新遊戲獲利 ${fmt(rev)}`,'gold'); beep('big'); break;
-    }
-
-    // 市政投資、載具、消費與飲食
-    case 'civic':{
-      const p=CIVIC_PROJECTS.find(x=>x.id===d.id); if(!p||S.civic[p.id])return;
-      if(!spend(p.cost)){noMoney();return}
-      S.civic[p.id]=1; beep('big'); toast(`🌐 市政建設「${p.n}」完工！`,'good'); log(`投資市政建設「${p.n}」`,'gold'); break;
-    }
-    case 'buyVeh':{
-      const v=VEHICLES.find(x=>x.id===d.id); if(!v||S.ownVeh[v.id])return;
-      if(!spend(v.cost)){noMoney();return}
-      S.ownVeh[v.id]=1; S.veh=v.id; beep('big'); toast(`🚗 入手「${v.n}」！移動速度大幅提升`,'good'); break;
-    }
-    case 'coffee':{
-      if(S.todayCoffees>=3){toast('今天已經喝滿 3 杯咖啡了！','bad');return}
-      if(!spend(45)){noMoney();return}
-      S.todayCoffees++; S.energy=Math.min(cap(),S.energy+18); advance(0.15); beep('buy'); break;
-    }
-    case 'eat':{
-      const f=FOODS.find(x=>x.id===d.id); if(!spend(f.cost)){noMoney();return}
-      S.hunger=Math.min(100,S.hunger+f.h); S.mood=Math.min(100,S.mood+f.mood);
-      if(f.hp) S.health=Math.min(100,S.health+f.hp);
-      advance(f.t, `享用${f.n.replace(/^\S+\s/,'')}`); beep('buy'); break;
-    }
-    case 'fun':{
-      const f=FUN.find(x=>x.id===d.id); if(!spend(f.cost)){noMoney();return}
-      S.mood=Math.min(100,S.mood+f.mood); if(f.hp)S.health=Math.min(100,S.health+f.hp);
-      advance(f.t, f.n); beep('buy'); break;
-    }
-    case 'heal':{
-      const c=Math.round((300+S.ema*.5)*(S.ins.med?0.2:1)); if(!spend(c)){noMoney();return}
-      S.health=Math.min(100,S.health+45); advance(2,'就醫治療'); beep('buy'); toast('🩺 健康恢復了','good'); break;
-    }
+    case 'manageComp':{const c=S.companies[+d.i]; if(!c)return; if(S.energy<8){toast('體力不足','bad');return} S.energy-=8; c.focus=Math.min(115+(S.homeUpg.study?5:0),c.focus+45); advance(1,`巡視「${c.name}」`); toast(`📋 營運專注度提升至 ${Math.round(c.focus)}%`,'good'); beep('win'); break}
+    case 'hireComp':{const c=S.companies[+d.i]; if(!c)return; const r=calcCompany(c); if(c.emp>=r.tier.cap){toast('辦公室滿了！','bad');return} if(!spend(r.ind.empCost)){noMoney();return} c.emp++; beep('buy'); break}
+    case 'fireComp':{const c=S.companies[+d.i]; if(c&&c.emp>0)c.emp--; break}
+    case 'trainComp':{const c=S.companies[+d.i]; if(!c||c.emp<1||c.empLv>=10)return; const r=calcCompany(c),cost=Math.round(r.ind.empCost*2.2*Math.pow(1.65,c.empLv)); if(!spend(cost)){noMoney();return} c.empLv++; advance(1.5,'員工培訓'); beep('win'); break}
+    case 'upTier':{const c=S.companies[+d.i]; if(!c)return; const nt=CORP_TIERS[c.tier+1]; if(!nt||!spend(nt.cost)){noMoney();return} c.tier++; beep('big'); break}
+    case 'rdComp':{const c=S.companies[+d.i]; if(!c)return; const r=calcCompany(c),nrd=r.ind.rd[c.rdLv]; if(!nrd)return; const cost=Math.round(nrd.cost*(1-0.04*S.sk.tech)); if(S.energy<15){toast('體力不足','bad');return} if(!spend(cost)){noMoney();return} S.energy-=15; c.rdLv++; advance(3,`研發「${nrd.n}」`); beep('big'); break}
+    case 'launchGame':{const c=S.companies[+d.i]; if(!c||c.indId!=='game'||curDay()-(c.lastRelease||-99)<5)return; if(S.energy<20){toast('體力不足','bad');return} S.energy-=20; c.lastRelease=curDay(); const r=calcCompany(c),rev=Math.round(r.gross*rnd(2.2,4.2)); earn(rev); advance(4,'發行新作'); toast(`🎮 新遊戲大賣！+${fmt(rev)}`,'good'); beep('big'); break}
+    case 'civic':{const p=CIVIC_PROJECTS.find(x=>x.id===d.id); if(!p||S.civic[p.id]||!spend(p.cost)){noMoney();return} S.civic[p.id]=1; beep('big'); toast(`🌐 ${p.n}完工！`,'good'); break}
+    case 'buyVeh':{const v=VEHICLES.find(x=>x.id===d.id); if(!v||S.ownVeh[v.id]||!spend(v.cost)){noMoney();return} S.ownVeh[v.id]=1; S.veh=v.id; beep('big'); toast(`🚗 入手 ${v.n}！`,'good'); break}
+    case 'coffee':{if(S.todayCoffees>=3){toast('今日已喝滿 3 杯咖啡！','bad');return} if(!spend(45)){noMoney();return} S.todayCoffees++; S.energy=Math.min(cap(),S.energy+18); advance(0.15); beep('buy'); break}
+    case 'eat':{const f=FOODS.find(x=>x.id===d.id); if(!spend(f.cost)){noMoney();return} S.hunger=Math.min(100,S.hunger+f.h); S.mood=Math.min(100,S.mood+f.mood); if(f.hp)S.health=Math.min(100,S.health+f.hp); advance(f.t,'用餐'); beep('buy'); break}
+    case 'fun':{const f=FUN.find(x=>x.id===d.id); if(!spend(f.cost)){noMoney();return} S.mood=Math.min(100,S.mood+f.mood); if(f.hp)S.health=Math.min(100,S.health+f.hp); advance(f.t,f.n); beep('buy'); break}
+    case 'heal':{const c=Math.round((300+S.ema*.5)*(S.ins.med?0.2:1)); if(!spend(c)){noMoney();return} S.health=Math.min(100,S.health+45); advance(2,'就醫'); beep('buy'); break}
     case 'insMed': S.ins.med=!S.ins.med; beep('buy'); break;
     case 'insLoss': S.ins.loss=!S.ins.loss; beep('buy'); break;
-    case 'house':{
-      const i=+d.i, h=HOUSES[i]; if(i<=S.house)return;
-      if(!spend(h.price)){noMoney();return}
-      S.house=i; beep('big'); toast('🏠 搬進「'+h.n+'」！','good'); break;
-    }
-    case 'item':{
-      const it=ITEMS.find(x=>x.id===d.id); if(S.own[it.id])return;
-      if(!spend(it.cost)){noMoney();return}
-      S.own[it.id]=1; beep('big'); toast('💎 買下 '+it.n,'good'); break;
-    }
-    case 'lotto':{
-      const n=+d.n, c=500*n; if(!spend(c)){noMoney();return}
-      S.lotto+=n; S.gambledToday=true; S.st.paid+=c; S.addict=Math.min(100,S.addict+n);
-      toast(`🎫 購買了 ${n} 張大樂透`,'good'); beep('buy'); break;
-    }
-
-    // 銀行與金融投資
+    case 'house':{const i=+d.i,h=HOUSES[i]; if(i<=S.house||!spend(h.price)){noMoney();return} S.house=i; beep('big'); break}
+    case 'item':{const it=ITEMS.find(x=>x.id===d.id); if(S.own[it.id]||!spend(it.cost)){noMoney();return} S.own[it.id]=1; beep('big'); break}
+    case 'lotto':{const n=+d.n,c=500*n; if(!spend(c)){noMoney();return} S.lotto+=n; S.gambledToday=true; S.st.paid+=c; S.addict=Math.min(100,S.addict+n); beep('buy'); break}
     case 'dep':{const v=Math.floor(amt(d.n,S.cash));if(v>0){S.cash-=v;S.dep+=v;beep('buy')}break}
     case 'wd':{const v=Math.floor(amt(d.n,S.dep));if(v>0){S.dep-=v;S.cash+=v;beep('buy')}break}
     case 'loan':{const v=Math.floor(amt(d.n,creditLeft()));if(v<=0){toast('額度不足','bad');return}S.debt+=v;S.cash+=v;S.st.borrowed=true;beep('buy');break}
     case 'repay':{const v=Math.floor(Math.min(amt(d.n,S.debt),S.cash,S.debt));if(v>0){S.debt-=v;S.cash-=v;if(S.debt<1){S.debt=0;S.st.repaid=true}beep('buy')}break}
     case 'repayM':{const v=Math.floor(Math.min(amt(d.n,S.mort),S.cash,S.mort));if(v>0){S.mort-=v;S.cash-=v;if(S.mort<1)S.mort=0;beep('buy')}break}
     case 'buy': case 'sell': tradeAsset(a,d); break;
-    case 'buyM':{
-      const as=ASSETS.find(x=>x.id===d.id), m=S.mk[as.id], fee=feeRate(as), down=m.p*(0.2+fee);
-      if(S.cash<down){noMoney();return}
-      S.cash-=down; S.mort+=m.p*0.8;
-      const h=S.hold[as.id]||(S.hold[as.id]={q:0,c:0}); h.q+=1; h.c+=m.p*(1+fee);
-      advance(0.25); beep('big'); toast(`🏠 房貸買下「${as.n}」`,'good'); break;
-    }
-    case 'bet': S.bet = +d.n; break;
+    case 'buyM':{const as=ASSETS.find(x=>x.id===d.id),m=S.mk[as.id],fee=feeRate(as),down=m.p*(0.2+fee); if(S.cash<down){noMoney();return} S.cash-=down; S.mort+=m.p*0.8; const h=S.hold[as.id]||(S.hold[as.id]={q:0,c:0}); h.q+=1; h.c+=m.p*(1+fee); advance(0.25); beep('big'); break}
+    case 'bet': S.bet=+d.n; break;
     case 'slot': case 'dice': doGamble(a,d); break;
-    case 'acceptQuest':{
-      const dest = d.dest, reward = +d.rew, from = d.from;
-      S.activeQuest = {dest, reward, from}; S.navTarget = dest;
-      closeModal(); toast(`📦 接下委託：前往「${LOCM[dest].n}」領取 ${fmt(reward)}`,'good'); break;
-    }
+    case 'acceptQuest':{S.activeQuest={dest:d.dest,reward:+d.rew,from:d.from}; S.navTarget=d.dest; closeModal(); toast(`📦 已接委託：前往「${LOCM[d.dest].n}」`,'good'); break}
   }
   save(); renderMenu(); renderHUD();
 }
-
 function tradeAsset(a,d){
   const as=ASSETS.find(x=>x.id===d.id), m=S.mk[as.id], fee=feeRate(as);
   if(a==='buy'){
-    const n = +d.n; const cost = m.p*n*(1+fee);
-    if(S.cash < cost){ noMoney(); return; }
-    S.cash -= cost;
-    const h = S.hold[as.id]||(S.hold[as.id]={q:0,c:0}); h.q+=n; h.c+=cost;
-    advance(5/60); beep('buy');
+    const n=+d.n, cost=m.p*n*(1+fee); if(S.cash<cost){noMoney();return}
+    S.cash-=cost; const h=S.hold[as.id]||(S.hold[as.id]={q:0,c:0}); h.q+=n; h.c+=cost; advance(5/60); beep('buy');
   } else {
-    const h = S.hold[as.id]; if(!h||h.q<=0)return;
-    const n = d.n==='all' ? h.q : Math.min(h.q, +d.n);
-    const gross = m.p*n, proc = gross*(1-fee), costPart = h.c*(n/h.q), gain = proc - costPart;
-    S.cash += proc; h.q -= n; h.c -= costPart; if(h.q<=0){h.q=0;h.c=0}
-    S.st.realized += gain; if(gain>0) S.qIncome += gain;
-    advance(5/60); toast(`${gain>=0?'獲利':'虧損'} ${fmt(Math.abs(gain))}`, gain>=0?'good':'bad'); beep(gain>=0?'win':'lose');
+    const h=S.hold[as.id]; if(!h||h.q<=0)return;
+    const n=d.n==='all'?h.q:Math.min(h.q,+d.n), gross=m.p*n, proc=gross*(1-fee), costPart=h.c*(n/h.q), gain=proc-costPart;
+    S.cash+=proc; h.q-=n; h.c-=costPart; if(h.q<=0){h.q=0;h.c=0}
+    S.st.realized+=gain; if(gain>0)S.qIncome+=gain; advance(5/60);
+    toast(`${gain>=0?'獲利':'虧損'} ${fmt(Math.abs(gain))}`, gain>=0?'good':'bad'); beep(gain>=0?'win':'bad');
   }
 }
-
 function doGamble(a,d){
-  const bet = S.bet; if(bet<=0 || bet>S.cash){noMoney();return}
-  S.cash-=bet; S.st.paid+=bet; S.gambledToday=true; S.addict=Math.min(100,S.addict+2);
-  advance(0.15);
+  const bet=S.bet; if(bet<=0||bet>S.cash){noMoney();return}
+  S.cash-=bet; S.st.paid+=bet; S.gambledToday=true; S.addict=Math.min(100,S.addict+2); advance(0.15);
   if(a==='slot'){
-    const r = Math.random();
-    const mult = r<0.001?150 : r<0.008?25 : r<0.04?5 : r<0.15?2 : r<0.32?1 : 0;
-    const w = Math.round(bet*mult); S.cash+=w; S.st.won+=w;
-    S.lastGamble = mult ? `🎰 中獎 ×${mult}！贏得 ${fmt(w)}` : '🎰 沒中⋯⋯再接再厲';
-    beep(mult>=5?'big':mult>0?'win':'bad');
+    const r=Math.random(), mult=r<0.001?150:r<0.008?25:r<0.04?5:r<0.15?2:r<0.32?1:0, w=Math.round(bet*mult);
+    S.cash+=w; S.st.won+=w; S.lastGamble=mult?`🎰 中獎 ×${mult}！贏 ${fmt(w)}`:'🎰 沒中'; beep(mult>=5?'big':mult>0?'win':'bad');
   } else {
-    const ds=[ri(1,6),ri(1,6),ri(1,6)], sum=ds[0]+ds[1]+ds[2], tri=ds[0]===ds[1]&&ds[1]===ds[2];
-    const win = !tri && ((d.side==='big') === (sum>=11));
-    const w = win ? bet*2 : 0; S.cash+=w; S.st.won+=w;
-    S.lastGamble = `🎲 點數 ${sum}${tri?'（圍骰通吃）':''} — ${win?'贏了 +'+fmt(bet):'輸了'}`;
-    beep(win?'win':'bad');
+    const ds=[ri(1,6),ri(1,6),ri(1,6)], sum=ds[0]+ds[1]+ds[2], tri=ds[0]===ds[1]&&ds[1]===ds[2], win=!tri&&((d.side==='big')===(sum>=11));
+    const w=win?bet*2:0; S.cash+=w; S.st.won+=w; S.lastGamble=`🎲 點數 ${sum}${tri?'（圍骰）':''} — ${win?'贏 +'+fmt(bet):'輸了'}`; beep(win?'win':'bad');
   }
 }
 
-/* ====================== NPC 對話與支線委託 ====================== */
+/* ====================== NPC 對話與彈窗 ====================== */
 function talkNPC(n){
-  if(document.pointerLockElement) document.exitPointerLock();
-  if(n.cd === curDay()){ showModal(`<h3>🗣️ ${n.name}</h3><p>「今天我們已經聊過囉，祝你在像素大鎮發大財！」</p>`,[['掰掰','','closeModal']]); return; }
+  if(n.cd===curDay()){ showModal(`<h3>🗣️ ${n.name}</h3><p>「今天已經聊過囉，祝你事業蒸蒸日上！」</p>`,[['掰掰','','closeModal']]); return; }
   n.cd = curDay(); S.st.talks++;
   const r = Math.random();
-  if(!S.activeQuest && r < 0.45){
-    const openLocs = LOCS.filter(l=>!l.park && isUnl(l.id));
-    const dest = pick(openLocs);
+  if(!S.activeQuest && r<0.45){
+    const dest = pick(LOCS.filter(l=>!l.park && isUnl(l.id)));
     const rew = Math.round(clamp(120 + S.ema*0.45, 120, 2500));
-    showModal(`<h3>📦 ${n.name} 的跑腿委託</h3>
-      <p>「剛好遇到你！可以幫我把這份文件送到 <b>${dest.ic} ${dest.n}</b> 嗎？送到進去就能拿到報酬 <b class="gold">${fmt(rew)}</b>！」</p>`,
+    showModal(`<h3>📦 ${n.name} 的跑腿委託</h3><p>「幫我送文件到 <b>${dest.ic} ${dest.n}</b> 嗎？進去就能領報酬 <b class="gold">${fmt(rew)}</b>！」</p>`,
       [['接下委託','y',`acceptQuest" data-dest="${dest.id}" data-rew="${rew}" data-from="${n.name}`],['先不用','','closeModal']]);
-  } else if(r < 0.72){
-    const pool = ASSETS.filter(a=>a.t!=='房產'), a = pick(pool), dir = Math.random()<.5?1:-1;
-    S.tip = {id:a.id, dir};
-    showModal(`<h3>🤫 ${n.name}</h3><p>「聽說 <b>${a.n}</b> 明天可能會<b class="${dir>0?'up':'down'}">${dir>0?'大漲':'大跌'}</b>，不過市場消息只有約六成準度喔！」</p>`,[['記下來了','y','closeModal']]);
+  } else if(r<0.72){
+    const a=pick(ASSETS.filter(x=>x.t!=='房產')), dir=Math.random()<.5?1:-1; S.tip={id:a.id,dir};
+    showModal(`<h3>🤫 ${n.name}</h3><p>「聽說 <b>${a.n}</b> 明天可能會<b class="${dir>0?'up':'down'}">${dir>0?'大漲':'大跌'}</b>（約六成準度）！」</p>`,[['謝啦','y','closeModal']]);
   } else {
     S.mood = Math.min(100, S.mood+8);
-    showModal(`<h3>🗣️ ${n.name}</h3><p>你們在街頭愉快地聊了會天，心情 +8！</p>`,[['開心','g','closeModal']]);
+    showModal(`<h3>🗣️ ${n.name}</h3><p>你們愉快地聊了一會，心情 +8！</p>`,[['開心','g','closeModal']]);
   }
 }
-
 function showModal(html, btns){
-  const m = $('#modal');
-  m.innerHTML = `<div class="modalCard">${html}<div style="text-align:right;margin-top:10px">${btns.map(([l,c,a])=>`<button class="btn ${c}" data-a="${a}">${l}</button>`).join('')}</div></div>`;
-  m.classList.add('open');
-  if(GP.connected) applyGpFocus();
+  const m=$('#modal');
+  m.innerHTML=`<div class="modalCard">${html}<div style="text-align:right;margin-top:10px">${btns.map(([l,c,a])=>`<button class="btn ${c}" data-a="${a}">${l}</button>`).join('')}</div></div>`;
+  m.classList.add('open'); if(GP.connected) applyGpFocus();
 }
 function closeModal(){ $('#modal').classList.remove('open'); $('#modal').innerHTML=''; clearGpFocus(); }
 const modalOpen = ()=>$('#modal').classList.contains('open');
 
-/* ====================== 第一人稱移動與碰撞 ====================== */
+/* ====================== 2D 流暢移動與滑牆碰撞 ====================== */
 const keys = {}, touchKeys = {};
 function tryMovePlayer(dx, dy){
-  const r = 0.24;
-  const nx = S.px + dx, ny = S.py + dy;
+  const r = 0.28;
   const ok = (x,y)=> x>1 && x<MW-1 && y>1 && y<MH-1 &&
     MAP[Math.floor(y-r)][Math.floor(x-r)]===0 && MAP[Math.floor(y-r)][Math.floor(x+r)]===0 &&
     MAP[Math.floor(y+r)][Math.floor(x-r)]===0 && MAP[Math.floor(y+r)][Math.floor(x+r)]===0;
-  if(ok(nx, S.py)) S.px = nx;
-  if(ok(S.px, ny)) S.py = ny;
+  if(ok(S.px+dx, S.py)) S.px += dx;
+  if(ok(S.px, S.py+dy)) S.py += dy;
 }
-
 function triggerInteract(){
   if(modalOpen() || UI.menuLoc || UI.subMenu) return;
-  if(!nearTarget){ toast('請先走到建築大門前或靠近路人！','bad'); return; }
+  if(!nearTarget){ toast('請先走到建築門口定點或靠近路人！','bad'); return; }
   if(nearTarget.type==='loc') openLocationMenu(nearTarget.id);
   else talkNPC(nearTarget.npc);
 }
 
-/* ====================== 完整手把支援 (Gamepad API) ====================== */
+/* ====================== 完整手把控制 (Gamepad API) ====================== */
 const GP = { connected:false, prevBtns:[], navCd:0 };
 function getFocusableButtons(){
   const root = modalOpen() ? $('#modal') : (UI.menuLoc||UI.subMenu) ? $('#menuCard') : null;
-  if(!root) return [];
-  return Array.from(root.querySelectorAll('button.btn:not([disabled])'));
+  return root ? Array.from(root.querySelectorAll('button.btn:not([disabled])')) : [];
 }
 function clearGpFocus(){ document.querySelectorAll('.gp-focus').forEach(el=>el.classList.remove('gp-focus')); }
 function applyGpFocus(){
-  clearGpFocus();
-  const list = getFocusableButtons(); if(!list.length) return;
-  UI.gpIdx = ((UI.gpIdx % list.length) + list.length) % list.length;
-  const el = list[UI.gpIdx];
-  el.classList.add('gp-focus');
-  el.scrollIntoView({block:'nearest', behavior:'smooth'});
+  clearGpFocus(); const list=getFocusableButtons(); if(!list.length) return;
+  UI.gpIdx = ((UI.gpIdx%list.length)+list.length)%list.length;
+  const el = list[UI.gpIdx]; el.classList.add('gp-focus'); el.scrollIntoView({block:'nearest'});
 }
-
 function pollGamepad(dt){
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  let pad = null;
-  for(const p of pads){ if(p && p.connected){ pad = p; break; } }
+  let pad = null; for(const p of pads){ if(p && p.connected){ pad=p; break; } }
   GP.connected = !!pad;
   $('#gpBadge').classList.toggle('on', GP.connected);
-  if(!pad) return {fwd:0, strafe:0, turn:0};
+  if(!pad) return {mx:0, my:0};
 
   const pressed = i => pad.buttons[i] && pad.buttons[i].pressed;
   const justPressed = i => pressed(i) && !GP.prevBtns[i];
-  const ax = i => { const v = pad.axes[i]||0; return Math.abs(v) < 0.18 ? 0 : v; };
-
+  const ax = i => { const v=pad.axes[i]||0; return Math.abs(v)<0.18?0:v; };
   const inUi = modalOpen() || !!UI.menuLoc || !!UI.subMenu;
   GP.navCd = Math.max(0, GP.navCd - dt);
 
   if(inUi){
-    // 選單內手把操作：十字鍵/左搖桿上下選擇、A確認、B返回、LB/RB換分頁
     const ly = ax(1);
     if(GP.navCd <= 0){
-      if(pressed(12) || ly < -0.5){ UI.gpIdx--; applyGpFocus(); GP.navCd = 0.16; }
-      else if(pressed(13) || ly > 0.5){ UI.gpIdx++; applyGpFocus(); GP.navCd = 0.16; }
+      if(pressed(12) || ly<-0.5){ UI.gpIdx--; applyGpFocus(); GP.navCd=0.15; }
+      else if(pressed(13) || ly>0.5){ UI.gpIdx++; applyGpFocus(); GP.navCd=0.15; }
     }
-    if(justPressed(4) && $('#menuSubTabs').children.length){ // LB
-      const n = $('#menuSubTabs').children.length; UI.subTab = (UI.subTab - 1 + n) % n; UI.gpIdx = 0; renderMenu();
-    }
-    if(justPressed(5) && $('#menuSubTabs').children.length){ // RB
-      const n = $('#menuSubTabs').children.length; UI.subTab = (UI.subTab + 1) % n; UI.gpIdx = 0; renderMenu();
-    }
-    if(justPressed(0)){ // A 確認
-      const list = getFocusableButtons();
-      if(list[UI.gpIdx]) list[UI.gpIdx].click();
-    }
-    if(justPressed(1)){ // B 離開
-      if(modalOpen()) closeModal(); else closeMenu();
-    }
+    if(justPressed(4) && $('#menuSubTabs').children.length){ const n=$('#menuSubTabs').children.length; UI.subTab=(UI.subTab-1+n)%n; UI.gpIdx=0; renderMenu(); }
+    if(justPressed(5) && $('#menuSubTabs').children.length){ const n=$('#menuSubTabs').children.length; UI.subTab=(UI.subTab+1)%n; UI.gpIdx=0; renderMenu(); }
+    if(justPressed(0)){ const list=getFocusableButtons(); if(list[UI.gpIdx]) list[UI.gpIdx].click(); }
+    if(justPressed(1)){ if(modalOpen()) closeModal(); else closeMenu(); }
     GP.prevBtns = pad.buttons.map(b=>b.pressed);
-    return {fwd:0, strafe:0, turn:0};
+    return {mx:0, my:0};
   } else {
-    // 街頭探索手把操作
-    if(justPressed(0)) triggerInteract();              // A：進入建築 / 對話
-    if(justPressed(2)) openSubMenu('map');             // X：大地圖
-    if(justPressed(3)) openSubMenu('me');              // Y：個人狀態
-    if(justPressed(9)) openSubMenu('sys');             // Start：系統
-    if(justPressed(4)){ S.speed = S.speed===0?1:0; renderHUD(); }     // LB：暫停/繼續
-    if(justPressed(5)){ S.speed = S.speed===2?1:2; renderHUD(); }     // RB：1x/2x
-    let fwd = -ax(1), strafe = ax(0), turn = ax(2);
-    if(pressed(12)) fwd = 1; if(pressed(13)) fwd = -1;
-    if(pressed(14)) turn = -0.85; if(pressed(15)) turn = 0.85;
+    if(justPressed(0)) triggerInteract();
+    if(justPressed(2)) openSubMenu('map');
+    if(justPressed(3)) openSubMenu('me');
+    if(justPressed(9)) openSubMenu('sys');
+    if(justPressed(4)){ S.speed=S.speed===0?1:0; renderHUD(); }
+    if(justPressed(5)){ S.speed=S.speed===2?1:2; renderHUD(); }
+    let mx = ax(0), my = ax(1);
+    if(pressed(14)) mx=-1; if(pressed(15)) mx=1;
+    if(pressed(12)) my=-1; if(pressed(13)) my=1;
     GP.prevBtns = pad.buttons.map(b=>b.pressed);
-    return {fwd, strafe, turn};
+    return {mx, my};
   }
 }
 
-/* ====================== 輸入事件綁定 ====================== */
+/* ====================== 輸入事件 ====================== */
 document.addEventListener('click', e=>{
   const t = e.target.closest('[data-a]');
   if(t && !t.disabled){ act(t.dataset.a, t.dataset); return; }
   if(e.target.closest('#interactPrompt')) triggerInteract();
   if(e.target.closest('#minimapWrap')) openSubMenu('map');
 });
-
-// 滑鼠第一人稱轉向（支援點擊鎖定滑鼠或按住拖曳）
-let dragging = false, lastMX = 0;
-fpv.addEventListener('mousedown', e=>{
-  if(UI.menuLoc || UI.subMenu || modalOpen()) return;
-  dragging = true; lastMX = e.clientX;
-  if(fpv.requestPointerLock) try{ fpv.requestPointerLock(); }catch(err){}
-});
-window.addEventListener('mouseup', ()=>{ dragging=false; });
-window.addEventListener('mousemove', e=>{
-  if(UI.menuLoc || UI.subMenu || modalOpen()) return;
-  if(document.pointerLockElement === fpv){
-    S.pa += e.movementX * 0.0028;
-  } else if(dragging){
-    S.pa += (e.clientX - lastMX) * 0.006;
-    lastMX = e.clientX;
-  }
-});
-
 document.addEventListener('keydown', e=>{
   if(e.target.tagName === 'INPUT') return;
   keys[e.code] = true;
-  if(e.code === 'Escape'){
-    if(modalOpen()) closeModal();
-    else if(UI.menuLoc || UI.subMenu) closeMenu();
-    return;
-  }
+  if(e.code === 'Escape'){ if(modalOpen()) closeModal(); else if(UI.menuLoc||UI.subMenu) closeMenu(); return; }
   if(e.code === 'KeyM' && !e.repeat){ e.preventDefault(); if(UI.subMenu==='map') closeMenu(); else openSubMenu('map'); return; }
   if(e.code === 'Tab' && !e.repeat){ e.preventDefault(); if(UI.subMenu==='me') closeMenu(); else openSubMenu('me'); return; }
-  if((e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') && !e.repeat){
+  if((e.code==='KeyE'||e.code==='Space'||e.code==='Enter') && !e.repeat){
     if(!UI.menuLoc && !UI.subMenu && !modalOpen()){ e.preventDefault(); triggerInteract(); }
   }
 });
 document.addEventListener('keyup', e=>{ keys[e.code] = false; });
 window.addEventListener('blur', ()=>{ for(const k in keys) keys[k]=false; });
-
 document.querySelectorAll('[data-tk]').forEach(b=>{
   const k=b.dataset.tk;
   b.addEventListener('pointerdown', e=>{touchKeys[k]=true; e.preventDefault()});
@@ -2048,61 +1622,55 @@ document.querySelectorAll('[data-tk]').forEach(b=>{
   b.addEventListener('pointerup',off); b.addEventListener('pointerleave',off); b.addEventListener('pointercancel',off);
 });
 
-/* ====================== 主迴圈 ====================== */
+/* ====================== 主迴圈（極致 60fps） ====================== */
 let lastT = performance.now(), hudTimer = 0;
 function loop(now){
-  const dt = Math.min(0.08, (now - lastT)/1000); lastT = now;
+  const dt = Math.min(0.05, (now - lastT)/1000); lastT = now;
   const gp = pollGamepad(dt);
 
   if(!S.over && !UI.menuLoc && !UI.subMenu && !modalOpen()){
-    // 時間流動（建築內自動暫停，街頭平順推進）
     if(S.speed > 0) advance(dt * S.speed * 24 / DAY_REAL_SEC);
+    let mx = gp.mx, my = gp.my;
+    if(keys.KeyA || keys.ArrowLeft || touchKeys.left) mx -= 1;
+    if(keys.KeyD || keys.ArrowRight || touchKeys.right) mx += 1;
+    if(keys.KeyW || keys.ArrowUp || touchKeys.up) my -= 1;
+    if(keys.KeyS || keys.ArrowDown || touchKeys.down) my += 1;
 
-    // 計算第一人稱移動向量
-    let fwd = gp.fwd, strafe = gp.strafe, turn = gp.turn;
-    if(keys.KeyW || keys.ArrowUp || touchKeys.up) fwd += 1;
-    if(keys.KeyS || keys.ArrowDown || touchKeys.down) fwd -= 1;
-    if(keys.KeyD) strafe += 1;
-    if(keys.KeyA) strafe -= 1;
-    if(keys.ArrowRight || touchKeys.turnR) turn += 1;
-    if(keys.ArrowLeft || touchKeys.turnL) turn -= 1;
-
-    S.pa += turn * 2.2 * dt;
-    const mag = Math.hypot(fwd, strafe);
+    const mag = Math.hypot(mx, my);
     if(mag > 0.05){
       const sp = moveSpeed() * Math.min(1, mag) * dt;
-      const nf = fwd/Math.max(1,mag), ns = strafe/Math.max(1,mag);
-      const dx = (Math.cos(S.pa)*nf - Math.sin(S.pa)*ns) * sp;
-      const dy = (Math.sin(S.pa)*nf + Math.cos(S.pa)*ns) * sp;
-      tryMovePlayer(dx, dy);
-      walkBob += dt * 11 * Math.min(1.5, moveSpeed()/3.4);
+      tryMovePlayer((mx/Math.max(1,mag))*sp, (my/Math.max(1,mag))*sp);
+      S.step += dt * 9 * Math.min(1.8, moveSpeed()/4.6);
+      S.dir = Math.abs(mx) > Math.abs(my) ? (mx<0?1:3) : (my<0?0:2);
     }
-    updateNPCs(dt);
+    updateWorldEntities(dt);
     nearTarget = findNearInteractable();
   }
 
-  renderFirstPerson();
+  renderWorld(now);
   renderMinimap();
   hudTimer += dt;
-  if(hudTimer > 0.15){ hudTimer = 0; renderHUD(); }
+  if(hudTimer > 0.22){ hudTimer = 0; renderHUD(); }
   requestAnimationFrame(loop);
 }
 
 /* ====================== 啟動 ====================== */
 buildWorldGrid();
-buildTextures();
 if(!load()){
   S = newState();
   initMarket();
-  showModal(`<h3>🪙 歡迎來到《像素大亨 v3》第一人稱開放小鎮！</h3>
-  <p>你現在身處 <b>48×48 像素大鎮</b> 的家門口，目標：成為跨產業億萬大亨！</p>
-  <p>🕹️ <b>全新特色</b>：<br>
-  • <b>第一人稱探索</b>：WASD 移動、點擊畫面用滑鼠轉向（或 ←/→），也完整支援<b>遊戲手把</b>（左搖桿走、右搖桿轉、A 進入、B 離開）！<br>
-  • <b>定點進入選單</b>：必須走到建築大門前按 <b>E / 手把 A</b> 進去後才會開啟選單。<br>
-  • <b>防刷錢與真實作息</b>：每日工時上限、咖啡上限、不能連續一直睡覺；公司需親自巡視管理。<br>
-  • <b>自由創業</b>：前往<b>「🏛️ 創業註冊局」</b>，從 8 種產業自由挑選你要開的公司，還能進修證照、買載具、投資市政建設！</p>`,
-  [['開始探索小鎮！','y','closeModal']]);
+  showModal(`<h3>🪙 歡迎來到《像素大亨 v3.1》開放像素大鎮！</h3>
+  <p>你現在身處 <b>48×48 像素大鎮</b> 的家門口！</p>
+  <p>🕹️ <b>操作與特色</b>：<br>
+  • <b>流暢 2D 像素大地圖</b>：WASD / 方向鍵 / <b>遊戲手把左搖桿</b>自由探索。<br>
+  • <b>定點進入才開選單</b>：走到建築大門定點按 <b>E / 空白鍵 / 手把 A</b> 進入後才開啟選單。<br>
+  • <b>防刷錢與真實作息</b>：每日工時上限、咖啡上限、不能一直睡覺，公司需親自巡視。<br>
+  • <b>自由創業</b>：前往<b>「🏛️ 創業註冊局」</b>，從 8 種產業自選開公司！</p>`,
+  [['開始探索！','y','closeModal']]);
 }
+rebuildCaches();
+camX = clamp(S.px*TILE - VW/2, 0, MW*TILE - VW);
+camY = clamp(S.py*TILE - VH/2, 0, MH*TILE - VH);
 initNPCs();
 renderHUD();
 requestAnimationFrame(loop);
