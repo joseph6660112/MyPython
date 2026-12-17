@@ -136,6 +136,7 @@ input.txt{background:#0d0a1a;color:#fff;border:2px solid #5a4fa0;padding:6px 8px
         <button class="btn s" data-a="speed" data-n="2" title="2倍速">2x</button>
         <button class="btn s b" data-a="openMap" title="城鎮地圖與導航 (M / X)">🗺️ 地圖</button>
         <button class="btn s y" data-a="openMe" title="個人狀態與手機 (Tab / Y)">👤 狀態</button>
+        <button class="btn s b" id="hudMusic" data-a="music" style="display:none" title="播放／停止音樂">🎧</button>
         <button class="btn s g" data-a="quick" title="外送補給 (F)：任何地方叫外送便當，加收 50% 外送費">🛵 外送 (F)</button>
         <button class="btn s" data-a="openSys" title="系統與說明">⚙️</button>
       </div>
@@ -299,13 +300,13 @@ const VEHICLES = [
 ];
 
 const ITEMS = [
-  {id:'phone',n:'智慧型手機',cost:10000,st:2,fx:{pay:.05},d:'打工 +5%，按 Tab/Y 可隨時用手機看市場與交易加密幣'},
+  {id:'phone',n:'智慧型手機',cost:10000,st:2,fx:{pay:.05},d:'打工 +5%，按 Tab/Y →「手機交易」可隨時隨地買賣股票、ETF、加密幣'},
   {id:'laptop',n:'商務筆電',cost:32000,st:4,fx:{pay:.10},d:'打工收入 +10%、進修學習效率提升'},
   {id:'bag',n:'設計師公事包',cost:150000,st:15,fx:{mood:1},d:'每日心情 +1'},
   {id:'watch',n:'頂級機械錶',cost:2200000,st:45,fx:{emp:.06},d:'談判氣場加成，全公司營收 +6%'},
   {id:'yacht',n:'私人海景遊艇',cost:120000000,st:320,fx:{emp:.10,mood:2},d:'全公司營收 +10%、每日心情 +2'},
   {id:'jet',n:'私人商務噴射機',cost:800000000,st:850,fx:{emp:.15,mood:3},d:'全公司營收 +15%、每日心情 +3'},
-  {id:'headphone',n:'降噪耳機',cost:6000,st:3,fx:{pay:.03},d:'通勤與工作更專注：打工收入 +3%'},
+  {id:'headphone',n:'降噪耳機',cost:6000,st:3,fx:{pay:.03},d:'通勤與工作更專注：打工收入 +3%，並可隨時播放背景音樂 🎧'},
   {id:'camera',n:'單眼相機',cost:25000,st:6,fx:{mood:1},d:'假日拍照散心，每日心情 +1'},
   {id:'pc',n:'電競桌機',cost:60000,st:9,fx:{pay:.08},d:'接案與工作效率：打工收入 +8%'},
   {id:'suit',n:'訂製西裝',cost:90000,st:14,fx:{pay:.06},d:'體面形象：打工收入 +6%'},
@@ -598,7 +599,7 @@ function newState(){
     energy: 90, mood: 75, health: 95, hunger: 80,
     px: 5.5, py: 10.65, dir: 2, step: 0, // 2D 座標（格）與朝向 0上 1左 2下 3右
     lastSleepEnd: 7.0, todayLongSleep: 0, todayNaps: 0,
-    todayWorkShifts: 0, todayCoffees: 0, gigToday: {}, dineTotal: 0, noAnim: false, ach: {}, walked: 0, owed: [],
+    todayWorkShifts: 0, todayCoffees: 0, gigToday: {}, dineTotal: 0, noAnim: false, ach: {}, walked: 0, owed: [], music: {on:false,track:'auto'},
     sk: {body:0,comm:0,pro:0,fin:0,mgmt:0,tech:0}, certs: {},
     job: 0, works: 0, totalEarned: 0,
     companies: [], civic: {},
@@ -1140,6 +1141,7 @@ function renderHUD(){
   setHTML($('#hudGoal'), `清醒 ${awake.toFixed(1)}h · 今日打工 ${S.todayWorkShifts}/32班${S.activeQuest?` · <span class="gold">委託:${LOCM[S.activeQuest.dest].sn}</span>`:''}`);
   setHTML($('#hudNews'), `📣 ${S.newsLine}（${REG[S.regime+1]}）`);
 
+  const hm=$('#hudMusic'); if(hm){ hm.style.display=hasHeadphone()?'':'none'; hm.textContent=(S.music&&S.music.on)?'🎧 ♪':'🎧'; }
   const pr = $('#interactPrompt');
   if(!UI.menuLoc && !UI.subMenu && !modalOpen() && nearTarget){
     if(nearTarget.type==='loc'){
@@ -1176,12 +1178,12 @@ function openLocationMenu(id){
     log(`完成 ${q.from} 的跑腿委託，報酬 ${fmt(q.reward)}`,'good'); beep('win');
   }
   if(S.navTarget === id) S.navTarget = null;
-  UI.menuLoc = id; UI.subMenu = null; UI.subTab = 0; UI.gpIdx = 0;
+  UI.menuLoc = id; UI.subMenu = null; UI.subTab = 0; UI.gpIdx = 0; UI.focusKey = null; UI.firstFocus = true;
   $('#menuOverlay').classList.add('open');
   renderMenu();
 }
 function openSubMenu(kind){
-  UI.menuLoc = null; UI.subMenu = kind; UI.subTab = 0; UI.gpIdx = 0;
+  UI.menuLoc = null; UI.subMenu = kind; UI.subTab = 0; UI.gpIdx = 0; UI.focusKey = null; UI.firstFocus = true;
   $('#menuOverlay').classList.add('open');
   renderMenu();
 }
@@ -1202,7 +1204,7 @@ function renderMenu(){
     title = '👤 個人狀態・隨身資訊'; tabs = ['基本狀態','技能與證照','手機交易','成就','新聞與紀錄'];
     if(UI.subTab===0) body = renderMeStatus();
     else if(UI.subTab===1) body = renderMeSkills();
-    else if(UI.subTab===2) body = S.own.phone ? `<div class="dim">📱 智慧型手機 24H 加密貨幣交易</div>`+renderInvestPanel(a=>a.t==='加密',false) : `<p>你尚未購買<b>智慧型手機</b>，請前往「像素百貨公司」購買。</p>`;
+    else if(UI.subTab===2) body = S.own.phone ? `<div class="dim">📱 手機下單：<b>24 小時隨時</b>買賣股票、ETF、黃金與加密貨幣（不用跑證券行，房產仍需到房仲）。</div>`+renderInvestPanel(a=>a.t!=='房產',false) : `<p>你尚未購買<b>智慧型手機</b>，請前往「像素百貨公司」購買。</p>`;
     else if(UI.subTab===3) body = renderAchPanel();
     else body = renderLogPanel();
   } else if(UI.subMenu === 'sys'){
@@ -1213,8 +1215,14 @@ function renderMenu(){
   if(tabs.length){ st.style.display='flex'; st.innerHTML=tabs.map((t,i)=>btn(t,`data-a="subTab" data-i="${i}"`,UI.subTab===i?'y s':'s')).join(''); }
   else { st.style.display='none'; st.innerHTML=''; }
   const mb = $('#menuBody'), sp = mb.scrollTop; mb.innerHTML = body; mb.scrollTop = sp;
-  $('#menuFootRight').textContent = UI.menuLoc ? `營業時間：${hoursText(LOCM[UI.menuLoc])}` : '隨身介面';
-  if(GP.connected) applyGpFocus();
+  $('#menuFootRight').textContent = (LAST?'X / R 重複上次動作 · 按住 A 連續執行 · ':'') + (UI.menuLoc ? `營業時間：${hoursText(LOCM[UI.menuLoc])}` : '隨身介面');
+  if(GP.connected){
+    const list=getFocusableButtons(); let idx=-1;
+    if(UI.focusKey) idx=list.findIndex(b=>btnKey(b)===UI.focusKey);
+    if(idx<0 && UI.firstFocus) idx=list.findIndex(b=>b.classList.contains('big')||b.classList.contains('y'));
+    if(idx>=0) UI.gpIdx=idx;
+    UI.firstFocus=false; applyGpFocus();
+  }
 }
 
 const foodRows = at => FOODS.filter(f=>f.at===at).map(f=>`
@@ -1238,7 +1246,7 @@ const LOC_PANELS = {
     const left = 32 - S.todayWorkShifts;
     let h = `<div class="dim">今日工時：<b>${(S.todayWorkShifts*0.25).toFixed(2)} / 8.00 小時</b>（剩餘 ${left} 班，超過 6 小時加班體力消耗 +50%）。</div>
     ${btn(left>0 ? `⛏️ 執行一班：${JOBS[S.job].n}（+${fmt(workPay())} · 體力 -${workCost()} · 15分鐘）` : '今日工時已滿（明日 00:00 重置）', 'data-a="work"', 'y big', left<=0 || S.energy<workCost())}
-    ${left>=4?btn(`⏩ 連做 4 班（1 小時）`,'data-a="work" data-n="4"','y s',S.energy<workCost()*4):''}${left>=8?btn(`⏩ 連做 8 班（2 小時）`,'data-a="work" data-n="8"','y s',S.energy<workCost()*8):''}
+    ${left>=4?btn(`⏩ 連做 4 班（1 小時）`,'data-a="work" data-n="4"','y s',S.energy<workCost()*4):''}${left>=4?btn(`🔁 一鍵做到體力剩 20%（最多 ${left} 班）`,'data-a="work" data-n="32" data-keep="1"','y s',S.energy<workCost()*2):''}${left>=8?btn(`⏩ 連做 8 班（2 小時）`,'data-a="work" data-n="8"','y s',S.energy<workCost()*8):''}
     <h3>📋 職業晉升階梯</h3>`;
     JOBS.forEach((j,i)=>{const ok=reqOk(j.req),cur=i===S.job; h+=`<div class="row ${cur?'cur':''}"><div><b>${j.n}</b> <span class="gold">${fmt(j.pay)}/班</span><div class="dim">條件：${reqText(j.req)}</div></div><div>${cur?'<span class="tag">現職</span>':i<S.job?'<span class="dim">已晉升</span>':btn(ok?'應徵轉職':'未達標',`data-a="job" data-i="${i}"`,'g s',!ok)}</div></div>`});
     return h;
@@ -1328,7 +1336,7 @@ const LOC_PANELS = {
     還款：${row('repay',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['all','全還']])}
     ${S.mort>0?`<div class="row"><div><b>🏠 房貸餘額</b> <span class="up">${fmt(S.mort)}</span></div></div>還房貸：${row('repayM',[[10000,'1萬'],[100000,'10萬'],['all','全還']])}`:''}`;
   },
-  stock(){ return renderInvestPanel(a=>a.t!=='房產', false); },
+  stock(){ return `<div class="dim">證券行：營業時間內、手續費較低的正式下單地點。${S.own.phone?'（你已有手機，也可隨時在手機下單）':'買支手機就能 24H 隨時下單！'}</div>`+renderInvestPanel(a=>a.t!=='房產', false); },
   agent(){
     let h = `<div class="dim">房產每日收租，可用 20% 自備款辦房貸。</div>` + renderInvestPanel(a=>a.t==='房產', true) + `<h3 style="margin-top:10px">🏠 更換自住住宅</h3>`;
     HOUSES.forEach((x,i)=>{h+=`<div class="row ${i===S.house?'cur':''}"><div><b>${x.n}</b><div class="dim">日維持費 ${fmt(12+x.cost)} · 心情 +${x.mood}/天 · 睡眠回復 ×${x.sleepBonus} · 地位 +${x.st}</div></div><div>${i===S.house?'<span class="tag">現居</span>':i<S.house?'':btn('購買搬家 '+fmt(x.price),`data-a="house" data-i="${i}"`,'y s',S.cash<x.price)}</div></div>`});
@@ -1468,7 +1476,7 @@ function renderBigMapPanel(){
     const dist = Math.hypot(S.px - l._door.dx, S.py - l._door.dy), un=isUnl(l.id), op=isOpen(l.id);
     h += `<div class="row ${S.navTarget===l.id?'cur':''}"><div><b>${l.ic} ${l.n}</b> <span class="dim">${l.zone}</span>
       <div class="dim">距離 ${dist.toFixed(1)} 格 · ${un?hoursText(l):'🔒 賺滿 '+fmt(l.unl)} ${un&&!op?'<span class="warn">(休息)</span>':''}</div></div>
-      <div>${S.navTarget===l.id?btn('取消','data-a="clearNav"','r s'):btn('導航',`data-a="setNav" data-id="${l.id}"`,'b s')}</div></div>`;
+      <div>${S.navTarget===l.id?btn('取消','data-a="clearNav"','r s'):btn('導航',`data-a="setNav" data-id="${l.id}"`,'b s')}${btn('🚶 自動前往',`data-a="autoGo" data-id="${l.id}"`,'y s')}</div></div>`;
   });
   return h + `</div>`;
 }
@@ -1492,8 +1500,9 @@ function renderLogPanel(){
 function renderSysPanel(){
   return `<div class="row"><div><b>🎮 操作說明</b>
     <div class="dim"><b>鍵盤滑鼠</b>：WASD 或方向鍵移動、<b>E / 空白鍵 / Enter</b> 進入建築定點、M 地圖導航、Tab 個人狀態（含成就）、<b>F 外送補給</b>、ESC 離開選單。<br>
-    <b>遊戲手把</b>：左搖桿（推越多走越快）或十字鍵移動、<b>RT / 按住 B / 按下左搖桿</b> 奔跑、<b>A</b> 進入定點／確認、<b>B</b> 離開選單、<b>X 或 Back</b> 大地圖、<b>Y</b> 個人狀態、<b>Start</b> 設定、<b>LB/RB</b> 暫停／2 倍速（選單內為換分頁）、選單內十字鍵上下選擇（長按連發）、左右換分頁、右搖桿捲動內容。支援震動回饋。<br>鍵盤另有 <b>Shift</b> 奔跑。</div></div></div>
+    <b>遊戲手把</b>：<b>LT（或鍵盤 T）自動走到導航目標</b>、選單內<b>按住 A 連續打工／吃飯／買賣</b>、<b>X（鍵盤 R）重複上次動作</b>、左搖桿（推越多走越快）或十字鍵移動、<b>RT / 按住 B / 按下左搖桿</b> 奔跑、<b>A</b> 進入定點／確認、<b>B</b> 離開選單、<b>X 或 Back</b> 大地圖、<b>Y</b> 個人狀態、<b>Start</b> 設定、<b>LB/RB</b> 暫停／2 倍速（選單內為換分頁）、選單內十字鍵上下選擇（長按連發）、左右換分頁、右搖桿捲動內容。支援震動回饋。<br>鍵盤另有 <b>Shift</b> 奔跑。</div></div></div>
     <div class="row"><div><b>🎬 打工過場動畫</b><div class="dim">發傳單時播放的短動畫（點擊或按任意鍵可跳過）</div></div><div>${btn(S.noAnim?'已關閉（點擊開啟）':'動畫開啟中','data-a="noAnim"','b s')}</div></div>
+    ${renderMusicRow()}
     <div class="row"><div><b>🔊 音效</b></div><div>${btn(S.mute?'已靜音（點擊開啟）':'音效開啟中','data-a="mute"','b s')}</div></div>
     <div class="row"><div><b>💾 存檔與重置</b></div><div>${btn('立即存檔','data-a="saveNow"','g s')}${btn('重新開始','data-a="reset"','r s')}</div></div>`;
 }
@@ -1509,11 +1518,12 @@ function act(a, d){
     case 'openMap': openSubMenu('map'); return;
     case 'openMe': openSubMenu('me'); return;
     case 'openSys': openSubMenu('sys'); return;
-    case 'subTab': UI.subTab=+d.i; UI.gpIdx=0; renderMenu(); return;
+    case 'subTab': UI.subTab=+d.i; UI.gpIdx=0; UI.focusKey=null; UI.firstFocus=true; renderMenu(); return;
     case 'setNav': S.navTarget=d.id; toast(`🧭 已設定導航至「${LOCM[d.id].n}」`,'good'); closeMenu(); return;
+    case 'autoGo': S.navTarget=d.id; closeMenu(); startAutoWalk(); return;
     case 'clearNav': S.navTarget=null; renderMenu(); return;
     case 'speed': S.speed=+d.n; renderHUD(); return;
-    case 'mute': S.mute=!S.mute; renderMenu(); return;
+    case 'mute': S.mute=!S.mute; if(MUSIC.master) MUSIC.master.gain.value=S.mute?0:0.6; renderMenu(); return;
     case 'saveNow': save(); toast('💾 已儲存進度','good'); return;
     case 'reset': closeMenu(); showModal('<h3>⚠️ 確定要重新開始？</h3><p>目前所有進度都會清空。</p>',[['確定重置','r','confirmReset'],['取消','','closeModal']]); return;
     case 'confirmReset': S=newState(); initMarket(); initNPCs(); rebuildCaches(); closeModal(); closeMenu(); toast('🌅 全新人生開始！','good'); save(); return;
@@ -1532,11 +1542,11 @@ function act(a, d){
     case 'stroll': S.mood=Math.min(100,S.mood+6); S.health=Math.min(100,S.health+2); advance(1,'公園散步'); break;
     case 'homeUpg':{const u=HOME_UPG.find(x=>x.id===d.id); if(!u||S.homeUpg[u.id])return; if(!spend(u.cost)){noMoney();return} S.homeUpg[u.id]=1; beep('big'); toast(`🛋️ 已安裝 ${u.n}`,'good'); break}
     case 'work':{
-      const n=Math.max(1,Math.min(8,parseInt(d.n)||1)); let done=0,total=0,crits=0;
+      const n=Math.max(1,Math.min(32,parseInt(d.n)||1)); const keep=!!d.keep; let done=0,total=0,crits=0;
       if(S.todayWorkShifts>=32){toast('今日工時已達 8 小時上限！','bad');return}
       for(let i=0;i<n;i++){
         if(S.todayWorkShifts>=32)break;
-        const c=workCost(); if(S.energy<c){ if(!done){toast('體力不足！','bad');beep('bad');return} break; }
+        const c=workCost(); if(S.energy<c || (keep && done>0 && S.energy-c<cap()*0.2)){ if(!done){toast('體力不足！','bad');beep('bad');return} break; }
         S.energy-=c; S.todayWorkShifts++; S.works++;
         let pay=workPay(); const crit=Math.random()<0.08; if(crit){pay*=2.5;S.st.crit++;crits++}
         pay=Math.round(pay); earn(pay); S.todayWork+=pay; total+=pay; done++;
@@ -1570,6 +1580,8 @@ function act(a, d){
       const msg=c?c[2]():''; if(msg) toast(msg, /不夠|失敗|詐騙|賠|病得|無法/.test(msg)?'bad':'good'); log(`${ev.title.replace(/^\S+\s/,'')}：${msg||'略過'}`);
       break;
     }
+    case 'music':{ S.music=S.music||{on:false,track:'auto'}; S.music.on=!S.music.on; if(S.music.on)musicStart(); else musicStop(); break; }
+    case 'musicTrack':{ S.music=S.music||{on:false,track:'auto'}; S.music.track=d.id; MUSIC.cur=null; if(!S.music.on){S.music.on=true;} musicStart(); break; }
     case 'noAnim': S.noAnim=!S.noAnim; renderMenu(); return;
     case 'job':{const i=+d.i; if(reqOk(JOBS[i].req)){S.job=i; beep('win'); toast('🎉 轉職成功：'+JOBS[i].n,'good')} break}
     case 'train':{
@@ -1711,7 +1723,9 @@ function applyGpFocus(){
   clearGpFocus(); const list=getFocusableButtons(); if(!list.length) return;
   UI.gpIdx = ((UI.gpIdx%list.length)+list.length)%list.length;
   const el = list[UI.gpIdx]; el.classList.add('gp-focus'); el.scrollIntoView({block:'nearest'});
+  UI.focusKey = btnKey(el);
 }
+const btnKey = el => ['a','id','n','i','side'].map(k=>el.dataset[k]||'').join('|');
 function pollGamepad(dt){
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
   let pad = null; for(const p of pads){ if(p && p.connected){ pad=p; break; } }
@@ -1738,14 +1752,21 @@ function pollGamepad(dt){
     if(gpRepeat('u',up,dt)){ UI.gpIdx--; applyGpFocus(); }
     if(gpRepeat('d',dn,dt)){ UI.gpIdx++; applyGpFocus(); }
     const nt = $('#menuSubTabs').children.length;
-    const tabMove = dir=>{ if(!nt||modalOpen()) return; UI.subTab=(UI.subTab+dir+nt)%nt; UI.gpIdx=0; renderMenu(); rumble(30,.1,.2); };
+    const tabMove = dir=>{ if(!nt||modalOpen()) return; UI.subTab=(UI.subTab+dir+nt)%nt; UI.gpIdx=0; UI.focusKey=null; UI.firstFocus=true; renderMenu(); rumble(30,.1,.2); };
     if(gpRepeat('l',lf,dt)) tabMove(-1);
     if(gpRepeat('r',rt,dt)) tabMove(1);
     if(justPressed(4)) tabMove(-1);
     if(justPressed(5)) tabMove(1);
     // 右搖桿捲動選單內容
     if(Math.abs(R.y)>0.1 && !modalOpen()){ const mb=$('#menuBody'); if(mb) mb.scrollTop += R.y*dt*700; }
-    if(justPressed(0)){ const list=getFocusableButtons(); if(list[UI.gpIdx]){ list[UI.gpIdx].click(); rumble(40,.2,.3);} }
+    if(justPressed(0)){ GP.holdA=0; const list=getFocusableButtons(); if(list[UI.gpIdx]){ list[UI.gpIdx].click(); rumble(40,.2,.3);} }
+    // 按住 A：重複執行（只限打工、吃飯、訓練、買賣等安全動作）
+    if(pressed(0) && !modalOpen()){
+      GP.holdA=(GP.holdA||0)+dt;
+      if(GP.holdA>0.45 && gpRepeat('ah',true,dt)){ const el=getFocusableButtons()[UI.gpIdx]; if(el && REPEATABLE.has(el.dataset.a)){ el.click(); rumble(25,.1,.2);} }
+    } else { GP.holdA=0; gpRepeat('ah',false,dt); }
+    // X：重複上一個動作（不用再移動游標）
+    if(justPressed(2) && repeatLast()) rumble(40,.2,.3);
     if(justPressed(1)){ if(modalOpen()) closeModal(); else closeMenu(); }
   } else {
     for(const k of ['u','d','l','r']) GP.rep[k]=null;
@@ -1758,6 +1779,7 @@ function pollGamepad(dt){
     out.mx = L.x; out.my = L.y;
     if(pressed(14)) out.mx=-1; if(pressed(15)) out.mx=1;
     if(pressed(12)) out.my=-1; if(pressed(13)) out.my=1;
+    if(justPressed(6)) startAutoWalk();
     out.run = pressed(7) || pressed(1) || pressed(10);   // RT / B / 按下左搖桿 = 奔跑
   }
   GP.prevBtns = pad.buttons.map(b=>b.pressed);
@@ -2049,19 +2071,111 @@ function drawNavPointer(cx,cy,now){
   ctx.fillStyle='#ffd23f'; ctx.fillText(label,lx,ly);
 }
 
+
+/* ====================== 自動前往（BFS 找路，手把按 LT／鍵盤 T） ====================== */
+const AUTO = {on:false, path:[]};
+function findPath(sx,sy,tx,ty){
+  const key=(x,y)=>y*MW+x, prev=new Map(), q=[[sx,sy]]; prev.set(key(sx,sy),-1);
+  const free=(x,y)=>x>1&&y>1&&x<MW-1&&y<MH-1&&MAP[y][x]===0;
+  while(q.length){
+    const [x,y]=q.shift(); if(x===tx&&y===ty) break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx, ny=y+dy; if(!free(nx,ny)||prev.has(key(nx,ny))) continue;
+      prev.set(key(nx,ny), key(x,y)); q.push([nx,ny]);
+    }
+  }
+  if(!prev.has(key(tx,ty))) return null;
+  const out=[]; let k=key(tx,ty); while(k!==-1){ out.push([k%MW+0.5, Math.floor(k/MW)+0.5]); k=prev.get(k); }
+  return out.reverse().slice(1);
+}
+function startAutoWalk(){
+  if(!S.navTarget||!LOCM[S.navTarget]){ toast('先在地圖（M／X）選一個導航目標','bad'); return; }
+  const d=LOCM[S.navTarget]._door, tx=Math.floor(d.dx), ty=Math.floor(d.dy);
+  const path=findPath(Math.floor(S.px),Math.floor(S.py),tx,ty);
+  if(!path){ toast('找不到路徑','bad'); return; }
+  path.push([d.dx,d.dy]); AUTO.path=path; AUTO.on=true; toast('🚶 自動前往中…（移動搖桿／方向鍵可中斷）','good');
+}
+
+
+/* ====================== 背景音樂（買降噪耳機後解鎖，程式合成 8-bit 配樂） ====================== */
+const N = (n)=>440*Math.pow(2,(n-69)/12);
+const TRACKS = {
+  town:{n:'🌞 小鎮早晨',bpm:132,
+    lead:[72,0,76,0,79,0,76,0, 77,0,81,0,79,76,74,0, 72,0,76,0,79,0,84,0, 83,0,79,0,76,74,72,0],
+    bass:[48,0,55,0,48,0,55,0, 53,0,60,0,53,0,60,0, 48,0,55,0,48,0,55,0, 55,0,62,0,55,0,62,0]},
+  chill:{n:'☕ 午後悠閒',bpm:84,
+    lead:[69,0,0,72,0,76,0,0, 74,0,0,72,0,69,0,0, 67,0,0,71,0,74,0,0, 72,0,0,71,0,67,0,0],
+    bass:[45,0,0,0,52,0,0,0, 50,0,0,0,57,0,0,0, 43,0,0,0,50,0,0,0, 48,0,0,0,55,0,0,0]},
+  night:{n:'🌙 霓虹夜晚',bpm:100,
+    lead:[62,65,69,74,69,65,62,65, 60,64,67,72,67,64,60,64, 58,62,65,70,65,62,58,62, 57,60,64,69,64,60,57,60],
+    bass:[38,0,38,0,45,0,45,0, 36,0,36,0,43,0,43,0, 34,0,34,0,41,0,41,0, 33,0,33,0,40,0,40,0]}
+};
+const MUSIC = {on:false, timer:0, step:0, next:0, cur:null, master:null};
+const hasHeadphone = ()=>!!(S && S.own && S.own.headphone);
+function musicTrackId(){
+  const pick = (S.music&&S.music.track)||'auto';
+  if(pick!=='auto' && TRACKS[pick]) return pick;
+  const t=curTod(); return (t>=19||t<5)?'night':(t>=12&&t<17)?'chill':'town';
+}
+function musicTone(f,t,d,type,g){
+  const o=AC.createOscillator(), v=AC.createGain(); o.type=type; o.frequency.value=f;
+  v.gain.setValueAtTime(0.0001,t); v.gain.linearRampToValueAtTime(g,t+0.01); v.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(v); v.connect(MUSIC.master); o.start(t); o.stop(t+d+0.02);
+}
+function musicTick(){
+  if(!MUSIC.on || !AC) return;
+  const id=musicTrackId(), tr=TRACKS[id];
+  if(MUSIC.cur!==id){ MUSIC.cur=id; MUSIC.step=0; }
+  const sd = 60/tr.bpm/2;
+  while(MUSIC.next < AC.currentTime+0.35){
+    const i=MUSIC.step%tr.lead.length;
+    if(tr.lead[i]) musicTone(N(tr.lead[i]),MUSIC.next,sd*1.6,'square',0.05);
+    if(tr.bass[i]) musicTone(N(tr.bass[i]),MUSIC.next,sd*2.2,'triangle',0.11);
+    if(id!=='chill' && i%2===0) musicTone(N(100),MUSIC.next,0.03,'square',0.012);
+    MUSIC.step++; MUSIC.next+=sd;
+  }
+}
+function musicStart(){
+  if(!hasHeadphone()) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+    if(!MUSIC.master){ MUSIC.master=AC.createGain(); MUSIC.master.connect(AC.destination); }
+    MUSIC.master.gain.value = (S.mute?0:0.6);
+    MUSIC.on=true; MUSIC.next=AC.currentTime+0.05; MUSIC.step=0; MUSIC.cur=null;
+    clearInterval(MUSIC.timer); MUSIC.timer=setInterval(musicTick,120);
+  }catch(e){}
+}
+function musicStop(){ MUSIC.on=false; clearInterval(MUSIC.timer); }
+// 瀏覽器要求使用者互動後才能出聲：讀檔後的第一次點擊／按鍵自動續播
+function musicResumeOnGesture(){ if(S && S.music && S.music.on && hasHeadphone() && !MUSIC.on) musicStart(); }
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, musicResumeOnGesture, {capture:true}));
+function renderMusicRow(){
+  if(!hasHeadphone()) return `<div class="row"><div><b>🎧 背景音樂</b><div class="dim">需要先到「像素百貨」購買「降噪耳機」才能播放音樂。</div></div></div>`;
+  const m=S.music||{on:false,track:'auto'};
+  const tb=(id,n)=>btn(n,`data-a="musicTrack" data-id="${id}"`,(m.track===id?'y ':'')+'s');
+  return `<div class="row" style="display:block"><b>🎧 背景音樂</b> ${m.on?'<span class="tag g">播放中</span>':''}
+    <div class="dim">程式合成的 8-bit 配樂，自動模式會依時段切換（白天／午後／夜晚）。</div>
+    ${btn(m.on?'⏸ 停止':'▶ 播放','data-a="music"',m.on?'r s':'g s')}${tb('auto','🔀 自動')}${tb('town',TRACKS.town.n)}${tb('chill',TRACKS.chill.n)}${tb('night',TRACKS.night.n)}</div>`;
+}
+
 /* ====================== 輸入事件 ====================== */
+const REPEATABLE = new Set(['work','gig','eat','train','workout','buy','sell','slot','dice','manageComp','hireComp','heal','coffee','lotto','dep','wd','stroll','fun']);
+let LAST = null;
+function repeatLast(){ if(LAST && (UI.menuLoc||UI.subMenu) && !modalOpen()){ act(LAST.a, LAST); return true; } return false; }
 document.addEventListener('click', e=>{
   const t = e.target.closest('[data-a]');
-  if(t && !t.disabled){ act(t.dataset.a, t.dataset); return; }
+  if(t && !t.disabled){ if(REPEATABLE.has(t.dataset.a)) LAST = Object.assign({}, t.dataset); act(t.dataset.a, t.dataset); return; }
   if(e.target.closest('#interactPrompt')) triggerInteract();
   if(e.target.closest('#minimapWrap')) openSubMenu('map');
 });
 document.addEventListener('keydown', e=>{
+  if(e.code==='KeyR' && !e.repeat && (UI.menuLoc||UI.subMenu) && !modalOpen() && e.target.tagName!=='INPUT'){ repeatLast(); return; }
   if(CS.on){ e.preventDefault(); closeCutscene(); return; }
   if(e.target.tagName === 'INPUT') return;
   keys[e.code] = true;
   if(e.code === 'Escape'){ if(modalOpen()) closeModal(); else if(UI.menuLoc||UI.subMenu) closeMenu(); return; }
   if(e.code === 'KeyF' && !e.repeat && !UI.menuLoc && !UI.subMenu && !modalOpen()){ act('quick',{}); return; }
+  if(e.code === 'KeyT' && !e.repeat && !UI.menuLoc && !UI.subMenu && !modalOpen()){ startAutoWalk(); return; }
   if(e.code === 'KeyM' && !e.repeat){ e.preventDefault(); if(UI.subMenu==='map') closeMenu(); else openSubMenu('map'); return; }
   if(e.code === 'Tab' && !e.repeat){ e.preventDefault(); if(UI.subMenu==='me') closeMenu(); else openSubMenu('me'); return; }
   if((e.code==='KeyE'||e.code==='Space'||e.code==='Enter') && !e.repeat){
@@ -2091,6 +2205,15 @@ function loop(now){
     if(keys.KeyW || keys.ArrowUp || touchKeys.up) my -= 1;
     if(keys.KeyS || keys.ArrowDown || touchKeys.down) my += 1;
 
+    let manual = Math.hypot(mx,my) > 0.2;
+    if(manual) AUTO.on=false;
+    if(AUTO.on){
+      const w=AUTO.path[0];
+      if(!w){ AUTO.on=false; } else {
+        const dx=w[0]-S.px, dy=w[1]-S.py, dd=Math.hypot(dx,dy);
+        if(dd<0.25){ AUTO.path.shift(); } else { mx=dx/dd; my=dy/dd; run=true; }
+      }
+    }
     const mag = Math.hypot(mx, my);
     // 速度平滑：加速／減速有慣性，起步停步都不會「卡頓」
     const top = moveSpeed() * (run?1.55:1) * Math.min(1, mag);
