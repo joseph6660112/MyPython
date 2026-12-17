@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>像素大亨：從打工仔到億萬富翁</title>
-<meta name="claude:search" content="像素風格的模擬經營遊戲：從發傳單打工開始賺錢，學技能、請員工、擴大事業，再拿錢去投資股票、加密幣、房地產、存款與貸款，也能到賭場玩刮刮樂、老虎機、骰寶、輪盤和樂透，還能逛街購物、買房買車。有隨機事件、稅金、成就與財富等級，類似放置點擊遊戲與大亨經營遊戲。">
+<meta name="claude:search" content="像素風格的小鎮模擬經營遊戲：用方向鍵或點擊地圖操控角色在小鎮上走動，到工作場所打工、去學校學技能、回家睡覺、吃飯看醫生，賺錢後開公司請員工，再到銀行、證券行、房仲投資，也能去賭場、百貨公司、保險公司。有營業時間、飢餓與健康、貸款房貸、稅金、路人事件與成就，類似人生模擬與大亨經營遊戲。">
 <style>
-:root{--bg:#14121f;--panel:#1f1b33;--panel2:#2a2545;--tx:#f1ecff;--dim:#9b93c4;--gold:#ffd23f;--up:#ff5d6c;--down:#3ddc84;--blue:#4dc3ff;--pink:#ff7ad9}
+:root{--bg:#14121f;--panel:#1f1b33;--panel2:#2a2545;--tx:#f1ecff;--dim:#9b93c4;--gold:#ffd23f;--up:#ff5d6c;--down:#3ddc84;--blue:#4dc3ff}
 *{box-sizing:border-box;image-rendering:pixelated;-webkit-font-smoothing:none}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC","Courier New",monospace;font-size:14px;line-height:1.4}
-body{padding:8px;max-width:1280px;margin:0 auto}
+body{padding:8px;max-width:1300px;margin:0 auto}
 h1{font-size:18px;margin:4px 0 8px;color:var(--gold);text-shadow:2px 2px 0 #000;letter-spacing:1px}
 h3{margin:4px 0 6px;font-size:15px;color:var(--gold)}
 .box{background:var(--panel);border:3px solid #000;box-shadow:inset 0 0 0 2px #3b3466,4px 4px 0 #000;padding:10px;margin-bottom:10px}
@@ -20,17 +20,25 @@ h3{margin:4px 0 6px;font-size:15px;color:var(--gold)}
 .btn:active{transform:translateY(2px)}
 .btn[disabled]{opacity:.4;cursor:not-allowed;filter:none;transform:none}
 .btn.g{background:#1f8f4e} .btn.r{background:#b8283a} .btn.y{background:#e0b01c;color:#2a1d00} .btn.b{background:#1f6fb8} .btn.s{padding:3px 6px;font-size:12px}
-.btn.big{font-size:20px;padding:12px;width:100%;margin:6px 0}
+.btn.big{font-size:18px;padding:10px;width:100%;margin:6px 0}
 .btn.sel{outline:3px solid var(--gold)}
 #top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
-#top .st{display:flex;flex-wrap:wrap;gap:4px 14px}
-#top .st div{white-space:nowrap}
-#main{display:grid;grid-template-columns:minmax(300px,520px) 1fr;gap:10px;align-items:start}
-@media(max-width:860px){#main{grid-template-columns:1fr}}
-canvas#scene{width:100%;display:block;border:3px solid #000;background:#000;aspect-ratio:2/1}
-.bar{height:14px;background:#0c0a16;border:2px solid #000;position:relative;margin:3px 0 6px}
+#stats{display:flex;flex-wrap:wrap;gap:4px 14px}
+#stats div{white-space:nowrap}
+#main{display:grid;grid-template-columns:minmax(300px,560px) 1fr;gap:10px;align-items:start}
+@media(max-width:900px){#main{grid-template-columns:1fr}}
+#cw{position:relative;border:3px solid #000;background:#000;line-height:0}
+canvas#scene{width:100%;display:block;aspect-ratio:8/5;cursor:pointer}
+#labels{position:absolute;inset:0;pointer-events:none}
+#labels span{position:absolute;transform:translateX(-50%);font-size:clamp(8px,1.5vw,11px);font-weight:bold;white-space:nowrap;background:rgba(0,0,0,.55);padding:0 3px;line-height:1.25;color:#fff;border:1px solid #000}
+#labels span.lock{color:#999} #labels span.closed{color:#ff9aa4}
+#labels span.here{outline:2px solid var(--gold)}
+#dpad{display:grid;grid-template-columns:repeat(3,38px);gap:2px;justify-content:center;margin:6px 0}
+#dpad .btn{margin:0;padding:6px 0;text-align:center}
+.bar{height:14px;background:#0c0a16;border:2px solid #000;position:relative;margin:3px 0 5px}
 .bar i{position:absolute;left:0;top:0;bottom:0;display:block}
-.bar span{position:absolute;left:4px;top:-2px;font-size:11px;font-weight:bold;text-shadow:1px 1px 0 #000}
+.bar span{position:absolute;left:4px;top:-2px;font-size:11px;font-weight:bold;text-shadow:1px 1px 0 #000;white-space:nowrap}
+.bars2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
 #tabs{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:8px}
 #tabs .btn{margin:0}
 #panel{min-height:300px}
@@ -39,37 +47,36 @@ canvas#scene{width:100%;display:block;border:3px solid #000;background:#000;aspe
 .row>div:last-child{text-align:right;flex-shrink:0}
 .row b{color:#fff}
 .tag{background:var(--gold);color:#000;padding:1px 6px;border:2px solid #000;font-size:12px;font-weight:bold}
-#log{height:130px;overflow:auto;font-size:12px;background:#0c0a16;border:2px solid #000;padding:6px}
+#log{height:120px;overflow:auto;font-size:12px;background:#0c0a16;border:2px solid #000;padding:6px}
 #log div{margin-bottom:2px}
 #log .good{color:#7dffb0} #log .bad{color:#ff8a95} #log .news{color:#8fd3ff} #log .gold{color:var(--gold)}
 #toasts{position:fixed;bottom:10px;right:10px;z-index:50;display:flex;flex-direction:column;gap:5px;max-width:280px;pointer-events:none}
-.toast{background:#000;border:3px solid var(--gold);padding:5px 8px;font-size:13px;animation:in .25s;font-weight:bold}
+.toast{background:#000;border:3px solid var(--gold);padding:5px 8px;font-size:13px;font-weight:bold;animation:in .25s}
 .toast.bad{border-color:var(--up)} .toast.good{border-color:var(--down)}
 @keyframes in{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 .result{font-size:22px;text-align:center;padding:10px;background:#0c0a16;border:3px solid #000;margin:8px 0;animation:pop .35s}
 .modalbg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
-.modal{max-width:460px;max-height:90vh;overflow:auto}
+.modal{max-width:520px;width:100%;max-height:90vh;overflow:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media(max-width:560px){.grid2{grid-template-columns:1fr}}
 .ach{opacity:.45}.ach.on{opacity:1;border-color:var(--gold)}
 svg.sp{width:90px;height:28px;background:#0c0a16;border:2px solid #000;vertical-align:middle}
 .chips{display:flex;flex-wrap:wrap}
 .legend{font-size:12px;color:var(--dim)}
+.warn{color:#ffb3ba}
 </style>
 </head>
 <body>
 <h1>🪙 像素大亨：從打工仔到億萬富翁</h1>
-<div id="top" class="box"></div>
+<div id="top" class="box"><div id="stats"></div><div id="ctl"></div></div>
 <div id="main">
   <section>
-    <canvas id="scene" width="240" height="120"></canvas>
+    <div id="cw"><canvas id="scene" width="256" height="160"></canvas><div id="labels"></div></div>
     <div class="box" style="margin-top:10px">
-      <button class="btn y big" data-a="work" id="workbtn">打工賺錢</button>
-      <div class="chips">
-        <button class="btn b s" data-a="coffee">☕ 咖啡 $35（體力+20）</button>
-        <button class="btn b s" data-a="sleep">😴 睡一覺（跳到明天）</button>
-      </div>
+      <div class="dim" style="text-align:center">方向鍵／WASD 移動 · 點地圖自動走過去 · 空白鍵／E 互動 · 點路人可以聊天</div>
+      <div id="dpad"><span></span><button class="btn s" data-k="up">▲</button><span></span><button class="btn s" data-k="left">◀</button><button class="btn s" data-k="down">▼</button><button class="btn s" data-k="right">▶</button></div>
+      <button class="btn y big" id="workbtn" data-a="work"></button>
       <div id="bars"></div>
       <div id="goal"></div>
     </div>
@@ -78,7 +85,7 @@ svg.sp{width:90px;height:28px;background:#0c0a16;border:2px solid #000;vertical-
   <section>
     <div id="tabs"></div>
     <div id="panel" class="box"></div>
-    <div class="dim" style="text-align:center">空白鍵＝打工 · 資料自動存在瀏覽器 · 小賭怡情，大賭傷身</div>
+    <div class="dim" style="text-align:center">資料自動存在瀏覽器 · 小賭怡情，大賭傷身</div>
   </section>
 </div>
 <div id="toasts"></div>
@@ -87,24 +94,26 @@ svg.sp{width:90px;height:28px;background:#0c0a16;border:2px solid #000;vertical-
 <script>
 'use strict';
 /* ====================== 資料定義 ====================== */
-const SAVE_KEY='pixelTycoon_v1';
-const DAYSEC=2.5;
+const SAVE_KEY='pixelTycoon_v2';
+const DAYSEC=24;               // 1 倍速：現實 24 秒 = 遊戲 1 天（1 秒 = 1 小時）
+const W=256,H=160,T=8,GW=32,GH=20;
+const WD=['週一','週二','週三','週四','週五','週六','週日'];
 const SKN={body:'體能',comm:'口才',pro:'專業',fin:'理財'};
 const SKILLS=[
- {id:'body',n:'體能',ic:'💪',d:'最大體力 +8、打工收入 +3% / 級'},
- {id:'comm',n:'口才',ic:'🗣️',d:'打工收入 +6%、員工產出 +5% / 級'},
- {id:'pro',n:'專業',ic:'🧠',d:'打工收入 +6% / 級，解鎖高階職位'},
- {id:'fin',n:'理財',ic:'💡',d:'手續費 -5%、存款利率 +10%、稅 -2%、防詐騙 / 級'}];
+ {id:'body',n:'體能',ic:'💪',at:'gym',d:'最大體力 +8、打工收入 +3% / 級（健身房）'},
+ {id:'comm',n:'口才',ic:'🗣️',at:'school',d:'打工收入 +6%、員工產出 +5% / 級（學校）'},
+ {id:'pro',n:'專業',ic:'🧠',at:'school',d:'打工收入 +6% / 級，解鎖高階職位（學校）'},
+ {id:'fin',n:'理財',ic:'💡',at:'school',d:'手續費 -5%、存款利率 +10%、稅 -2%、防詐騙 / 級（學校）'}];
 const JOBS=[
  {n:'發傳單工讀生',pay:25,req:{}},
- {n:'便利商店店員',pay:55,req:{body:1}},
- {n:'外送員',pay:100,req:{body:2}},
- {n:'行政助理',pay:170,req:{comm:2,pro:1}},
- {n:'業務專員',pay:300,req:{comm:4,pro:2}},
- {n:'軟體工程師',pay:520,req:{pro:5,comm:2}},
- {n:'部門經理',pay:950,req:{comm:6,pro:6}},
- {n:'副總經理',pay:1800,req:{comm:8,pro:8,fin:3}},
- {n:'集團總裁',pay:4000,req:{comm:10,pro:10,fin:5}}];
+ {n:'便利商店店員',pay:50,req:{body:1}},
+ {n:'外送員',pay:85,req:{body:2}},
+ {n:'行政助理',pay:140,req:{comm:2,pro:1}},
+ {n:'業務專員',pay:220,req:{comm:4,pro:2}},
+ {n:'軟體工程師',pay:340,req:{pro:5,comm:2}},
+ {n:'部門經理',pay:520,req:{comm:6,pro:6}},
+ {n:'副總經理',pay:800,req:{comm:8,pro:8,fin:3}},
+ {n:'集團總裁',pay:1200,req:{comm:10,pro:10,fin:5}}];
 const EMP=[
  {id:'part',n:'工讀生',cost:300,sal:18,out:34,col:'#e8d44d'},
  {id:'clerk',n:'店員',cost:1500,sal:50,out:115,col:'#4dd2e8'},
@@ -120,14 +129,14 @@ const OFF=[
  {n:'企業大樓',cap:120,cost:3000000,rent:4000},
  {n:'跨國總部',cap:400,cost:40000000,rent:25000}];
 const ASSETS=[
- {id:'etf',n:'大盤ETF',t:'ETF',p0:100,mu:0.0003,vol:0.009,beta:1.0,d:'分散風險，穩穩賺的好選擇'},
- {id:'bank',n:'全民銀行',t:'股票',p0:35,mu:0.0003,vol:0.012,beta:0.7,d:'傳統金融股，波動小'},
- {id:'tea',n:'手搖飲連鎖',t:'股票',p0:80,mu:0.0003,vol:0.018,beta:0.9,d:'街頭常見的連鎖店'},
- {id:'chip',n:'晶片先鋒',t:'股票',p0:420,mu:0.0004,vol:0.024,beta:1.4,d:'科技成長股，漲跌都兇'},
- {id:'green',n:'綠能電力',t:'股票',p0:25,mu:0.0003,vol:0.032,beta:1.2,d:'題材股，容易暴漲暴跌'},
- {id:'gold',n:'黃金',t:'避險',p0:2000,mu:0.0002,vol:0.008,beta:-0.2,d:'股市崩盤時的避風港'},
- {id:'pxl',n:'像素幣',t:'加密',p0:600,mu:0.0003,vol:0.06,beta:1.6,d:'高風險高報酬的數位貨幣'},
- {id:'doge',n:'柴犬幣',t:'加密',p0:8,mu:-0.0003,vol:0.1,beta:1.5,d:'迷因幣，可能翻倍也可能歸零'},
+ {id:'etf',n:'大盤ETF',t:'ETF',p0:100,mu:0.0003,vol:0.009,beta:1.0,div:.006,d:'分散風險，穩穩賺的好選擇'},
+ {id:'bank',n:'全民銀行',t:'股票',p0:35,mu:0.0003,vol:0.012,beta:0.7,div:.015,d:'傳統金融股，配息高'},
+ {id:'tea',n:'手搖飲連鎖',t:'股票',p0:80,mu:0.0003,vol:0.018,beta:0.9,div:.008,d:'街頭常見的連鎖店'},
+ {id:'chip',n:'晶片先鋒',t:'股票',p0:420,mu:0.0004,vol:0.024,beta:1.4,div:.003,d:'科技成長股，漲跌都兇'},
+ {id:'green',n:'綠能電力',t:'股票',p0:25,mu:0.0003,vol:0.032,beta:1.2,div:0,d:'題材股，容易暴漲暴跌'},
+ {id:'gold',n:'黃金',t:'避險',p0:2000,mu:0.0002,vol:0.008,beta:-0.2,div:0,d:'股市崩盤時的避風港'},
+ {id:'pxl',n:'像素幣',t:'加密',p0:600,mu:0.0003,vol:0.06,beta:1.6,div:0,d:'高風險高報酬（有手機可 24 小時交易）'},
+ {id:'doge',n:'柴犬幣',t:'加密',p0:8,mu:-0.0003,vol:0.1,beta:1.5,div:0,d:'迷因幣，可能翻倍也可能歸零'},
  {id:'flat',n:'套房',t:'房產',p0:1500000,mu:0.0003,vol:0.004,beta:0.3,rent:0.00035,d:'每天收房租，房價慢慢漲'},
  {id:'house',n:'透天厝',t:'房產',p0:8000000,mu:0.0003,vol:0.004,beta:0.3,rent:0.00035,d:'每天收房租'},
  {id:'villa',n:'豪宅',t:'房產',p0:60000000,mu:0.0003,vol:0.004,beta:0.3,rent:0.00035,d:'有錢人的資產配置'}];
@@ -142,13 +151,13 @@ const NEWS=[
  ['flat',.05,'捷運新線通車，套房行情大漲'],['house',.05,'政府推出利多政策，透天厝看漲'],['villa',-.05,'奢侈稅上路，豪宅成交冷清'],
  ['etf',.04,'外資連續買超，大盤上攻'],['etf',-.04,'外資大賣，大盤下殺']];
 const ITEMS=[
- {id:'phone',n:'智慧型手機',cost:12000,st:2,fx:{pay:.05},d:'打工收入 +5%'},
+ {id:'phone',n:'智慧型手機',cost:12000,st:2,fx:{pay:.05},d:'打工 +5%，並能用手機 24 小時交易加密幣'},
  {id:'laptop',n:'筆電',cost:35000,st:3,fx:{pay:.1},d:'打工收入 +10%'},
- {id:'scooter',n:'機車',cost:80000,st:5,fx:{ecost:.2},d:'打工耗體力 -20%'},
+ {id:'scooter',n:'機車',cost:80000,st:5,fx:{ecost:.2,walk:.6},d:'走路速度 +60%、打工耗體力 -20%'},
  {id:'bag',n:'名牌包',cost:180000,st:15,fx:{mood:1},d:'心情每天 +1'},
- {id:'car',n:'汽車',cost:900000,st:25,fx:{pay:.12,ecost:.1},d:'打工收入 +12%、耗體力 -10%'},
+ {id:'car',n:'汽車',cost:900000,st:25,fx:{pay:.12,ecost:.1,walk:.6},d:'移動速度再 +60%、打工 +12%'},
  {id:'watch',n:'名錶',cost:2500000,st:40,fx:{emp:.05},d:'談生意有面子，員工產出 +5%'},
- {id:'sport',n:'跑車',cost:15000000,st:100,fx:{mood:2},d:'心情每天 +2'},
+ {id:'sport',n:'跑車',cost:15000000,st:100,fx:{mood:2,walk:.8},d:'移動速度再 +80%、心情 +2/天'},
  {id:'yacht',n:'私人遊艇',cost:120000000,st:300,fx:{emp:.1,mood:2},d:'員工產出 +10%、心情 +2/天'},
  {id:'jet',n:'私人飛機',cost:800000000,st:800,fx:{emp:.15,mood:3},d:'員工產出 +15%、心情 +3/天'},
  {id:'island',n:'私人島嶼',cost:6000000000,st:3000,fx:{mood:5},d:'終極夢想，心情 +5/天'}];
@@ -158,17 +167,44 @@ const HOUSES=[
  {n:'公寓',cost:300,price:150000,mood:2,st:10},
  {n:'市區豪華大樓',cost:1100,price:3000000,mood:3,st:40},
  {n:'山頂豪華別墅',cost:5500,price:50000000,mood:5,st:150}];
-const CONS=[
- {id:'tea',n:'🧋 珍珠奶茶',cost:65,mood:8,en:0},
- {id:'movie',n:'🎬 看電影',cost:350,mood:18,en:0},
- {id:'meal',n:'🍣 吃大餐',cost:1800,mood:28,en:15},
- {id:'trip',n:'✈️ 出國旅行',cost:40000,mood:70,en:60},
- {id:'spa',n:'🏝️ 奢華度假',cost:800000,mood:100,en:100}];
+const FOODS=[
+ {id:'cook',at:'home',n:'🍳 自己煮飯',cost:25,h:35,mood:0,t:1},
+ {id:'rice',at:'store',n:'🍙 飯糰',cost:35,h:22,mood:0,t:.25},
+ {id:'bento',at:'store',n:'🍱 便當',cost:70,h:42,mood:2,t:.5},
+ {id:'noodle',at:'food',n:'🍜 牛肉麵',cost:120,h:55,mood:6,t:.75},
+ {id:'steak',at:'food',n:'🥩 牛排',cost:900,h:70,mood:20,t:1.2},
+ {id:'fine',at:'food',n:'🍷 高級餐廳',cost:7000,h:85,mood:35,hp:3,t:2},
+ {id:'mich',at:'food',n:'⭐ 米其林主廚套餐',cost:60000,h:100,mood:60,hp:5,t:3}];
+const FUN=[
+ {id:'movie',n:'🎬 看電影',cost:350,mood:18,t:2},
+ {id:'ktv',n:'🎤 唱 KTV',cost:1200,mood:30,t:3},
+ {id:'trip',n:'✈️ 出國旅行（2 天）',cost:40000,mood:70,en:60,t:48},
+ {id:'spa',n:'🏝️ 奢華度假（1 天）',cost:800000,mood:100,en:100,hp:30,t:24}];
 const TIERS=[[0,'窮學生'],[5000,'打工仔'],[50000,'小資族'],[300000,'上班族達人'],[1e6,'百萬富翁'],[1e7,'千萬富翁'],[1e8,'億萬富翁'],[1e9,'十億富豪'],[1e10,'百億大亨'],[1e11,'傳說中的首富']];
 const REG=['熊市','盤整','牛市'];
 const BETS=[100,1000,10000,100000,1000000,10000000];
-const UNLOCK={work:0,biz:400,invest:3000,bank:1500,casino:800,shop:0,ach:0};
-const TABS=[['work','💼','打工技能'],['biz','🏢','事業'],['invest','📈','投資'],['bank','🏦','銀行'],['casino','🎰','賭場'],['shop','🛍️','購物'],['ach','🏆','成就']];
+
+/* 地點：門在下方（by+bh=8）的在北排，否則門在上方（y=11） */
+const LOCS=[
+ {id:'home',n:'我的家',sn:'家',ic:'🏠',bx:0,by:3,bw:4,bh:5,col:'#d98c5f',roof:'#a8432f',unl:0},
+ {id:'school',n:'補習班／學校',sn:'學校',ic:'🎓',bx:4,by:4,bw:3,bh:4,col:'#6c8ed9',roof:'#3a4f9a',hours:[8,21],unl:0},
+ {id:'gym',n:'健身房',sn:'健身',ic:'💪',bx:7,by:4,bw:3,bh:4,col:'#8a8a9a',roof:'#c0392b',hours:[6,23],unl:300},
+ {id:'corp',n:'我的公司',sn:'公司',ic:'🏢',bx:12,bw:9,col:'#5b77aa',roof:'#2e4a82',hours:[8,22],unl:400},
+ {id:'bank',n:'銀行',sn:'銀行',ic:'🏦',bx:23,by:3,bw:3,bh:5,col:'#e8e0c8',roof:'#8a7a4a',hours:[9,16],wk:1,unl:1500},
+ {id:'stock',n:'證券行',sn:'證券',ic:'📈',bx:26,by:4,bw:3,bh:4,col:'#3f9a7a',roof:'#1f5a48',hours:[9,14],wk:1,unl:3000},
+ {id:'agent',n:'房仲公司',sn:'房仲',ic:'🏘️',bx:29,by:4,bw:3,bh:4,col:'#d9a84a',roof:'#8a5a1a',hours:[9,18],wk:1,unl:30000},
+ {id:'store',n:'便利商店',sn:'超商',ic:'🏪',bx:0,by:12,bw:3,bh:4,col:'#4aa86a',roof:'#d94a4a',unl:0},
+ {id:'food',n:'餐廳',sn:'餐廳',ic:'🍜',bx:3,by:12,bw:3,bh:4,col:'#d95a4a',roof:'#8a2a2a',hours:[7,22],unl:0},
+ {id:'hosp',n:'醫院',sn:'醫院',ic:'🏥',bx:6,by:12,bw:4,bh:5,col:'#f0f0f5',roof:'#d94a6a',unl:0},
+ {id:'mall',n:'百貨公司',sn:'百貨',ic:'🛍️',bx:12,by:12,bw:5,bh:5,col:'#c070d0',roof:'#7a3a8a',hours:[10,22],unl:0},
+ {id:'casino',n:'賭場',sn:'賭場',ic:'🎰',bx:17,by:12,bw:4,bh:5,col:'#2a2a4a',roof:'#d9a010',hours:[18,6],unl:800},
+ {id:'ins',n:'保險公司',sn:'保險',ic:'🛡️',bx:23,by:12,bw:3,bh:4,col:'#4a8ad9',roof:'#1f4a8a',hours:[9,17],wk:1,unl:2500},
+ {id:'work',n:'工作場所',sn:'打工',ic:'⛏️',bx:26,by:12,bw:3,bh:4,col:'#a8a8b8',roof:'#e0b01c',hours:[6,23],unl:0},
+ {id:'park',n:'公園',sn:'公園',ic:'🌳',park:1,unl:0}];
+const LOCM={};LOCS.forEach(l=>LOCM[l.id]=l);
+const TREES=[[1,17],[3,18],[6,17],[8,19],[13,18],[16,17],[18,19],[19,17],[29,17],[30,19],[28,19],[31,16],[0,1],[5,1],[9,1],[13,1],[19,1],[24,1],[30,1],[14,19],[10,19],[2,19],[21,19]];
+const POND={x:23,y:17,w:3,h:3};
+const BENCH={x:27,y:17};
 
 /* ====================== 工具 ====================== */
 const $=s=>document.querySelector(s);
@@ -187,22 +223,22 @@ function fmt(n){n=Math.round(n);const neg=n<0,a=Math.abs(n);let s;
 const fmtP=p=>p<100?'$'+p.toFixed(2):fmt(p);
 const pct=x=>(x>=0?'+':'')+(x*100).toFixed(1)+'%';
 const colCls=x=>x>0?'up':x<0?'down':'';  // 台股習慣：紅漲綠跌
+function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h}}
 
 /* ====================== 狀態 ====================== */
 let S;
 function newState(){
- return{v:1,day:0,cash:100,dep:0,debt:0,energy:100,mood:70,
+ return{v:2,day:0,tod:7,cash:150,dep:0,debt:0,mort:0,energy:80,mood:70,health:90,hunger:70,
+  x:20,y:68,at:null,awakeH:0,
   sk:{body:0,comm:0,pro:0,fin:0},job:0,works:0,totalEarned:0,
   emp:{},empLv:{},office:0,own:{},house:0,hold:{},mk:{},regime:0,demand:1,
+  ins:{med:false,loss:false},tip:null,buff:null,karma:0,
   lotto:0,jackpot:20000000,addict:0,gambledToday:false,bet:1000,
-  st:{paid:0,won:0,realized:0,bigWin:0,lottoWin:0,borrowed:false,repaid:false,taxPaid:0,spent:0,crit:0},
-  qIncome:0,ema:60,todayWork:0,log:[],ach:{},won:false,over:false,mute:false,speed:1,tab:'work',seenTut:false,unl:{},tier:0,maxNW:100,
+  st:{paid:0,won:0,realized:0,bigWin:0,lottoWin:0,borrowed:false,repaid:false,taxPaid:0,spent:0,crit:0,talks:0,div:0},
+  qIncome:0,ema:60,todayWork:0,log:[],ach:{},won:false,over:false,mute:false,speed:1,tab:'here',seenTut:false,unl:{},tier:0,maxNW:100,
   newsLine:'市場平靜，今天沒有大新聞。',last:null};
 }
-function initMarket(){
- ASSETS.forEach(a=>{S.mk[a.id]={p:a.p0,h:[a.p0]}});
- for(let i=0;i<60;i++)stepPrices();
-}
+function initMarket(){ASSETS.forEach(a=>{S.mk[a.id]={p:a.p0,h:[a.p0]}});for(let i=0;i<60;i++)stepPrices()}
 function stepPrices(){
  const mkt=0.006*gauss(),rd=[-0.0012,0,0.0009][S.regime+1];
  for(const a of ASSETS){
@@ -213,11 +249,11 @@ function stepPrices(){
   m.h.push(m.p);if(m.h.length>90)m.h.shift();
  }
 }
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{const o=Object.assign({},S);delete o.phone;delete o.pend;localStorage.setItem(SAVE_KEY,JSON.stringify(o))}catch(e){}}
 function load(){
  try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
-  const o=JSON.parse(raw);if(!o||o.v!==1)return false;
-  const base=newState();S=Object.assign(base,o);S.st=Object.assign(base.st,o.st||{});
+  const o=JSON.parse(raw);if(!o||o.v!==2)return false;
+  const base=newState();S=Object.assign(base,o);S.st=Object.assign(base.st,o.st||{});S.ins=Object.assign(base.ins,o.ins||{});
   ASSETS.forEach(a=>{if(!S.mk[a.id])S.mk[a.id]={p:a.p0,h:[a.p0]}});
   return true}catch(e){return false}
 }
@@ -226,31 +262,46 @@ function load(){
 const cap=()=>100+8*S.sk.body;
 function itemFx(k){let v=0;for(const it of ITEMS)if(S.own[it.id]&&it.fx[k])v+=it.fx[k];return v}
 function moodMul(){return S.mood>=70?1.1:S.mood>=40?1:S.mood>=20?0.8:0.6}
+function bodyMul(){return(S.health<30?0.7:1)*(S.hunger<20?0.8:1)}
 function workPay(){
  const j=JOBS[S.job];
  let m=1+0.06*(S.sk.comm+S.sk.pro)+0.03*S.sk.body+itemFx('pay');
- return j.pay*m*moodMul();
+ if(S.buff&&S.buff.n>0)m*=S.buff.m;
+ return j.pay*m*moodMul()*bodyMul();
 }
 const workCost=()=>Math.max(2,Math.round(8*(1-Math.min(.5,itemFx('ecost')))));
 function reqOk(req){return Object.entries(req).every(([k,v])=>S.sk[k]>=v)}
 function reqText(req){const e=Object.entries(req);return e.length?e.map(([k,v])=>`${SKN[k]}Lv${v}${S.sk[k]>=v?'✓':''}`).join(' '):'無條件'}
-const skillCost=lv=>Math.round(120*Math.pow(2,lv));
+const skillCost=lv=>Math.round(120*Math.pow(2.6,lv));
 const empTrainCost=(e,lv)=>Math.round(e.cost*2*Math.pow(1.7,lv));
 const heads=()=>EMP.reduce((s,e)=>s+(S.emp[e.id]||0),0);
 function bizCalc(){
  let gross=0,sal=0,h=0;
  const cm=1+0.05*S.sk.comm,om=1+0.05*S.office,im=1+itemFx('emp');
  for(const e of EMP){const n=S.emp[e.id]||0;if(!n)continue;const lv=S.empLv[e.id]||0;h+=n;
-  gross+=e.out*Math.pow(n,0.93)*(1+0.18*lv)*cm*om*im*S.demand;
+  gross+=e.out*Math.pow(n,0.9)*(1+0.18*lv)*cm*om*im*S.demand;
   sal+=e.sal*n*(1+0.08*lv);}
  return{gross,sal,rent:OFF[S.office].rent,heads:h};
 }
 function invValue(){let v=0;for(const a of ASSETS){const h=S.hold[a.id];if(h&&h.q>0)v+=h.q*S.mk[a.id].p}return v}
-const netWorth=()=>S.cash+S.dep+invValue()-S.debt;
+const netWorth=()=>S.cash+S.dep+invValue()-S.debt-S.mort;
 const feeRate=a=>(a.t==='房產'?0.01:0.0015)*(1-0.05*S.sk.fin);
-const creditLeft=()=>Math.max(0,3000+0.6*(S.cash+S.dep+invValue())-S.debt);
+const creditLeft=()=>Math.max(0,3000+0.6*(S.cash+S.dep+invValue()-S.mort)-S.debt);
 function status(){let s=HOUSES[S.house].st;for(const it of ITEMS)if(S.own[it.id])s+=it.st;return s}
 function tierOf(nw){let i=0;TIERS.forEach((t,k)=>{if(nw>=t[0])i=k});return i}
+const medPrem=()=>Math.max(10,Math.round(S.ema*0.02)),lossPrem=()=>Math.max(6,Math.round(S.ema*0.012));
+const insPrem=()=>(S.ins.med?medPrem():0)+(S.ins.loss?lossPrem():0);
+const walkSpeed=()=>80*(1+itemFx('walk'));
+
+/* ====================== 地點／營業時間 ====================== */
+const isUnl=id=>S.totalEarned>=LOCM[id].unl||!!S.unl[id];
+function isOpen(id){
+ const l=LOCM[id];if(l.wk&&S.day%7>=5)return false;if(!l.hours)return true;
+ const[a,b]=l.hours,t=S.tod;return a<b?(t>=a&&t<b):(t>=a||t<b);
+}
+function hoursText(l){return(l.wk?'平日 ':'每天 ')+(l.hours?`${l.hours[0]}:00–${l.hours[1]}:00`:'24 小時')}
+function clockStr(){const h=Math.floor(S.tod),m=Math.floor((S.tod-h)*60/10)*10;return`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`}
+function dateStr(){const y=Math.floor(S.day/360)+1,m=Math.floor((S.day%360)/30)+1,d=S.day%30+1;return`第${y}年${m}月${d}日 ${WD[S.day%7]}`}
 
 /* ====================== 金錢操作 ====================== */
 function earn(v){S.cash+=v;S.totalEarned+=v;S.qIncome+=v}
@@ -262,7 +313,8 @@ function noMoney(){toast('現金不夠！','bad');beep('bad')}
 function log(msg,k){S.log.push({d:S.day,m:msg,k:k||''});if(S.log.length>60)S.log.shift();renderLog()}
 let lastToast={m:'',t:0};
 function toast(msg,k){const n=Date.now();if(lastToast.m===msg&&n-lastToast.t<1500)return;lastToast={m:msg,t:n};
- const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=msg;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3200)}
+ const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();
+ const d=document.createElement('div');d.className='toast '+(k||'');d.textContent=msg;box.appendChild(d);setTimeout(()=>d.remove(),3200)}
 
 /* ====================== 聲音 ====================== */
 let AC;
@@ -277,33 +329,383 @@ function beep(k){
  }catch(e){}
 }
 
+/* ====================== 時間推進 ====================== */
+let depth=0,sleeping=false;
+function advance(h){
+ depth++;
+ let left=h;
+ while(left>1e-6){
+  const dh=Math.min(left,0.5);left-=dh;
+  hourStep(dh);
+  S.tod+=dh;
+  if(S.tod>=24){S.tod-=24;dailyTick()}
+  if(S.over)break;
+ }
+ depth--;
+ if(depth===0&&S.pend){const p=S.pend;S.pend=null;handlePend(p)}
+}
+function hourStep(dh){
+ S.hunger=Math.max(0,S.hunger-0.7*dh);
+ if(sleeping){S.energy=Math.min(cap(),S.energy+(S.hunger<20?3.5:7)*dh);S.health=Math.min(100,S.health+1*dh)}
+ else{S.energy=Math.min(cap(),S.energy+0.6*dh);S.awakeH+=dh;if(S.awakeH>=28&&!S.pend)S.pend='collapse'}
+ if(S.hunger<=0)S.health-=0.35*dh;
+ S.mood=Math.max(0,S.mood-0.14*dh);
+ if(S.health<=0&&!S.pend)S.pend='hosp';
+}
+function handlePend(p){
+ if(p==='collapse'){S.health=Math.max(5,S.health-8);S.mood=Math.max(0,S.mood-8);toast('😵 你累到昏倒了！','bad');log('連續太久沒睡，累到昏倒，睡了一覺','bad');beep('bad');sleepFor(8)}
+ else if(p==='hosp'){const c=Math.round((S.ema*3+2000)*(S.ins.med?.2:1));payForced(c);S.health=50;toast('🚑 你被送進醫院！','bad');log('健康歸零被送醫，住院一天，花費 '+fmt(c),'bad');S.mood=Math.max(0,S.mood-15);beep('lose');sleepFor(24)}
+}
+function sleepFor(h){sleeping=true;advance(h);sleeping=false;S.awakeH=0;S.mood=Math.min(100,S.mood+0.15*h)}
+
+/* ====================== 每日結算 ====================== */
+function dailyTick(){
+ if(S.over)return;
+ S.day++;
+ if(Math.random()<1/70){const r=Math.random();S.regime=r<.35?1:r<.75?0:-1;log('市場氣氛轉為「'+REG[S.regime+1]+'」','news')}
+ S.demand=clamp(S.demand+0.06*gauss()-0.12*(S.demand-1),0.65,1.5);
+ stepPrices();applyTip();marketNews();
+ const b=bizCalc();let dayInc=S.todayWork;
+ if(b.heads>0||b.rent>0){const net=b.gross-b.sal-b.rent;if(net>=0){earn(net);dayInc+=net}else payForced(-net)}
+ let rentInc=0;for(const a of ASSETS)if(a.rent){const h=S.hold[a.id];if(h&&h.q>0)rentInc+=h.q*S.mk[a.id].p*a.rent}
+ if(rentInc>0){earn(rentInc);dayInc+=rentInc}
+ payForced(8+HOUSES[S.house].cost+insPrem());
+ if(S.dep>0){const di=S.dep*0.00018*(1+0.1*S.sk.fin);S.dep+=di;S.totalEarned+=di;S.qIncome+=di}
+ if(S.debt>0)S.debt*=1.0006;
+ if(S.mort>0)S.mort*=1.0002;
+ S.ema=S.ema*0.9+dayInc*0.1;S.todayWork=0;
+ S.mood=clamp(S.mood+itemFx('mood')+HOUSES[S.house].mood,0,100);
+ if(S.addict>60&&!S.gambledToday){S.mood=Math.max(0,S.mood-3);if(Math.random()<.3)log('手癢想賭兩把⋯⋯心情 -3','bad')}
+ S.addict=Math.max(0,S.addict-1);S.gambledToday=false;
+ if(S.lotto>0)drawLotto();
+ S.jackpot+=250000;
+ if(Math.random()<.22)randomEvent();
+ if(S.day%90===45)payDividends();
+ if(S.day%90===0)payTax();
+ if(netWorth()<-100000)gameOver();
+ const nw=netWorth();S.maxNW=Math.max(S.maxNW,nw);
+ checkTier(nw);checkUnlocks();checkAch();
+ if(!S.won&&nw>=1e8){S.won=true;beep('big');modal('<h3>🎉 恭喜！你成為億萬富翁！</h3><p>淨資產突破 <b class="gold">1 億</b>！從發傳單到商業帝國，你做到了。</p><p class="dim">還有更高的目標：十億、百億、傳說中的首富⋯⋯要繼續挑戰嗎？</p>',[['繼續經營','y','close']])}
+ save();render();
+}
+function marketNews(){
+ const r=Math.random();
+ if(r<.04){S.newsLine='全球股災！各國股市暴跌（黃金逆勢上漲）';applyMacro(-.08);log(S.newsLine,'news');return}
+ if(r<.075){S.newsLine='央行釋出利多，全球股市大漲！';applyMacro(.06);log(S.newsLine,'news');return}
+ if(r<.25){const n=pick(NEWS);const a=ASSETS.find(x=>x.id===n[0]);S.mk[n[0]].p=Math.max(a.p0*.03,S.mk[n[0]].p*(1+n[1]));
+  S.mk[n[0]].h[S.mk[n[0]].h.length-1]=S.mk[n[0]].p;S.newsLine=n[2];log(n[2],'news')}
+}
+function applyMacro(x){for(const a of ASSETS){const m=S.mk[a.id];m.p=Math.max(a.p0*.03,m.p*(1+x*a.beta));m.h[m.h.length-1]=m.p}}
+function applyTip(){
+ if(!S.tip)return;const a=ASSETS.find(x=>x.id===S.tip.id),m=S.mk[a.id];
+ const real=Math.random()<.6,dir=real?S.tip.dir:-S.tip.dir,mag=0.05+a.vol*3;
+ m.p=Math.max(a.p0*.03,m.p*(1+dir*mag));m.h[m.h.length-1]=m.p;
+ log(`內線消息${real?'應驗了':'是假的'}：${a.n} ${dir>0?'上漲':'下跌'} ${(mag*100).toFixed(0)}%`,real?'good':'bad');S.tip=null;
+}
+function payDividends(){
+ let tot=0;for(const a of ASSETS)if(a.div){const h=S.hold[a.id];if(h&&h.q>0)tot+=h.q*S.mk[a.id].p*a.div}
+ if(tot>0){earn(tot);S.st.div+=tot;log('💰 股息入帳 '+fmt(tot),'good');toast('股息入帳 '+fmt(tot),'good');beep('coin')}
+}
+function drawLotto(){
+ let won=0,jp=false;
+ for(let i=0;i<S.lotto;i++){
+  if(Math.random()<1/200000){won+=S.jackpot;jp=true;S.jackpot=20000000;S.st.lottoWin++;break}
+  if(Math.random()<1/35)won+=5000;
+ }
+ const n=S.lotto;S.lotto=0;
+ if(won>0){S.cash+=won;S.st.won+=won;S.mood=Math.min(100,S.mood+8);
+  log(jp?`🎊 大樂透頭獎！！！獲得 ${fmt(won)}`:`大樂透 ${n} 張，中獎 ${fmt(won)}`,'gold');if(jp){beep('big');toast('🎊 樂透頭獎 '+fmt(won),'good')}else beep('win')}
+ else log(`大樂透 ${n} 張，全部槓龜`,'bad');
+}
+function payTax(){
+ const inc=Math.max(0,S.qIncome);const br=[[30000,0],[300000,.08],[3000000,.18],[30000000,.28],[Infinity,.38]];
+ let prev=0,tax=0;for(const[lim,r]of br){if(inc>prev)tax+=(Math.min(inc,lim)-prev)*r;prev=lim}
+ tax*=1-0.02*S.sk.fin;tax=Math.round(tax);S.qIncome=0;
+ if(tax>0){payForced(tax);S.st.taxPaid+=tax;log(`📋 季度報稅：所得 ${fmt(inc)}，繳稅 ${fmt(tax)}`,'bad');toast('繳稅 '+fmt(tax),'bad')}
+ else log(`📋 季度報稅：所得 ${fmt(inc)}，免稅`,'news');
+}
+function eventSick(overwork){const c=Math.round((S.ema*rnd(.3,1)+200)*(S.ins.med?.2:1));payForced(c);S.health=Math.max(1,S.health-12);S.mood=Math.max(0,S.mood-10);
+ log((overwork?'過勞生病了！':'感冒看醫生，')+'花費 '+fmt(c)+(S.ins.med?'（醫療險已理賠 80%）':''),'bad');beep('bad')}
+function lossAmt(v){return S.ins.loss?Math.round(v*.3):v}
+function randomEvent(){
+ const e=S.ema,h=bizCalc();
+ const L=[
+  ()=>{const v=Math.round(e*rnd(.3,1));S.cash+=v;log('路上撿到錢包裡的現金 +'+fmt(v),'good')},
+  ()=>{const v=Math.round(e*rnd(.5,1.5)+100);S.cash+=v;S.mood=Math.min(100,S.mood+5);log('收到紅包 +'+fmt(v),'good')},
+  ()=>{const v=lossAmt(Math.round(e*rnd(.2,.6)+50));payForced(v);log('違規被開罰單 -'+fmt(v),'bad')},
+  ()=>eventSick(false),
+  ()=>{if(Math.random()<0.08*S.sk.fin)log('接到詐騙電話，但你的理財知識識破了！','good');else{const v=lossAmt(Math.round(Math.min(Math.max(S.cash,0)*.1,e*3)+30));payForced(v);S.mood=Math.max(0,S.mood-6);log('被詐騙集團騙走 '+fmt(v),'bad')}},
+  ()=>{const v=lossAmt(Math.round(e*.3+100));payForced(v);S.mood=Math.max(0,S.mood-5);log('手機摔到螢幕裂了，維修 -'+fmt(v),'bad')},
+  ()=>{if(h.heads>0){const v=Math.round(h.gross*rnd(2,5));earn(v);log('🎉 接到大訂單！額外獲利 +'+fmt(v),'good');beep('win')}else{const v=Math.round(e*.5+100);S.cash+=v;log('朋友還你錢 +'+fmt(v),'good')}},
+  ()=>{if(h.heads>0){const v=Math.round(h.gross*rnd(.3,.6));payForced(v);log('員工集體請假，損失 '+fmt(v),'bad')}else{S.mood=Math.min(100,S.mood+8);log('同學請你喝飲料，心情 +8','good')}},
+  ()=>{const v=Math.round(e*.3+100);payForced(v);S.mood=Math.min(100,S.mood+15);log('朋友邀約聚餐，花 '+fmt(v)+'，心情 +15','news')},
+  ()=>{const v=ri(200,1000);S.cash+=v;log('統一發票中獎 +'+fmt(v),'good')},
+  ()=>{const v=lossAmt(Math.round(Math.min(S.cash*.05,e*4)));if(v>0){S.cash-=v;log('錢包被扒了 -'+fmt(v),'bad')}else log('有小偷靠近但你什麼都沒有😎','news')},
+  ()=>{S.energy=Math.max(0,S.energy-15);S.hunger=Math.max(0,S.hunger-10);log('半夜被鄰居吵到睡不好，體力 -15','bad')}];
+ let f=pick(L);
+ if(S.karma>0&&Math.random()<Math.min(.3,S.karma*.01)){const bad=[2,3,4,5,10,11];const i=L.indexOf(f);if(bad.includes(i))f=L[pick([0,1,6,9])]}
+ f();
+}
+function gameOver(){
+ S.over=true;beep('lose');save();
+ modal(`<h3>💀 你破產了⋯⋯</h3><p>負債失控，淨資產跌到 ${fmt(netWorth())}。</p><p class="dim">人生可以重來。這次先把基本功練好，別借太多錢，也別把錢都押在高風險的東西上。</p>`,[['重新開始','r','confirmReset']]);
+}
+
+/* ====================== 等級／解鎖／成就 ====================== */
+function checkTier(nw){const t=tierOf(nw);if(t>S.tier){S.tier=t;const r=Math.round(TIERS[t][0]*0.005);S.cash+=r;
+ beep('big');toast(`🏅 晉升「${TIERS[t][1]}」！獎金 ${fmt(r)}`,'good');log(`晉升為「${TIERS[t][1]}」，獎金 ${fmt(r)}`,'gold')}}
+function checkUnlocks(){let ch=false;for(const l of LOCS){if(!S.unl[l.id]&&S.totalEarned>=l.unl){S.unl[l.id]=1;if(l.unl>0){ch=true;toast(`🔓 小鎮新設施開放：${l.n}`,'good');beep('win');log('「'+l.n+'」開放了','gold')}}}if(ch)groundKey=''}
+const ACH=[
+ {id:'a1',n:'第一份工',d:'打工 1 次',c:()=>S.works>=1,r:50},
+ {id:'a2',n:'打工人',d:'打工 100 次',c:()=>S.works>=100,r:1000},
+ {id:'a3',n:'工作狂',d:'打工 1000 次',c:()=>S.works>=1000,r:30000},
+ {id:'a4',n:'幸運小費',d:'拿到 10 次小費',c:()=>S.st.crit>=10,r:800},
+ {id:'a5',n:'升級了',d:'轉職到外送員以上',c:()=>S.job>=2,r:500},
+ {id:'a6',n:'白領階級',d:'轉職到部門經理',c:()=>S.job>=6,r:30000},
+ {id:'a7',n:'集團總裁',d:'成為集團總裁',c:()=>S.job>=8,r:2000000},
+ {id:'b1',n:'老闆誕生',d:'請第一位員工',c:()=>heads()>=1,r:200},
+ {id:'b2',n:'小公司',d:'員工 10 人',c:()=>heads()>=10,r:20000},
+ {id:'b3',n:'中型企業',d:'員工 50 人',c:()=>heads()>=50,r:800000},
+ {id:'b4',n:'百人大廠',d:'員工 100 人',c:()=>heads()>=100,r:10000000},
+ {id:'b5',n:'搬新家',d:'事業升級到辦公室',c:()=>S.office>=2,r:5000},
+ {id:'b6',n:'跨國企業',d:'擴建到跨國總部',c:()=>S.office>=5,r:50000000},
+ {id:'s1',n:'好學生',d:'任一技能 Lv5',c:()=>Object.values(S.sk).some(v=>v>=5),r:2000},
+ {id:'s2',n:'全能',d:'四項技能都 Lv5',c:()=>Object.values(S.sk).every(v=>v>=5),r:100000},
+ {id:'s3',n:'登峰造極',d:'任一技能 Lv10',c:()=>Object.values(S.sk).some(v=>v>=10),r:500000},
+ {id:'i1',n:'小股東',d:'第一次買進投資',c:()=>invValue()>0,r:300},
+ {id:'i2',n:'分散風險',d:'同時持有 5 種資產',c:()=>ASSETS.filter(a=>S.hold[a.id]&&S.hold[a.id].q>0).length>=5,r:30000},
+ {id:'i3',n:'包租公',d:'買下任何一間房產',c:()=>ASSETS.some(a=>a.rent&&S.hold[a.id]&&S.hold[a.id].q>0),r:50000},
+ {id:'i4',n:'大賺一筆',d:'累計已實現獲利 10 萬',c:()=>S.st.realized>=100000,r:10000},
+ {id:'i5',n:'股神',d:'累計已實現獲利 1000 萬',c:()=>S.st.realized>=10000000,r:1000000},
+ {id:'i6',n:'領息族',d:'累計領到股息 1 萬',c:()=>S.st.div>=10000,r:2000},
+ {id:'k1',n:'錢滾錢',d:'銀行存款 10 萬',c:()=>S.dep>=100000,r:3000},
+ {id:'k2',n:'借錢小心',d:'第一次借款',c:()=>S.st.borrowed,r:0},
+ {id:'k3',n:'無債一身輕',d:'借款後全數還清',c:()=>S.st.repaid,r:5000},
+ {id:'g1',n:'小賭怡情',d:'累計下注 1 萬',c:()=>S.st.paid>=10000,r:0},
+ {id:'g2',n:'賭徒',d:'賭場累計輸 10 萬',c:()=>S.st.paid-S.st.won>=100000,r:0},
+ {id:'g3',n:'一把翻身',d:'單次賭贏 100 萬以上',c:()=>S.st.bigWin>=1000000,r:100000},
+ {id:'g4',n:'賭紅眼',d:'賭癮達到 100',c:()=>S.addict>=100,r:0},
+ {id:'g5',n:'天選之人',d:'中大樂透頭獎',c:()=>S.st.lottoWin>=1,r:0},
+ {id:'m1',n:'有手機',d:'買手機',c:()=>S.own.phone,r:300},
+ {id:'m2',n:'有車一族',d:'買汽車',c:()=>S.own.car,r:50000},
+ {id:'m3',n:'海上霸主',d:'買遊艇',c:()=>S.own.yacht,r:5000000},
+ {id:'m4',n:'空中之王',d:'買私人飛機',c:()=>S.own.jet,r:30000000},
+ {id:'m5',n:'島主',d:'買下私人島嶼',c:()=>S.own.island,r:200000000},
+ {id:'m6',n:'住進別墅',d:'搬進山頂豪華別墅',c:()=>S.house>=4,r:2000000},
+ {id:'t1',n:'納稅大戶',d:'累計繳稅 100 萬',c:()=>S.st.taxPaid>=1000000,r:0},
+ {id:'l1',n:'健康寶寶',d:'投保醫療險',c:()=>S.ins.med,r:500},
+ {id:'l2',n:'社交達人',d:'和路人聊天 10 次',c:()=>S.st.talks>=10,r:2000},
+ {id:'l3',n:'好心人',d:'累積善行 5 點',c:()=>S.karma>=5,r:5000},
+ {id:'l4',n:'房貸族',d:'用房貸買房',c:()=>S.mort>0,r:0},
+ {id:'n1',n:'百萬富翁',d:'淨資產 100 萬',c:()=>netWorth()>=1e6,r:20000},
+ {id:'n2',n:'千萬富翁',d:'淨資產 1000 萬',c:()=>netWorth()>=1e7,r:200000},
+ {id:'n3',n:'億萬富翁',d:'淨資產 1 億',c:()=>netWorth()>=1e8,r:2000000},
+ {id:'n4',n:'十億富豪',d:'淨資產 10 億',c:()=>netWorth()>=1e9,r:20000000},
+ {id:'n5',n:'首富',d:'淨資產 1000 億',c:()=>netWorth()>=1e11,r:0}];
+function checkAch(){for(const a of ACH){if(!S.ach[a.id]&&a.c()){S.ach[a.id]=S.day+1;if(a.r)S.cash+=a.r;toast(`🏆 成就：${a.n}${a.r?'（獎金 '+fmt(a.r)+'）':''}`,'good');log('成就解鎖：'+a.n,'gold');beep('win')}}}
+
+/* ====================== 地圖與移動 ====================== */
+function bRect(l){
+ if(l.id==='corp'){const bh=[3,4,5,6,7,7][S.office];return{bx:12,by:8-bh,bw:9,bh}}
+ return{bx:l.bx,by:l.by,bw:l.bw,bh:l.bh};
+}
+function doorOf(l){
+ if(l.park)return{x:BENCH.x,y:BENCH.y};
+ const r=bRect(l),north=(r.by+r.bh===8);
+ return{x:r.bx+Math.floor(r.bw/2),y:north?8:11};
+}
+let BL=[];
+function buildBlocked(){
+ BL=Array.from({length:GH},()=>Array(GW).fill(0));
+ for(const l of LOCS){if(l.park)continue;const r=bRect(l);for(let y=r.by;y<r.by+r.bh;y++)for(let x=r.bx;x<r.bx+r.bw;x++)BL[y][x]=1}
+ for(const[x,y]of TREES)BL[y][x]=1;
+ for(let y=POND.y;y<POND.y+POND.h;y++)for(let x=POND.x;x<POND.x+POND.w;x++)BL[y][x]=1;
+}
+const tileBlocked=(tx,ty)=>tx<0||ty<0||tx>=GW||ty>=GH||BL[ty][tx];
+const blockedPx=(x,y)=>tileBlocked(Math.floor(x/T),Math.floor(y/T));
+function tryMove(dx,dy){
+ const nx=S.x+dx,ny=S.y+dy;
+ if(!(blockedPx(nx-2,S.y)||blockedPx(nx+2,S.y)))S.x=nx;
+ if(!(blockedPx(S.x-2,ny)||blockedPx(S.x+2,ny)))S.y=ny;
+}
+function bfs(sx,sy,tx,ty){
+ if(tileBlocked(tx,ty))return null;
+ const prev=Array.from({length:GH},()=>Array(GW).fill(null)),q=[[sx,sy]];prev[sy][sx]=[-1,-1];
+ const D=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(let i=0;i<q.length;i++){const[x,y]=q[i];if(x===tx&&y===ty)break;
+  for(const[dx,dy]of D){const nx=x+dx,ny=y+dy;if(tileBlocked(nx,ny)||prev[ny][nx])continue;prev[ny][nx]=[x,y];q.push([nx,ny])}}
+ if(!prev[ty][tx])return null;
+ const path=[];let c=[tx,ty];while(c[0]!==sx||c[1]!==sy){path.push(c);c=prev[c[1]][c[0]]}
+ return path.reverse();
+}
+const P={path:[],moving:false,dir:2,step:0,intent:null,workAnim:0,dest:null};
+const keys={};
+function walkToTile(tx,ty,intent){
+ const sx=clamp(Math.floor(S.x/T),0,GW-1),sy=clamp(Math.floor(S.y/T),0,GH-1);
+ const p=bfs(sx,sy,tx,ty);if(!p){toast('那裡走不到','bad');return false}
+ P.path=p;P.intent=intent||null;P.dest={x:tx,y:ty};return true;
+}
+function autoWalk(id){
+ const l=LOCM[id],d=doorOf(l);
+ if(S.at===id){S.tab='here';render();return}
+ if(walkToTile(d.x,d.y,{loc:id})){S.tab='here';renderTabs()}
+}
+function keyVec(){
+ let x=0,y=0;
+ if(keys.left||keys.a)x--;if(keys.right||keys.d)x++;if(keys.up||keys.w)y--;if(keys.down||keys.s)y++;
+ return{x,y};
+}
+function moveStep(dt){
+ const sp=Math.max(S.speed,1),dist=walkSpeed()*sp*dt,kv=keyVec();
+ P.moving=false;
+ if(kv.x||kv.y){
+  P.path=[];P.intent=null;P.dest=null;
+  const n=Math.hypot(kv.x,kv.y),steps=Math.max(1,Math.ceil(dist/2));
+  for(let i=0;i<steps;i++)tryMove(kv.x/n*dist/steps,kv.y/n*dist/steps);
+  P.moving=true;P.dir=Math.abs(kv.x)>Math.abs(kv.y)?(kv.x<0?1:3):(kv.y<0?0:2);
+ }else if(P.path.length){
+  let left=dist;
+  while(left>0&&P.path.length){
+   const[tx,ty]=P.path[0],cx2=tx*T+4,cy2=ty*T+4,dx=cx2-S.x,dy=cy2-S.y,d=Math.hypot(dx,dy);
+   if(d<=left){S.x=cx2;S.y=cy2;left-=d;P.path.shift()}
+   else{S.x+=dx/d*left;S.y+=dy/d*left;left=0;P.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?0:2)}
+  }
+  P.moving=true;
+  if(!P.path.length){P.dest=null;onArrive()}
+ }
+ if(P.moving)P.step+=dt*sp*6;
+}
+function onArrive(){
+ const it=P.intent;P.intent=null;
+ if(it&&it.npc){const n=NPC[it.npc-1];if(n&&Math.hypot(n.x-S.x,n.y-S.y)<16)talk(n)}
+}
+function curLoc(){
+ const tx=Math.floor(S.x/T),ty=Math.floor(S.y/T);let best=null,bd=9;
+ for(const l of LOCS){const d=doorOf(l),dd=Math.max(Math.abs(d.x-tx),Math.abs(d.y-ty));if(dd<=1&&dd<bd){bd=dd;best=l.id}}
+ return best;
+}
+
+/* ====================== NPC 路人 ====================== */
+const NPC=[];
+const NPCNAMES=['阿明','小美','王大哥','陳阿姨','阿財','學長'];
+function initNPC(){
+ NPC.length=0;
+ const cols=['#d94a4a','#4a8ad9','#4ad98a','#d9a84a','#b04ad9','#4ad9d9'],hairs=['#222','#5a3818','#c0a060','#111','#7a2a2a','#333'];
+ for(let i=0;i<6;i++){let tx,ty;do{tx=ri(0,GW-1);ty=pick([8,9,10,11])}while(tileBlocked(tx,ty));
+  NPC.push({x:tx*T+4,y:ty*T+4,c:cols[i],hair:hairs[i],path:[],wait:rnd(0,3),cd:-1,name:NPCNAMES[i],dir:2,step:0})}
+}
+function npcStep(dt){
+ const sp=Math.min(Math.max(S.speed,0),3);
+ for(const n of NPC){
+  if(sp===0)continue;
+  if(n.path.length){
+   let left=14*sp*dt;
+   while(left>0&&n.path.length){const[tx,ty]=n.path[0],cx2=tx*T+4,cy2=ty*T+4,dx=cx2-n.x,dy=cy2-n.y,d=Math.hypot(dx,dy);
+    if(d<=left){n.x=cx2;n.y=cy2;left-=d;n.path.shift()}else{n.x+=dx/d*left;n.y+=dy/d*left;left=0;n.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?0:2)}}
+   n.step+=dt*sp*5;
+  }else{
+   n.wait-=dt*sp;
+   if(n.wait<=0){
+    const sx=Math.floor(n.x/T),sy=Math.floor(n.y/T);let tx,ty,tries=0;
+    do{tx=clamp(sx+ri(-8,8),0,GW-1);ty=clamp(sy+ri(-6,6),0,GH-1);tries++}while((tileBlocked(tx,ty)||(tx===sx&&ty===sy))&&tries<20);
+    const p=bfs(sx,sy,tx,ty);if(p)n.path=p;n.wait=rnd(1,6);
+   }
+  }
+ }
+}
+function nearNPC(r){let b=null,bd=r||14;for(const n of NPC){const d=Math.hypot(n.x-S.x,n.y-S.y);if(d<bd){bd=d;b=n}}return b}
+function talk(n){
+ if(S.day===n.cd){modal(`<h3>🗣️ ${n.name}</h3><p>「我們剛剛不是聊過了嗎？」</p>`,[['好吧','','close']]);return}
+ n.cd=S.day;S.st.talks++;
+ const r=Math.random();
+ if(r<.25){
+  S.mood=Math.min(100,S.mood+8);
+  modal(`<h3>🗣️ ${n.name}</h3><p>你們愉快地聊了一會兒，心情 +8。</p><p class="dim">${n.name}說：「最近大家都在講，現在是${REG[S.regime+1]}啊。」</p>`,[['謝啦','','close']]);
+ }else if(r<.45){
+  const pool=ASSETS.filter(a=>a.t!=='房產'),a=pick(pool),dir=Math.random()<.5?1:-1;S.tip={id:a.id,dir};
+  modal(`<h3>🤫 ${n.name}（神祕兮兮）</h3><p>「我跟你說喔，我表哥在${a.n}上班，聽說最近股價要<b class="${dir>0?'up':'down'}">${dir>0?'大漲':'大跌'}</b>！」</p><p class="dim">⚠️ 內線消息不一定準，只有大約六成會應驗。</p>`,[['謝謝，我記著','y','close']]);
+  log(`聽到內線消息：${a.n} 會${dir>0?'大漲':'大跌'}（不一定準）`,'news');
+ }else if(r<.62){
+  const amt2=Math.round(Math.max(500,S.ema*6));
+  if(S.sk.fin>=4){modal(`<h3>🕴️ ${n.name}</h3><p>「有個保證獲利的投資，只要 ${fmt(amt2)}⋯⋯」</p><p class="down">你的理財知識讓你一眼識破這是詐騙，直接拒絕了。</p>`,[['走開','','close']]);log('識破一次投資詐騙','good')}
+  else modal(`<h3>🕴️ ${n.name}（笑容可疑）</h3><p>「朋友，有個<b>保證獲利</b>的投資，只要 ${fmt(amt2)}，三天翻倍！」</p><p class="warn">天下沒有白吃的午餐⋯⋯</p>`,[['投資！','r','scam'+amt2],['拒絕','g','close']]);
+ }else if(r<.8){
+  const amt2=Math.round(Math.max(100,S.ema*.3));
+  modal(`<h3>🧓 ${n.name}（需要幫助）</h3><p>「年輕人，可以幫幫我嗎？」</p><p class="dim">捐 ${fmt(amt2)}，心情 +6，累積善行。善行多了運氣會變好（壞事發生的機率降低）。</p>`,[['捐錢 '+fmt(amt2),'g','donate'+amt2],['不了','','close']]);
+ }else if(r<.92){
+  S.buff={m:1.25,n:10};
+  modal(`<h3>🗣️ ${n.name}</h3><p>「聽說工作場所最近缺人，薪水加成！」</p><p class="gold">接下來 10 班打工收入 +25%！</p>`,[['太好了','y','close']]);
+ }else{
+  const v=Math.round(Math.max(50,S.ema*.5));S.cash+=v;
+  modal(`<h3>🗣️ ${n.name}</h3><p>「欸，上次欠你的錢還你啦！」</p><p class="up">+${fmt(v)}</p>`,[['收下','g','close']]);beep('coin');
+ }
+}
+
 /* ====================== 行動 ====================== */
-function doWork(){
- const c=workCost();
- if(S.energy<c){toast('體力不足！喝咖啡或睡一覺吧','bad');beep('bad');return}
- S.energy-=c;
- let pay=workPay();const crit=Math.random()<0.08;if(crit){pay*=3;S.st.crit++}
- pay=Math.round(pay);earn(pay);S.works++;S.todayWork+=pay;
- scene.kick=performance.now();pop((crit?'小費! ':'')+'+'+fmt(pay),crit?'#ffd23f':'#7dffb0');
- beep('coin');renderFast();checkAch();
+function req(a,d){
+ switch(a){
+  case 'work':return 'work';
+  case 'train':return SKILLS.find(s=>s.id===d.id).at;
+  case 'workout':return 'gym';
+  case 'hire':case 'fire':case 'trainEmp':case 'office':return 'corp';
+  case 'buy':case 'sell':{const as=ASSETS.find(x=>x.id===d.id);return as.t==='房產'?'agent':(as.t==='加密'&&S.own.phone&&S.phone)?'phone':'stock'}
+  case 'buyM':case 'house':return 'agent';
+  case 'dep':case 'wd':case 'loan':case 'repay':case 'repayM':return 'bank';
+  case 'bet':case 'scratch':case 'slot':case 'dice':case 'roul':return 'casino';
+  case 'lotto':case 'coffee':return 'store';
+  case 'item':case 'fun':return 'mall';
+  case 'eat':return FOODS.find(f=>f.id===d.id).at;
+  case 'heal':return 'hosp';
+  case 'insMed':case 'insLoss':return 'ins';
+  case 'sleep':case 'tv':return 'home';
+  case 'stroll':case 'nap':return 'park';
+ }
+ return null;
 }
 function amt(n,max){return n==='all'?max:n==='half'?Math.floor(max/2):Math.min(max,+n)}
 function act(a,d){
- if(S.over&&a!=='reset'&&a!=='confirmReset')return;
+ d=d||{};
+ if(S.over&&a!=='confirmReset'&&a!=='reset')return;
+ if(a==='work'){doWork();return}
+ const need=req(a,d);
+ if(need&&need!=='phone'){
+  if(S.at!==need){toast('你要先走到「'+LOCM[need].n+'」','bad');return}
+  if(!isUnl(need)||!isOpen(need)){toast('現在沒有營業','bad');return}
+ }
+ if(a.startsWith('scam')){const v=+a.slice(4);closeModal();if(!spend(v)){noMoney();return}
+  if(Math.random()<.92){S.mood=Math.max(0,S.mood-10);log('被投資詐騙騙走 '+fmt(v)+'！','bad');toast('💸 你被騙了！','bad');beep('lose')}
+  else{S.cash+=Math.round(v*1.5);log('這次居然真的賺了 '+fmt(v*.5)+'（運氣好）','gold');beep('win')}
+  render();save();return}
+ if(a.startsWith('donate')){const v=+a.slice(6);closeModal();if(!spend(v)){noMoney();return}
+  S.mood=Math.min(100,S.mood+6);S.karma++;log('捐了 '+fmt(v)+'，善行 +1','good');beep('win');checkAch();render();save();return}
  switch(a){
  case 'work':doWork();return;
- case 'coffee':if(spend(35)){S.energy=Math.min(cap(),S.energy+20);beep('buy')}else noMoney();break;
- case 'sleep':nextDay();acc=0;break;
- case 'tab':if(S.totalEarned>=UNLOCK[d.id]||S.unl[d.id])S.tab=d.id;$('#panel').scrollTop=0;break;
+ case 'close':closeModal();return;
+ case 'view':S.tab=d.id;$('#panel').scrollTop=0;break;
+ case 'goto':autoWalk(d.id);return;
  case 'speed':S.speed=+d.n;break;
  case 'mute':S.mute=!S.mute;break;
+ case 'phone':S.phone=true;break;
+ case 'closePhone':closeModal();break;
  case 'reset':modal('<h3>⚠️ 重新開始？</h3><p>目前的進度會全部消失。</p>',[['確定重來','r','confirmReset'],['取消','','close']]);return;
- case 'confirmReset':S=newState();initMarket();closeModal();showTut();break;
- case 'close':closeModal();return;
+ case 'confirmReset':S=newState();initMarket();buildBlocked();groundKey='';initNPC();P.path=[];closeModal();showTut();break;
+ case 'coffee':if(spend(35)){S.energy=Math.min(cap(),S.energy+20);advance(.1);beep('buy')}else noMoney();break;
+ case 'sleep':{let h=d.n==='morning'?(7-S.tod+24)%24:+d.n;if(h<3&&d.n==='morning')h+=24;sleepFor(h);toast('😴 睡醒了','good');break}
+ case 'tv':S.mood=Math.min(100,S.mood+6);advance(2);break;
+ case 'stroll':S.mood=Math.min(100,S.mood+5);S.health=Math.min(100,S.health+1);advance(1);break;
+ case 'nap':S.energy=Math.min(cap(),S.energy+12);advance(2);break;
+ case 'eat':{const f=FOODS.find(x=>x.id===d.id);if(!spend(f.cost)){noMoney();return}
+  S.hunger=Math.min(100,S.hunger+f.h);S.mood=Math.min(100,S.mood+f.mood);if(f.hp)S.health=Math.min(100,S.health+f.hp);advance(f.t);beep('buy');break}
+ case 'fun':{const f=FUN.find(x=>x.id===d.id);if(!spend(f.cost)){noMoney();return}
+  S.mood=Math.min(100,S.mood+f.mood);if(f.en)S.energy=Math.min(cap(),S.energy+f.en);if(f.hp)S.health=Math.min(100,S.health+f.hp);advance(f.t);beep('buy');toast('心情 +'+f.mood,'good');break}
+ case 'heal':{const c=Math.round((300+S.ema*.6)*(S.ins.med?.2:1));if(!spend(c)){noMoney();return}S.health=Math.min(100,S.health+40);advance(2);beep('buy');toast('健康恢復了','good');break}
+ case 'workout':{if(S.energy<12){toast('體力不足','bad');return}if(!spend(80)){noMoney();return}S.energy-=12;S.health=Math.min(100,S.health+6);S.mood=Math.min(100,S.mood+4);advance(1.5);beep('buy');break}
+ case 'insMed':S.ins.med=!S.ins.med;beep('buy');break;
+ case 'insLoss':S.ins.loss=!S.ins.loss;beep('buy');break;
  case 'train':{const id=d.id,lv=S.sk[id];if(lv>=10)return;const c=skillCost(lv);
   if(S.energy<15){toast('體力不足，先休息！','bad');return}
   if(!spend(c)){noMoney();return}
-  S.energy-=15;S.sk[id]++;beep('win');log(`上課學習：${SKN[id]} 升到 Lv${S.sk[id]}`,'good');break}
+  S.energy-=15;S.sk[id]++;advance(3);beep('win');log(`上課學習：${SKN[id]} 升到 Lv${S.sk[id]}`,'good');break}
  case 'job':{const i=+d.i;if(reqOk(JOBS[i].req)){S.job=i;beep('win');log('轉職成功：'+JOBS[i].n,'gold')}break}
  case 'hire':{const e=EMP.find(x=>x.id===d.id);
   if(heads()>=OFF[S.office].cap){toast('辦公室滿了，先擴建！','bad');return}
@@ -314,23 +716,37 @@ function act(a,d){
   if(lv>=10||!(S.emp[e.id]>0))return;if(!spend(empTrainCost(e,lv))){noMoney();return}
   S.empLv[e.id]=lv+1;beep('win');log(`${e.n}全體培訓：Lv${lv+1}`,'good');break}
  case 'office':{const n=OFF[S.office+1];if(!n)return;if(!spend(n.cost)){noMoney();return}
-  S.office++;beep('big');log('事業擴張！搬到「'+n.n+'」','gold');break}
+  S.office++;buildBlocked();groundKey='';beep('big');log('事業擴張！公司搬到「'+n.n+'」','gold');break}
  case 'buy':case 'sell':tradeAsset(a,d);break;
+ case 'buyM':{const as=ASSETS.find(x=>x.id===d.id),m=S.mk[as.id],fee=feeRate(as),total=m.p*(1+fee),down=m.p*.2+m.p*fee;
+  if(S.cash<down){noMoney();return}S.cash-=down;S.mort+=m.p*.8;
+  const h=S.hold[as.id]||(S.hold[as.id]={q:0,c:0});h.q+=1;h.c+=total;beep('big');log(`以房貸買下「${as.n}」，自備款 ${fmt(down)}，房貸 ${fmt(m.p*.8)}`,'gold');break}
  case 'dep':{const v=Math.floor(amt(d.n,S.cash));if(v<=0)return;S.cash-=v;S.dep+=v;beep('buy');break}
  case 'wd':{const v=Math.floor(amt(d.n,S.dep));if(v<=0)return;S.dep-=v;S.cash+=v;beep('buy');break}
  case 'loan':{const v=Math.floor(amt(d.n,creditLeft()));if(v<=0){toast('額度不足','bad');return}
   S.debt+=v;S.cash+=v;S.st.borrowed=true;beep('buy');log('借款 '+fmt(v)+'（記得還！）','bad');break}
  case 'repay':{const v=Math.floor(Math.min(amt(d.n,S.debt),S.cash,S.debt));if(v<=0)return;
   S.debt-=v;S.cash-=v;if(S.debt<1){S.debt=0;S.st.repaid=true}beep('buy');break}
+ case 'repayM':{const v=Math.floor(Math.min(amt(d.n,S.mort),S.cash,S.mort));if(v<=0)return;S.mort-=v;S.cash-=v;if(S.mort<1)S.mort=0;beep('buy');break}
  case 'bet':S.bet=d.n==='all'?Math.floor(S.cash):+d.n;break;
  case 'scratch':case 'slot':case 'dice':case 'roul':gamble(a,d);break;
- case 'lotto':{const n=+d.n,c=500*n;if(!spend(c)){noMoney();return}S.lotto+=n;S.gambledToday=true;S.st.paid+=c;S.addict=Math.min(100,S.addict+n);beep('buy');S.last={g:'lotto',t:`買了 ${n} 張大樂透，明天開獎！`};break}
+ case 'lotto':{const n=+d.n,c=500*n;if(!spend(c)){noMoney();return}S.lotto+=n;S.gambledToday=true;S.st.paid+=c;S.addict=Math.min(100,S.addict+n);beep('buy');S.last={g:'lotto',t:`買了 ${n} 張大樂透，隔天開獎！`};break}
  case 'house':{const i=+d.i,h=HOUSES[i];if(i<=S.house)return;if(!spend(h.price)){noMoney();return}S.house=i;beep('big');log('搬家！現在住「'+h.n+'」','gold');break}
  case 'item':{const it=ITEMS.find(x=>x.id===d.id);if(S.own[it.id])return;if(!spend(it.cost)){noMoney();return}S.own[it.id]=1;beep('big');log('買下 '+it.n+'！','gold');break}
- case 'cons':{const c=CONS.find(x=>x.id===d.id);if(!spend(c.cost)){noMoney();return}
-  S.mood=Math.min(100,S.mood+c.mood);S.energy=Math.min(cap(),S.energy+c.en);beep('buy');toast(c.n+' 心情 +'+c.mood,'good');break}
  }
  checkAch();render();save();
+}
+function doWork(){
+ if(S.at!=='work'){autoWalk('work');return}
+ if(!isOpen('work')){toast('工作場所現在沒營業','bad');return}
+ const c=workCost();
+ if(S.energy<c){toast('體力不足！回家睡覺或喝咖啡吧','bad');beep('bad');return}
+ S.energy-=c;
+ let pay=workPay();const crit=Math.random()<0.08;if(crit){pay*=3;S.st.crit++}
+ pay=Math.round(pay);earn(pay);S.works++;S.todayWork+=pay;
+ if(S.buff&&S.buff.n>0){S.buff.n--;if(S.buff.n<=0)S.buff=null}
+ P.workAnim=performance.now();pop((crit?'小費! ':'')+'+'+fmt(pay),crit?'#ffd23f':'#7dffb0');
+ beep('coin');advance(0.5);renderFast();checkAch();
 }
 function tradeAsset(a,d){
  const as=ASSETS.find(x=>x.id===d.id),m=S.mk[as.id],fee=feeRate(as);
@@ -342,7 +758,10 @@ function tradeAsset(a,d){
  }else{
   const h=S.hold[as.id];if(!h||h.q<=0)return;
   let n=d.n==='all'?h.q:Math.min(h.q,+d.n);
-  const proceeds=m.p*n*(1-fee),costPart=h.c*(n/h.q),gain=proceeds-costPart;
+  const gross=m.p*n,proceeds=gross*(1-fee),costPart=h.c*(n/h.q);
+  let gain=proceeds-costPart;
+  if(as.t==='房產'&&S.mort>0){let pv=0;for(const x of ASSETS)if(x.t==='房產'&&S.hold[x.id])pv+=S.hold[x.id].q*S.mk[x.id].p;
+   const rep=Math.min(S.mort,S.mort*(gross/Math.max(1,pv)));S.mort-=rep;S.cash-=rep;if(S.mort<1)S.mort=0}
   S.cash+=proceeds;h.q-=n;h.c-=costPart;if(h.q<=0){h.q=0;h.c=0}
   S.st.realized+=gain;if(gain>0)S.qIncome+=gain;
   pop((gain>=0?'賺 ':'賠 ')+fmt(Math.abs(gain)),gain>=0?'#ff5d6c':'#3ddc84');
@@ -377,7 +796,7 @@ function gamble(a,d){
   if(m===300)r=['7️⃣','7️⃣','7️⃣'];else if(m===40)r=['💎','💎','💎'];
   else if(m===6){const s=pick(['🍒','🍋','🔔']);r=[s,s,s]}
   else if(m===2){const s=pick(A);r=[s,s,pick(A.filter(x=>x!==s))];r.sort(()=>Math.random()-.5)}
-  else if(m===1){r=['🍒',...[pick(A),pick(A)]];r.sort(()=>Math.random()-.5)}
+  else if(m===1){r=['🍒',pick(A),pick(A)];r.sort(()=>Math.random()-.5)}
   else{r=A.slice().sort(()=>Math.random()-.5).slice(0,3)}
   txt=`${r.join(' ')}<br>${m?`×${m} 贏 ${fmt(w)}`:'沒中'}`;
   if(m===300)log('老虎機 777 大獎！！','gold');
@@ -396,197 +815,185 @@ function gamble(a,d){
  if(S.addict>=80&&Math.random()<.3)toast('你賭紅眼了⋯⋯該收手了','bad');
 }
 
-/* ====================== 每日結算 ====================== */
-function nextDay(){
- if(S.over)return;
- S.day++;
- if(Math.random()<1/70){const r=Math.random();S.regime=r<.35?1:r<.75?0:-1;log('市場氣氛轉為「'+REG[S.regime+1]+'」','news')}
- S.demand=clamp(S.demand+0.06*gauss()-0.12*(S.demand-1),0.65,1.5);
- stepPrices();marketNews();
- // 事業
- const b=bizCalc();let dayInc=S.todayWork;
- if(b.heads>0||b.rent>0){const net=b.gross-b.sal-b.rent;if(net>=0){earn(net);dayInc+=net}else payForced(-net)}
- // 房租收入
- let rentInc=0;for(const a of ASSETS)if(a.rent){const h=S.hold[a.id];if(h&&h.q>0)rentInc+=h.q*S.mk[a.id].p*a.rent}
- if(rentInc>0){earn(rentInc);dayInc+=rentInc}
- // 生活費
- payForced(25+HOUSES[S.house].cost);
- // 利息
- if(S.dep>0){const di=S.dep*0.00018*(1+0.1*S.sk.fin);S.dep+=di;S.totalEarned+=di;S.qIncome+=di}
- if(S.debt>0)S.debt*=1.0006;
- S.ema=S.ema*0.9+dayInc*0.1;S.todayWork=0;
- // 體力心情
- S.energy=Math.min(cap(),S.energy+45+2*S.sk.body);
- S.mood=clamp(S.mood+itemFx('mood')+HOUSES[S.house].mood-1.5,0,100);
- if(S.energy<10&&Math.random()<.15)eventSick(true);
- // 賭癮
- if(S.addict>60&&!S.gambledToday){S.mood=Math.max(0,S.mood-3);if(Math.random()<.3)log('手癢想賭兩把⋯⋯心情 -3','bad')}
- S.addict=Math.max(0,S.addict-1);S.gambledToday=false;
- // 樂透開獎
- if(S.lotto>0)drawLotto();
- S.jackpot+=250000;
- // 隨機事件
- if(Math.random()<.22)randomEvent();
- // 稅
- if(S.day%90===0)payTax();
- // 破產
- if(netWorth()<-100000)gameOver();
- const nw=netWorth();S.maxNW=Math.max(S.maxNW,nw);
- checkTier(nw);checkUnlocks();checkAch();
- if(!S.won&&nw>=1e8){S.won=true;beep('big');modal('<h3>🎉 恭喜！你成為億萬富翁！</h3><p>淨資產突破 <b class="gold">1 億</b>！從發傳單到商業帝國，你做到了。</p><p class="dim">還有更高的目標：十億、百億、傳說中的首富⋯⋯要繼續挑戰嗎？</p>',[['繼續經營','y','close']])}
- save();render();
-}
-function marketNews(){
- const r=Math.random();
- if(r<.04){S.newsLine='全球股災！各國股市暴跌（黃金逆勢上漲）';applyMacro(-.08);log(S.newsLine,'news');return}
- if(r<.075){S.newsLine='央行釋出利多，全球股市大漲！';applyMacro(.06);log(S.newsLine,'news');return}
- if(r<.25){const n=pick(NEWS);S.mk[n[0]].p=Math.max(ASSETS.find(a=>a.id===n[0]).p0*.03,S.mk[n[0]].p*(1+n[1]));
-  S.mk[n[0]].h[S.mk[n[0]].h.length-1]=S.mk[n[0]].p;S.newsLine=n[2];log(n[2],'news')}
-}
-function applyMacro(x){for(const a of ASSETS){const m=S.mk[a.id];m.p=Math.max(a.p0*.03,m.p*(1+x*a.beta));m.h[m.h.length-1]=m.p}}
-function drawLotto(){
- let won=0,jp=false;
- for(let i=0;i<S.lotto;i++){
-  if(Math.random()<1/200000){won+=S.jackpot;jp=true;S.jackpot=20000000;S.st.lottoWin++;break}
-  if(Math.random()<1/35)won+=5000;
- }
- const n=S.lotto;S.lotto=0;
- if(won>0){S.cash+=won;S.st.won+=won;S.mood=Math.min(100,S.mood+8);
-  log(jp?`🎊 大樂透頭獎！！！獲得 ${fmt(won)}`:`大樂透 ${n} 張，中獎 ${fmt(won)}`,'gold');if(jp){beep('big');toast('🎊 樂透頭獎 '+fmt(won),'good')}else beep('win')}
- else log(`大樂透 ${n} 張，全部槓龜`,'bad');
-}
-function payTax(){
- const inc=Math.max(0,S.qIncome);const br=[[30000,0],[300000,.08],[3000000,.18],[30000000,.28],[Infinity,.38]];
- let prev=0,tax=0;for(const[lim,r]of br){if(inc>prev)tax+=(Math.min(inc,lim)-prev)*r;prev=lim}
- tax*=1-0.02*S.sk.fin;tax=Math.round(tax);S.qIncome=0;
- if(tax>0){payForced(tax);S.st.taxPaid+=tax;log(`📋 季度報稅：所得 ${fmt(inc)}，繳稅 ${fmt(tax)}`,'bad');toast('繳稅 '+fmt(tax),'bad')}
- else log(`📋 季度報稅：所得 ${fmt(inc)}，免稅`,'news');
-}
-function eventSick(overwork){const c=Math.round(S.ema*rnd(.3,1)+200);payForced(c);S.energy=Math.max(0,S.energy-30);S.mood=Math.max(0,S.mood-10);
- log((overwork?'過勞生病了！':'感冒看醫生，')+'花費 '+fmt(c),'bad');beep('bad')}
-function randomEvent(){
- const e=S.ema,h=bizCalc();
- const L=[
-  ()=>{const v=Math.round(e*rnd(.3,1));S.cash+=v;log('路上撿到錢包裡的現金 +'+fmt(v),'good')},
-  ()=>{const v=Math.round(e*rnd(.5,1.5)+100);S.cash+=v;S.mood=Math.min(100,S.mood+5);log('收到紅包 +'+fmt(v),'good')},
-  ()=>{const v=Math.round(e*rnd(.2,.6)+50);payForced(v);log('騎車違規被開罰單 -'+fmt(v),'bad')},
-  ()=>eventSick(false),
-  ()=>{if(Math.random()<0.08*S.sk.fin)log('接到詐騙電話，但你的理財知識識破了！','good');else{const v=Math.round(Math.min(Math.max(S.cash,0)*.1,e*3)+30);payForced(v);S.mood=Math.max(0,S.mood-6);log('被詐騙集團騙走 '+fmt(v),'bad')}},
-  ()=>{const v=Math.round(e*.3+100);payForced(v);S.mood=Math.max(0,S.mood-5);log('手機摔到螢幕裂了，維修 -'+fmt(v),'bad')},
-  ()=>{if(h.heads>0){const v=Math.round(h.gross*rnd(2,5));earn(v);log('🎉 接到大訂單！額外獲利 +'+fmt(v),'good');beep('win')}else{const v=Math.round(e*.5+100);S.cash+=v;log('朋友還你錢 +'+fmt(v),'good')}},
-  ()=>{if(h.heads>0){const v=Math.round(h.gross*rnd(.3,.6));payForced(v);log('員工集體請假，損失 '+fmt(v),'bad')}else{S.mood=Math.min(100,S.mood+8);log('同學請你喝飲料，心情 +8','good')}},
-  ()=>{const v=Math.round(e*.3+100);payForced(v);S.mood=Math.min(100,S.mood+15);log('朋友邀約聚餐，花 '+fmt(v)+'，心情 +15','news')},
-  ()=>{const v=ri(200,1000);S.cash+=v;log('統一發票中獎 +'+fmt(v),'good')},
-  ()=>{const v=Math.round(Math.min(S.cash*.05,e*4));if(v>0){S.cash-=v;log('錢包被扒了 -'+fmt(v),'bad')}else log('有小偷靠近但你什麼都沒有😎','news')}];
- pick(L)();
-}
-function gameOver(){
- S.over=true;beep('lose');save();
- modal(`<h3>💀 你破產了⋯⋯</h3><p>負債失控，淨資產跌到 ${fmt(netWorth())}。</p><p class="dim">人生可以重來。這次先把基本功練好，別借太多錢，也別把錢都押在高風險的東西上。</p>`,[['重新開始','r','confirmReset']]);
-}
-
-/* ====================== 等級／解鎖／成就 ====================== */
-function checkTier(nw){const t=tierOf(nw);if(t>S.tier){S.tier=t;const r=Math.round(TIERS[t][0]*0.005);S.cash+=r;
- beep('big');toast(`🏅 晉升「${TIERS[t][1]}」！獎金 ${fmt(r)}`,'good');log(`晉升為「${TIERS[t][1]}」，獎金 ${fmt(r)}`,'gold')}}
-function checkUnlocks(){for(const k in UNLOCK){if(!S.unl[k]&&S.totalEarned>=UNLOCK[k]){S.unl[k]=1;if(UNLOCK[k]>0){const t=TABS.find(x=>x[0]===k);toast(`🔓 解鎖新功能：${t[2]}`,'good');beep('win');log('解鎖了「'+t[2]+'」','gold')}}}}
-const nw0=()=>netWorth();
-const ACH=[
- {id:'a1',n:'第一份工',d:'打工 1 次',c:()=>S.works>=1,r:50},
- {id:'a2',n:'打工人',d:'打工 100 次',c:()=>S.works>=100,r:1000},
- {id:'a3',n:'工作狂',d:'打工 1000 次',c:()=>S.works>=1000,r:30000},
- {id:'a4',n:'幸運小費',d:'拿到 10 次小費',c:()=>S.st.crit>=10,r:800},
- {id:'a5',n:'升級了',d:'轉職到外送員以上',c:()=>S.job>=2,r:500},
- {id:'a6',n:'白領階級',d:'轉職到部門經理',c:()=>S.job>=6,r:30000},
- {id:'a7',n:'集團總裁',d:'成為集團總裁',c:()=>S.job>=8,r:2000000},
- {id:'b1',n:'老闆誕生',d:'請第一位員工',c:()=>heads()>=1,r:200},
- {id:'b2',n:'小公司',d:'員工 10 人',c:()=>heads()>=10,r:20000},
- {id:'b3',n:'中型企業',d:'員工 50 人',c:()=>heads()>=50,r:800000},
- {id:'b4',n:'百人大廠',d:'員工 100 人',c:()=>heads()>=100,r:10000000},
- {id:'b5',n:'搬新家',d:'事業升級到辦公室',c:()=>S.office>=2,r:5000},
- {id:'b6',n:'跨國企業',d:'擴建到跨國總部',c:()=>S.office>=5,r:50000000},
- {id:'s1',n:'好學生',d:'任一技能 Lv5',c:()=>Object.values(S.sk).some(v=>v>=5),r:2000},
- {id:'s2',n:'全能',d:'四項技能都 Lv5',c:()=>Object.values(S.sk).every(v=>v>=5),r:100000},
- {id:'s3',n:'登峰造極',d:'任一技能 Lv10',c:()=>Object.values(S.sk).some(v=>v>=10),r:500000},
- {id:'i1',n:'小股東',d:'第一次買進投資',c:()=>invValue()>0,r:300},
- {id:'i2',n:'分散風險',d:'同時持有 5 種資產',c:()=>ASSETS.filter(a=>S.hold[a.id]&&S.hold[a.id].q>0).length>=5,r:30000},
- {id:'i3',n:'包租公',d:'買下任何一間房產',c:()=>ASSETS.some(a=>a.rent&&S.hold[a.id]&&S.hold[a.id].q>0),r:50000},
- {id:'i4',n:'大賺一筆',d:'累計已實現獲利 10 萬',c:()=>S.st.realized>=100000,r:10000},
- {id:'i5',n:'股神',d:'累計已實現獲利 1000 萬',c:()=>S.st.realized>=10000000,r:1000000},
- {id:'k1',n:'錢滾錢',d:'銀行存款 10 萬',c:()=>S.dep>=100000,r:3000},
- {id:'k2',n:'借錢小心',d:'第一次借款',c:()=>S.st.borrowed,r:0},
- {id:'k3',n:'無債一身輕',d:'借款後全數還清',c:()=>S.st.repaid,r:5000},
- {id:'g1',n:'小賭怡情',d:'累計下注 1 萬',c:()=>S.st.paid>=10000,r:0},
- {id:'g2',n:'賭徒',d:'賭場累計輸 10 萬',c:()=>S.st.paid-S.st.won>=100000,r:0},
- {id:'g3',n:'一把翻身',d:'單次賭贏 100 萬以上',c:()=>S.st.bigWin>=1000000,r:100000},
- {id:'g4',n:'賭紅眼',d:'賭癮達到 100',c:()=>S.addict>=100,r:0},
- {id:'g5',n:'天選之人',d:'中大樂透頭獎',c:()=>S.st.lottoWin>=1,r:0},
- {id:'m1',n:'有手機',d:'買手機',c:()=>S.own.phone,r:300},
- {id:'m2',n:'有車一族',d:'買汽車',c:()=>S.own.car,r:50000},
- {id:'m3',n:'海上霸主',d:'買遊艇',c:()=>S.own.yacht,r:5000000},
- {id:'m4',n:'空中之王',d:'買私人飛機',c:()=>S.own.jet,r:30000000},
- {id:'m5',n:'島主',d:'買下私人島嶼',c:()=>S.own.island,r:200000000},
- {id:'m6',n:'住進別墅',d:'搬進山頂豪華別墅',c:()=>S.house>=4,r:2000000},
- {id:'t1',n:'納稅大戶',d:'累計繳稅 100 萬',c:()=>S.st.taxPaid>=1000000,r:0},
- {id:'n1',n:'百萬富翁',d:'淨資產 100 萬',c:()=>netWorth()>=1e6,r:20000},
- {id:'n2',n:'千萬富翁',d:'淨資產 1000 萬',c:()=>netWorth()>=1e7,r:200000},
- {id:'n3',n:'億萬富翁',d:'淨資產 1 億',c:()=>netWorth()>=1e8,r:2000000},
- {id:'n4',n:'十億富豪',d:'淨資產 10 億',c:()=>netWorth()>=1e9,r:20000000},
- {id:'n5',n:'首富',d:'淨資產 1000 億',c:()=>netWorth()>=1e11,r:0}];
-function checkAch(){for(const a of ACH){if(!S.ach[a.id]&&a.c()){S.ach[a.id]=S.day+1;if(a.r)S.cash+=a.r;toast(`🏆 成就：${a.n}${a.r?'（獎金 '+fmt(a.r)+'）':''}`,'good');log('成就解鎖：'+a.n,'gold');beep('win')}}}
-
-/* ====================== 畫面 ====================== */
+/* ====================== 介面：上方／側邊 ====================== */
 function btn(label,attr,cls,dis){return`<button class="btn ${cls||''}" ${attr} ${dis?'disabled':''}>${label}</button>`}
-function renderTop(){
- const nw=netWorth(),y=Math.floor(S.day/360)+1,m=Math.floor((S.day%360)/30)+1,d=S.day%30+1;
- $('#top').innerHTML=`<div class="st">
-  <div>📅 第${y}年${m}月${d}日</div><div>🏅 <b class="gold">${TIERS[tierOf(nw)][1]}</b></div>
+function renderStats(){
+ const nw=netWorth();
+ setHTML($('#stats'),`<div>📅 ${dateStr()} <b class="gold">${clockStr()}</b></div><div>🏅 <b class="gold">${TIERS[tierOf(nw)][1]}</b></div>
   <div>💵 現金 <b class="gold">${fmt(S.cash)}</b></div><div>🏦 存款 ${fmt(S.dep)}</div>
-  <div>📈 投資 ${fmt(invValue())}</div>${S.debt>0?`<div class="up">💳 負債 ${fmt(S.debt)}</div>`:''}
-  <div>💎 淨資產 <b class="gold">${fmt(nw)}</b></div><div>⭐ 地位 ${status()}</div></div>
-  <div>${[[0,'⏸'],[1,'▶'],[3,'⏩'],[10,'⏭']].map(([n,l])=>btn(l,`data-a="speed" data-n="${n}"`,'s'+(S.speed===n?' sel':''))).join('')}
-  ${btn(S.mute?'🔇':'🔊','data-a="mute"','s')}${btn('🗑️','data-a="reset"','s r')}</div>`;
+  <div>📈 投資 ${fmt(invValue())}</div>${S.debt>0?`<div class="up">💳 負債 ${fmt(S.debt)}</div>`:''}${S.mort>0?`<div class="up">🏠 房貸 ${fmt(S.mort)}</div>`:''}
+  <div>💎 淨資產 <b class="gold">${fmt(nw)}</b></div><div>⭐ 地位 ${status()}</div>`);
+}
+function renderCtl(){
+ setHTML($('#ctl'),[[0,'⏸'],[1,'▶'],[3,'⏩'],[8,'⏭'],[20,'⚡']].map(([n,l])=>btn(l,`data-a="speed" data-n="${n}"`,'s'+(S.speed===n?' sel':''))).join('')+
+  (S.own.phone?btn('📱','data-a="phone"','s b'):'')+btn(S.mute?'🔇':'🔊','data-a="mute"','s')+btn('🗑️','data-a="reset"','s r'));
 }
 function renderSide(){
  const c=cap();
- $('#workbtn').innerHTML=`⛏️ 打工：${JOBS[S.job].n}　+${fmt(workPay())}<br><small>體力 -${workCost()}　（空白鍵）</small>`;
- $('#bars').innerHTML=`<div class="bar"><i style="width:${S.energy/c*100}%;background:#e0b01c"></i><span>⚡ 體力 ${Math.floor(S.energy)}/${c}</span></div>
- <div class="bar"><i style="width:${S.mood}%;background:#ff7ad9"></i><span>😊 心情 ${Math.floor(S.mood)}/100　${S.mood<20?'（收入 -40%！）':S.mood<40?'（收入 -20%）':S.mood>=70?'（收入 +10%）':''}</span></div>`;
+ const wb=$('#workbtn');
+ let wt;
+ if(S.at==='work')wt=`⛏️ 打工：${JOBS[S.job].n}　+${fmt(workPay())}<br><small>體力 -${workCost()}・耗時 30 分鐘（空白鍵）</small>`;
+ else wt=`📍 前往工作場所打工<br><small>${JOBS[S.job].n}　每班約 ${fmt(workPay())}</small>`;
+ if(wb._h!==wt){wb._h=wt;wb.innerHTML=wt}
+ const bar=(v,m,col,l)=>`<div class="bar"><i style="width:${clamp(v/m*100,0,100)}%;background:${col}"></i><span>${l}</span></div>`;
+ setHTML($('#bars'),`<div class="bars2">${bar(S.energy,c,'#e0b01c',`⚡ 體力 ${Math.floor(S.energy)}/${c}`)}${bar(S.mood,100,'#ff7ad9',`😊 心情 ${Math.floor(S.mood)}${S.mood<20?' (收入-40%)':S.mood<40?' (收入-20%)':S.mood>=70?' (+10%)':''}`)}
+  ${bar(S.hunger,100,'#e8843a',`🍚 飽足 ${Math.floor(S.hunger)}${S.hunger<20?' 好餓！':''}`)}${bar(S.health,100,'#4ad98a',`❤️ 健康 ${Math.floor(S.health)}${S.health<30?' 危險':''}`)}</div>`);
  const nw=netWorth(),ti=tierOf(nw),nx=TIERS[ti+1];
- $('#goal').innerHTML=nx?`<div class="dim">下個目標：<b class="gold">${nx[1]}</b>（淨資產 ${fmt(nx[0])}，還差 ${fmt(nx[0]-nw)}）</div>
- <div class="bar"><i style="width:${clamp((nw-TIERS[ti][0])/(nx[0]-TIERS[ti][0])*100,0,100)}%;background:#4de87d"></i></div>`:`<div class="gold">🏆 你已站上世界之巔！</div>`;
- $('#news').innerHTML=`📣 ${S.newsLine}　<span class="dim">｜ 市場：${REG[S.regime+1]}　景氣：${S.demand>1.1?'旺':S.demand<.9?'淡':'平'}</span>`;
+ setHTML($('#goal'),nx?`<div class="dim">下個目標：<b class="gold">${nx[1]}</b>（淨資產 ${fmt(nx[0])}，還差 ${fmt(nx[0]-nw)}）</div>
+ <div class="bar"><i style="width:${clamp((nw-TIERS[ti][0])/(nx[0]-TIERS[ti][0])*100,0,100)}%;background:#4de87d"></i></div>`:`<div class="gold">🏆 你已站上世界之巔！</div>`);
+ setHTML($('#news'),`📣 ${S.newsLine}　<span class="dim">｜ 市場：${REG[S.regime+1]}　景氣：${S.demand>1.1?'旺':S.demand<.9?'淡':'平'}</span>`);
 }
-function renderLog(){const el=$('#log');if(!el)return;el.innerHTML=S.log.slice().reverse().map(l=>`<div class="${l.k}">[D${l.d}] ${l.m}</div>`).join('')}
+function renderLog(){const el=$('#log');if(!el)return;setHTML(el,S.log.slice().reverse().map(l=>`<div class="${l.k}">[D${l.d}] ${l.m}</div>`).join(''))}
+let labelSig='';
+function renderLabels(force){
+ const sig=LOCS.map(l=>(isUnl(l.id)?1:0)+''+(isOpen(l.id)?1:0)).join('')+S.at+S.office;
+ if(!force&&sig===labelSig)return;labelSig=sig;
+ let h='';
+ for(const l of LOCS){
+  let x,y;
+  if(l.park){x=(BENCH.x*T+4);y=BENCH.y*T-12}
+  else{const r=bRect(l);x=(r.bx+r.bw/2)*T;y=r.by*T+3}
+  const un=isUnl(l.id),op=isOpen(l.id);
+  h+=`<span class="${!un?'lock':!op?'closed':''} ${S.at===l.id?'here':''}" style="left:${x/W*100}%;top:${y/H*100}%">${!un?'🚧':!op?'💤':l.ic}${l.sn}</span>`;
+ }
+ setHTML($('#labels'),h);
+}
 function renderTabs(){
- $('#tabs').innerHTML=TABS.map(([id,ic,n])=>{const lock=!(S.totalEarned>=UNLOCK[id]||S.unl[id]);
-  return btn(`${lock?'🔒':ic} ${n}`,`data-a="tab" data-id="${id}"`,(S.tab===id?'y':''))}).join('');
+ setHTML($('#tabs'),[['here',S.at?LOCM[S.at].ic+' '+LOCM[S.at].sn:'📍 街上'],['travel','🗺️ 前往'],['me','👤 我的狀態'],['ach','🏆 成就']].map(([id,n])=>btn(n,`data-a="view" data-id="${id}"`,S.tab===id?'y':'')).join(''));
 }
 function renderPanel(){
- const t=S.tab,lock=!(S.totalEarned>=UNLOCK[t]||S.unl[t]);
  let h;
- if(lock)h=`<h3>🔒 尚未解鎖</h3><p>累計賺到 <b class="gold">${fmt(UNLOCK[t])}</b> 就能解鎖（目前 ${fmt(S.totalEarned)}）。繼續打工吧！</p>`;
- else h=({work:pWork,biz:pBiz,invest:pInvest,bank:pBank,casino:pCasino,shop:pShop,ach:pAch})[t]();
+ if(S.tab==='here')h=pHere();else if(S.tab==='travel')h=pTravel();else if(S.tab==='me')h=pMe();else h=pAch();
  const el=$('#panel'),st=el.scrollTop;el.innerHTML=h;el.scrollTop=st;
 }
-function render(){renderTop();renderSide();renderTabs();renderPanel();renderLog()}
-function renderFast(){renderTop();renderSide();if(S.tab==='work'||S.tab==='shop')renderPanel()}
+function render(){renderStats();renderCtl();renderSide();renderTabs();renderPanel();renderLog();renderLabels(true);renderPhone()}
+function renderFast(){renderStats();renderSide();if(S.tab==='here'&&S.at==='work')renderPanel()}
 
-function pWork(){
- let h=`<h3>職業階梯</h3><div class="dim">每班收入含技能、道具、心情加成。累計打工 ${S.works} 班。</div>`;
- JOBS.forEach((j,i)=>{const ok=reqOk(j.req),cur=i===S.job;
-  h+=`<div class="row ${cur?'cur':''}"><div><b>${j.n}</b> <span class="gold">${fmt(j.pay)}/班</span><div class="dim">條件：${reqText(j.req)}</div></div>
-  <div>${cur?'<span class="tag">目前</span>':i<S.job?'<span class="dim">已晉升過</span>':btn(ok?'轉職':'未達成',`data-a="job" data-i="${i}"`,'g',!ok)}</div></div>`});
- h+=`<h3 style="margin-top:12px">🎓 技能訓練（每次體力 -15）</h3>`;
- SKILLS.forEach(s=>{const lv=S.sk[s.id];
-  h+=`<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${lv}/10<div class="dim">${s.d}</div></div>
-  <div>${lv>=10?'<span class="tag">MAX</span>':btn('上課 '+fmt(skillCost(lv)),`data-a="train" data-id="${s.id}"`,'b',S.cash<skillCost(lv))}</div></div>`});
+/* ====================== 面板 ====================== */
+function pHere(){
+ const id=S.at;
+ if(!id){
+  const near=nearNPC(40);
+  return`<h3>📍 你在街上</h3><p>用方向鍵 / WASD 走動，或直接點地圖。走到各設施門口就能進去。</p>
+  <div class="dim">${near?`旁邊有路人「${near.name}」，靠近按空白鍵或 E 可以聊天。`:'小鎮上有 6 位路人在閒晃，找他們聊聊可能有意外收穫。'}</div>
+  <h3 style="margin-top:10px">🧭 你現在該做什麼？</h3><div class="dim">${hint()}</div>`;
+ }
+ const l=LOCM[id];
+ let h=`<h3>${l.ic} ${l.n}</h3>`;
+ if(!isUnl(id))return h+`<p>🚧 施工中，累計賺到 <b class="gold">${fmt(l.unl)}</b> 後開放（目前 ${fmt(S.totalEarned)}）。繼續打工吧！</p>`;
+ if(!isOpen(id))return h+`<p>🔒 休息中。營業時間：${hoursText(l)}（現在 ${dateStr()} ${clockStr()}）</p>`;
+ return h+PANELS[id]();
+}
+function hint(){
+ if(S.hunger<35)return'🍚 你肚子很餓了，去超商或餐廳吃點東西（或回家煮飯）。';
+ if(S.energy<20)return'⚡ 體力快沒了，回家睡覺吧。';
+ if(S.tod>=22||S.tod<6)return'🌙 夜深了，回家睡覺比較好（太久不睡會昏倒）。';
+ if(S.mood<40)return'😟 心情不好會讓收入變少，去公園走走、看電影、吃好吃的。';
+ if(S.cash>=120*Math.pow(2,S.sk.comm)&&S.sk.comm<4)return'🎓 有錢了，去學校學技能吧。';
+ return'⛏️ 去工作場所打工賺錢吧！賺夠了就能開公司、請員工。';
+}
+function pTravel(){
+ let h=`<h3>🗺️ 前往地點</h3><div class="dim">點「前往」會自動走過去。走路速度約 ${(walkSpeed()/8).toFixed(0)} 格/小時（買機車、汽車會更快）。</div>`;
+ const tx=Math.floor(S.x/T),ty=Math.floor(S.y/T);
+ for(const l of LOCS){
+  const d=doorOf(l),dist=Math.abs(d.x-tx)+Math.abs(d.y-ty),un=isUnl(l.id),op=isOpen(l.id);
+  h+=`<div class="row ${S.at===l.id?'cur':''}"><div><b>${l.ic} ${l.n}</b><div class="dim">${un?(l.hours||l.wk?hoursText(l):'24 小時'):'🚧 累計賺 '+fmt(l.unl)+' 解鎖'} · 約 ${(dist/(walkSpeed()/8)).toFixed(1)} 小時 ${un&&!op?'<span class="warn">（目前休息中）</span>':''}</div></div>
+  <div>${S.at===l.id?'<span class="tag">在這裡</span>':btn('前往',`data-a="goto" data-id="${l.id}"`,'b s')}</div></div>`;
+ }
  return h;
 }
+function pMe(){
+ const b=bizCalc(),nw=netWorth();
+ let h=`<h3>👤 我的狀態</h3>
+ <div class="row"><div><b>淨資產</b> ${fmt(nw)}<div class="dim">現金 ${fmt(S.cash)} · 存款 ${fmt(S.dep)} · 投資 ${fmt(invValue())} · 負債 ${fmt(S.debt)} · 房貸 ${fmt(S.mort)}</div></div></div>
+ <div class="row"><div><b>職業</b> ${JOBS[S.job].n}　<span class="gold">${fmt(JOBS[S.job].pay)}/班</span><div class="dim">累計打工 ${S.works} 班 · 累計賺 ${fmt(S.totalEarned)}${S.buff?` · 工作加成剩 ${S.buff.n} 班`:''}</div></div></div>
+ <div class="row"><div><b>事業</b> ${OFF[S.office].n} · ${b.heads} 人<div class="dim">預估日淨利 ${fmt(b.gross-b.sal-b.rent)}</div></div></div>
+ <div class="row"><div><b>生活</b> ${HOUSES[S.house].n}<div class="dim">每日固定支出 ${fmt(8+HOUSES[S.house].cost+insPrem())}（含保費）· 醫療險 ${S.ins.med?'✓':'✗'} 財損險 ${S.ins.loss?'✓':'✗'} · 善行 ${S.karma}</div></div></div>
+ <h3 style="margin-top:8px">技能</h3>`;
+ SKILLS.forEach(s=>{h+=`<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${S.sk[s.id]}/10<div class="dim">${s.d}</div></div></div>`});
+ return h;
+}
+function pAch(){
+ const n=ACH.filter(a=>S.ach[a.id]).length;
+ return`<h3>🏆 成就 ${n}/${ACH.length}</h3><div class="grid2">${ACH.map(a=>`<div class="row ach ${S.ach[a.id]?'on':''}"><div><b>${S.ach[a.id]?'✅':'⬜'} ${a.n}</b><div class="dim">${a.d}</div></div><div class="dim">${a.r?'獎金<br>'+fmt(a.r):''}</div></div>`).join('')}</div>`;
+}
+const foodRows=at=>FOODS.filter(f=>f.at===at).map(f=>`<div class="row"><div><b>${f.n}</b><div class="dim">飽足 +${f.h}${f.mood?' · 心情 +'+f.mood:''}${f.hp?' · 健康 +'+f.hp:''} · 耗時 ${f.t} 小時</div></div><div>${btn(fmt(f.cost),`data-a="eat" data-id="${f.id}"`,'g s',S.cash<f.cost)}</div></div>`).join('');
+const PANELS={
+ home(){
+  const mh=(7-S.tod+24)%24;
+  return`<div class="dim">${HOUSES[S.house].n}。睡覺回復體力（每小時 +7）與健康。太久不睡會昏倒！</div>
+  <div class="row"><div><b>😴 睡覺</b><div class="dim">現在 ${clockStr()}，睡到天亮約 ${(mh<3?mh+24:mh).toFixed(0)} 小時</div></div>
+  <div>${btn('小睡 2 小時','data-a="sleep" data-n="2"','b s')}${btn('睡 8 小時','data-a="sleep" data-n="8"','b s')}${btn('睡到天亮','data-a="sleep" data-n="morning"','y s')}</div></div>
+  <div class="row"><div><b>📺 看電視</b><div class="dim">免費，耗時 2 小時，心情 +6</div></div><div>${btn('看','data-a="tv"','g s')}</div></div>
+  <h3 style="margin-top:8px">🍳 廚房</h3>${foodRows('home')}`;
+ },
+ work(){
+  let h=`<div class="dim">在這裡才能打工。每班耗時 30 分鐘、消耗體力。累計打工 ${S.works} 班。</div>${btn(`⛏️ 打工一班 +${fmt(workPay())}`,'data-a="work"','y big')}<h3>職業階梯</h3>`;
+  JOBS.forEach((j,i)=>{const ok=reqOk(j.req),cur=i===S.job;
+   h+=`<div class="row ${cur?'cur':''}"><div><b>${j.n}</b> <span class="gold">${fmt(j.pay)}/班</span><div class="dim">條件：${reqText(j.req)}</div></div>
+   <div>${cur?'<span class="tag">目前</span>':i<S.job?'<span class="dim">已晉升過</span>':btn(ok?'轉職':'未達成',`data-a="job" data-i="${i}"`,'g',!ok)}</div></div>`});
+  return h;
+ },
+ school(){
+  let h=`<div class="dim">每次上課耗時 3 小時、體力 -15。</div>`;
+  SKILLS.filter(s=>s.at==='school').forEach(s=>{const lv=S.sk[s.id];
+   h+=`<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${lv}/10<div class="dim">${s.d}</div></div>
+   <div>${lv>=10?'<span class="tag">MAX</span>':btn('上課 '+fmt(skillCost(lv)),`data-a="train" data-id="${s.id}"`,'b',S.cash<skillCost(lv))}</div></div>`});
+  return h;
+ },
+ gym(){
+  const s=SKILLS[0],lv=S.sk.body;
+  return`<div class="row"><div><b>${s.ic} ${s.n}</b> Lv${lv}/10<div class="dim">${s.d} · 耗時 3 小時、體力 -15</div></div>
+  <div>${lv>=10?'<span class="tag">MAX</span>':btn('教練課 '+fmt(skillCost(lv)),`data-a="train" data-id="body"`,'b',S.cash<skillCost(lv))}</div></div>
+  <div class="row"><div><b>🏃 自由運動</b><div class="dim">$80 · 1.5 小時 · 體力 -12、健康 +6、心情 +4</div></div><div>${btn('運動','data-a="workout"','g s',S.cash<80)}</div></div>`;
+ },
+ corp(){return pBiz()},
+ bank(){return pBank()},
+ stock(){return pInvest(a=>a.t!=='房產')},
+ agent(){
+  let h=`<div class="dim">房產每天收租金。可用「房貸」只付 20% 自備款（房貸日利率 0.02%，約年化 7%）。賣房時會用賣價比例還房貸。</div>`+pInvest(a=>a.t==='房產',true);
+  h+=`<h3 style="margin-top:10px">🏠 搬家（自住）</h3>`;
+  HOUSES.forEach((x,i)=>{h+=`<div class="row ${i===S.house?'cur':''}"><div><b>${x.n}</b><div class="dim">每日花費 ${fmt(8+x.cost)} · 心情 +${x.mood}/天 · 地位 +${x.st}</div></div>
+  <div>${i===S.house?'<span class="tag">住這裡</span>':i<S.house?'':btn('搬進去 '+fmt(x.price),`data-a="house" data-i="${i}"`,'y s',S.cash<x.price)}</div></div>`});
+  return h;
+ },
+ store(){
+  return`<h3>🏪 熟食</h3>${foodRows('store')}
+  <div class="row"><div><b>☕ 咖啡</b><div class="dim">體力 +20</div></div><div>${btn('$35','data-a="coffee"','g s',S.cash<35)}</div></div>
+  <div class="row"><div><b>🎫 大樂透</b>（每張 $500，隔天開獎）<div class="dim">頭獎累積 <b class="gold">${fmt(S.jackpot)}</b>（每天 +25萬）· 小獎 $5,000 · 你有 ${S.lotto} 張待開獎</div></div>
+  <div>${btn('買1張','data-a="lotto" data-n="1"','s y',S.cash<500)}${btn('買10張','data-a="lotto" data-n="10"','s y',S.cash<5000)}</div></div>
+  ${S.last&&S.last.g==='lotto'?`<div class="result" style="font-size:16px">${S.last.t}</div>`:''}`;
+ },
+ food(){return foodRows('food')},
+ hosp(){
+  const c=Math.round((300+S.ema*.6)*(S.ins.med?.2:1));
+  return`<div class="dim">健康 ${Math.floor(S.health)}/100。健康低會讓收入下降，歸零會被送醫並住院一天。${S.ins.med?'（醫療險：自付 20%）':''}</div>
+  <div class="row"><div><b>🩺 看診治療</b><div class="dim">健康 +40 · 耗時 2 小時</div></div><div>${btn(fmt(c),'data-a="heal"','g',S.cash<c)}</div></div>`;
+ },
+ mall(){
+  let h=`<h3>🎡 休閒娛樂</h3>`;
+  FUN.forEach(c=>{h+=`<div class="row"><div><b>${c.n}</b><div class="dim">心情 +${c.mood}${c.en?' · 體力 +'+c.en:''}${c.hp?' · 健康 +'+c.hp:''} · 耗時 ${c.t} 小時</div></div><div>${btn(fmt(c.cost),`data-a="fun" data-id="${c.id}"`,'g s',S.cash<c.cost)}</div></div>`});
+  h+=`<h3 style="margin-top:8px">🚗 名貴物品（地位 ⭐${status()}）</h3>`;
+  ITEMS.forEach(it=>{const has=S.own[it.id];h+=`<div class="row ${has?'cur':''}"><div><b>${it.n}</b> <span class="dim">地位 +${it.st}</span><div class="dim">${it.d}</div></div>
+  <div>${has?'<span class="tag">已擁有</span>':btn(fmt(it.cost),`data-a="item" data-id="${it.id}"`,'y s',S.cash<it.cost)}</div></div>`});
+  return h;
+ },
+ casino(){return pCasino()},
+ ins(){
+  return`<div class="dim">保險每天自動扣保費，保費隨你的收入調整。</div>
+  <div class="row"><div><b>🏥 醫療險</b> ${S.ins.med?'<span class="tag">已投保</span>':''}<div class="dim">看病、生病、住院自付只要 20% · 每日保費 ${fmt(medPrem())}</div></div><div>${btn(S.ins.med?'退保':'投保','data-a="insMed"',S.ins.med?'r s':'g s')}</div></div>
+  <div class="row"><div><b>🛡️ 財損險</b> ${S.ins.loss?'<span class="tag">已投保</span>':''}<div class="dim">罰單、詐騙、被扒、手機摔壞只損失 30% · 每日保費 ${fmt(lossPrem())}</div></div><div>${btn(S.ins.loss?'退保':'投保','data-a="insLoss"',S.ins.loss?'r s':'g s')}</div></div>`;
+ },
+ park(){
+  return`<div class="dim">環境優美的小公園。路人常常在這裡散步聊天。</div>
+  <div class="row"><div><b>🚶 散步</b><div class="dim">免費 · 1 小時 · 心情 +5、健康 +1</div></div><div>${btn('散步','data-a="stroll"','g s')}</div></div>
+  <div class="row"><div><b>🛋️ 長椅小睡</b><div class="dim">免費 · 2 小時 · 體力 +12</div></div><div>${btn('小睡','data-a="nap"','g s')}</div></div>`;
+ }
+};
 function pBiz(){
  const b=bizCalc(),o=OFF[S.office],n=OFF[S.office+1];
- let h=`<h3>🏢 我的事業：${o.n}</h3>
- <div class="dim">員工 ${b.heads}/${o.cap} 人 · 預估每日 產出 ${fmt(b.gross)} − 薪水 ${fmt(b.sal)} − 場租 ${fmt(b.rent)} = <b class="${b.gross-b.sal-b.rent>=0?'down':'up'}">${fmt(b.gross-b.sal-b.rent)}</b>（景氣 ×${S.demand.toFixed(2)}）</div>
- <div class="row"><div>${n?`<b>擴建 → ${n.n}</b><div class="dim">容納 ${n.cap} 人 · 產出 +5% · 每日場租 ${fmt(n.rent)}</div>`:'<b>已是最高等級</b>'}</div><div>${n?btn('升級 '+fmt(n.cost),'data-a="office"','y',S.cash<n.cost):''}</div></div>
+ let h=`<div class="dim">員工 ${b.heads}/${o.cap} 人 · 預估每日 產出 ${fmt(b.gross)} − 薪水 ${fmt(b.sal)} − 場租 ${fmt(b.rent)} = <b class="${b.gross-b.sal-b.rent>=0?'down':'up'}">${fmt(b.gross-b.sal-b.rent)}</b>（景氣 ×${S.demand.toFixed(2)}）。公司不在也會自動營運，錢每天午夜入帳。</div>
+ <div class="row"><div>${n?`<b>擴建 → ${n.n}</b><div class="dim">容納 ${n.cap} 人 · 產出 +5% · 每日場租 ${fmt(n.rent)}</div>`:'<b>「'+o.n+'」已是最高等級</b>'}</div><div>${n?btn('升級 '+fmt(n.cost),'data-a="office"','y',S.cash<n.cost):''}</div></div>
  <h3 style="margin-top:10px">👥 員工</h3><div class="dim">培訓整組員工：產出 +18%、薪水 +8% / 級</div>`;
  EMP.forEach(e=>{const cnt=S.emp[e.id]||0,lv=S.empLv[e.id]||0,out=e.out*(1+.18*lv),sal=e.sal*(1+.08*lv);
   h+=`<div class="row"><div><b style="color:${e.col}">■</b> <b>${e.n}</b> ×${cnt} <span class="dim">Lv${lv}</span>
@@ -600,197 +1007,221 @@ function spark(h,up){
  const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1,pts=h.map((v,i)=>`${(i/(h.length-1)*88+1).toFixed(1)},${(26-(v-mn)/r*24).toFixed(1)}`).join(' ');
  return`<svg class="sp" viewBox="0 0 90 28"><polyline fill="none" stroke="${up?'#ff5d6c':'#3ddc84'}" stroke-width="2" points="${pts}"/></svg>`;
 }
-function pInvest(){
+function pInvest(filter,mortgage){
  const iv=invValue();
- let h=`<h3>📈 投資組合</h3><div class="legend">台股習慣：<span class="up">紅色＝漲</span>，<span class="down">綠色＝跌</span>。手續費 ${(0.15*(1-.05*S.sk.fin)).toFixed(2)}%（房產 ${(1*(1-.05*S.sk.fin)).toFixed(2)}%）。投資有賺有賠！</div>
- <div class="dim">持股總市值 ${fmt(iv)} · 市場氣氛：<b>${REG[S.regime+1]}</b> · 累計已實現損益 <span class="${colCls(S.st.realized)}">${fmt(S.st.realized)}</span></div>`;
- ASSETS.forEach(a=>{const m=S.mk[a.id],hd=S.hold[a.id]||{q:0,c:0},prev=m.h[m.h.length-2]||m.p,ch=m.p/prev-1,
+ let h=`<div class="legend">台股習慣：<span class="up">紅色＝漲</span>，<span class="down">綠色＝跌</span>。手續費 ${(0.15*(1-.05*S.sk.fin)).toFixed(2)}%（房產 ${(1*(1-.05*S.sk.fin)).toFixed(2)}%）。投資有賺有賠！</div>
+ <div class="dim">持股總市值 ${fmt(iv)} · 市場氣氛：<b>${REG[S.regime+1]}</b> · 累計已實現損益 <span class="${colCls(S.st.realized)}">${fmt(S.st.realized)}</span> · 股息每季入帳</div>`;
+ ASSETS.filter(filter).forEach(a=>{const m=S.mk[a.id],hd=S.hold[a.id]||{q:0,c:0},prev=m.h[m.h.length-2]||m.p,ch=m.p/prev-1,
   mx=Math.max(1,Math.floor(S.cash/(m.p*(1+feeRate(a)))));
   const pnl=hd.q>0?m.p*hd.q-hd.c:0,pp=hd.q>0&&hd.c>0?pnl/hd.c:0;
   h+=`<div class="row" style="flex-wrap:wrap"><div style="min-width:150px"><b>${a.n}</b> <span class="tag">${a.t}</span>
-  <div>${fmtP(m.p)} <span class="${colCls(ch)}">${pct(ch)}</span></div><div class="dim">${a.d}${a.rent?' · 日租金收益 '+(a.rent*100).toFixed(3)+'%':''}</div>
+  <div>${fmtP(m.p)} <span class="${colCls(ch)}">${pct(ch)}</span></div><div class="dim">${a.d}${a.rent?' · 日租金收益 '+(a.rent*100).toFixed(3)+'%':''}${a.div?' · 季配息 '+(a.div*100).toFixed(1)+'%':''}</div>
   ${hd.q>0?`<div class="dim">持有 ${hd.q} · 市值 ${fmt(hd.q*m.p)} · <span class="${colCls(pnl)}">${pnl>=0?'賺':'賠'} ${fmt(Math.abs(pnl))} (${pct(pp)})</span></div>`:''}</div>
   <div>${spark(m.h,m.h[m.h.length-1]>=m.h[0])}<br>
-  ${btn('買1',`data-a="buy" data-id="${a.id}" data-n="1"`,'r s',S.cash<m.p*(1+feeRate(a)))}${btn('買10',`data-a="buy" data-id="${a.id}" data-n="10"`,'r s',S.cash<m.p*10*(1+feeRate(a)))}${btn('買最多',`data-a="buy" data-id="${a.id}" data-n="max"`,'r s',mx<1||S.cash<m.p*(1+feeRate(a)))}<br>
-  ${btn('賣1',`data-a="sell" data-id="${a.id}" data-n="1"`,'g s',hd.q<1)}${btn('賣10',`data-a="sell" data-id="${a.id}" data-n="10"`,'g s',hd.q<1)}${btn('全賣',`data-a="sell" data-id="${a.id}" data-n="all"`,'g s',hd.q<1)}</div></div>`});
+  ${btn('買1',`data-a="buy" data-id="${a.id}" data-n="1"`,'r s',S.cash<m.p*(1+feeRate(a)))}${mortgage?btn('房貸買1',`data-a="buyM" data-id="${a.id}"`,'y s',S.cash<m.p*(.2+feeRate(a))):btn('買10',`data-a="buy" data-id="${a.id}" data-n="10"`,'r s',S.cash<m.p*10*(1+feeRate(a)))}${btn('買最多',`data-a="buy" data-id="${a.id}" data-n="max"`,'r s',mx<1||S.cash<m.p*(1+feeRate(a)))}<br>
+  ${btn('賣1',`data-a="sell" data-id="${a.id}" data-n="1"`,'g s',hd.q<1)}${btn('全賣',`data-a="sell" data-id="${a.id}" data-n="all"`,'g s',hd.q<1)}</div></div>`});
  return h;
 }
 function pBank(){
  const di=0.00018*(1+0.1*S.sk.fin);
- const row=(l,a,ns)=>`<div class="chips">${ns.map(([n,t])=>btn(t,`data-a="${a}" data-n="${n}"`,'s b')).join('')}</div>`;
- return`<h3>🏦 銀行</h3>
- <div class="row"><div><b>活期存款</b> ${fmt(S.dep)}<div class="dim">日利率 ${(di*100).toFixed(3)}%（約年化 ${(di*360*100).toFixed(1)}%），錢放著也會長大。入不敷出時會先扣存款。</div></div></div>
- 存入：${row('', 'dep',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['half','一半'],['all','全部']])}
- 提領：${row('', 'wd',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['half','一半'],['all','全部']])}
+ const row=(a,ns)=>`<div class="chips">${ns.map(([n,t])=>btn(t,`data-a="${a}" data-n="${n}"`,'s b')).join('')}</div>`;
+ return`<div class="row"><div><b>活期存款</b> ${fmt(S.dep)}<div class="dim">日利率 ${(di*100).toFixed(3)}%（約年化 ${(di*360*100).toFixed(1)}%）。入不敷出時會先扣存款。</div></div></div>
+ 存入：${row('dep',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['half','一半'],['all','全部']])}
+ 提領：${row('wd',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['half','一半'],['all','全部']])}
  <div class="row" style="margin-top:12px"><div><b>💳 貸款／卡債</b> <span class="${S.debt>0?'up':''}">${fmt(S.debt)}</span>
  <div class="dim">日利率 0.06%（約年化 21%）每天利滾利。可借額度 ${fmt(creditLeft())}。</div></div></div>
- 借款：${row('', 'loan',[[5000,'$5,000'],[50000,'5萬'],[500000,'50萬'],['all','借滿']])}
- 還款：${row('', 'repay',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['all','全還']])}
+ 借款：${row('loan',[[5000,'$5,000'],[50000,'5萬'],[500000,'50萬'],['all','借滿']])}
+ 還款：${row('repay',[[1000,'$1,000'],[10000,'1萬'],[100000,'10萬'],['all','全還']])}
+ ${S.mort>0?`<div class="row" style="margin-top:8px"><div><b>🏠 房貸</b> <span class="up">${fmt(S.mort)}</span><div class="dim">日利率 0.02%</div></div></div>還房貸：${row('repayM',[[10000,'1萬'],[100000,'10萬'],[1000000,'100萬'],['all','全還']])}`:''}
  <p class="dim">⚠️ 用借來的錢投資是「槓桿」：賺了放大，賠了也放大。淨資產低於 −10 萬就會破產。</p>
- <div class="row"><div><b>📋 稅金</b><div class="dim">每 90 天（一季）結算：所得 3 萬內免稅，之後 8%→18%→28%→38% 累進。理財技能可減稅。目前本季所得 ${fmt(S.qIncome)}，累計繳稅 ${fmt(S.st.taxPaid)}。</div></div></div>`;
+ <div class="row"><div><b>📋 稅金</b><div class="dim">每 90 天（一季）結算：所得 3 萬內免稅，之後 8%→18%→28%→38% 累進。理財技能可減稅。本季所得 ${fmt(S.qIncome)}，累計繳稅 ${fmt(S.st.taxPaid)}。</div></div></div>`;
 }
 function pCasino(){
  const lost=S.st.paid-S.st.won;
- let h=`<h3>🎰 賭場</h3><div class="dim">⚠️ 所有賭局期望值都是負的，長期一定輸，連續賭還會「賭癮」上升。想清楚再玩。</div>
+ let h=`<div class="dim">⚠️ 所有賭局期望值都是負的，長期一定輸，連續賭還會「賭癮」上升。想清楚再玩。</div>
  <div class="bar"><i style="width:${S.addict}%;background:#ff4d5e"></i><span>賭癮 ${Math.floor(S.addict)}/100${S.addict>60?'（不賭會心情低落）':''}</span></div>
  <div class="dim">累計下注 ${fmt(S.st.paid)} · 贏回 ${fmt(S.st.won)} · 淨 <span class="${lost>0?'down':'up'}">${lost>0?'輸 ':'贏 '}${fmt(Math.abs(lost))}</span></div>
  <div style="margin:8px 0"><b>下注金額：</b> ${fmt(S.bet)}<div class="chips">${BETS.map(b=>btn(fmt(b),`data-a="bet" data-n="${b}"`,'s'+(S.bet===b?' y':''))).join('')}${btn('梭哈','data-a="bet" data-n="all"','s r')}</div></div>`;
- if(S.last)h+=`<div class="result">${S.last.t}</div>`;
+ if(S.last&&S.last.g!=='lotto')h+=`<div class="result">${S.last.t}</div>`;
  const can=S.bet>0&&S.bet<=S.cash;
  h+=`<div class="grid2">
  <div class="row" style="display:block"><b>🎟️ 刮刮樂</b><div class="dim">最高 ×400，約 77% 回報率</div>${btn('刮一張','data-a="scratch"','y',!can)}</div>
  <div class="row" style="display:block"><b>🎰 老虎機</b><div class="dim">777 = ×300！約 87% 回報率</div>${btn('拉霸','data-a="slot"','y',!can)}</div>
  <div class="row" style="display:block"><b>🎲 骰寶（大小）</b><div class="dim">11~17 大、4~10 小，圍骰通吃</div>${btn('押大','data-a="dice" data-side="big"','r',!can)}${btn('押小','data-a="dice" data-side="small"','b',!can)}</div>
- <div class="row" style="display:block"><b>🎡 輪盤</b><div class="dim">紅黑 ×2，押中 0 號 ×36</div>${btn('紅','data-a="roul" data-c="red"','r',!can)}${btn('黑','data-a="roul" data-c="black"','',!can)}${btn('0','data-a="roul" data-c="green"','g',!can)}</div></div>
- <div class="row" style="margin-top:8px"><div><b>🎫 大樂透</b>（每張 $500，隔天開獎）<div class="dim">頭獎累積中：<b class="gold">${fmt(S.jackpot)}</b>（每天 +25萬）· 小獎 $5,000 · 你有 ${S.lotto} 張待開獎</div></div>
- <div>${btn('買1張','data-a="lotto" data-n="1"','s y',S.cash<500)}${btn('買10張','data-a="lotto" data-n="10"','s y',S.cash<5000)}</div></div>`;
+ <div class="row" style="display:block"><b>🎡 輪盤</b><div class="dim">紅黑 ×2，押中 0 號 ×36</div>${btn('紅','data-a="roul" data-c="red"','r',!can)}${btn('黑','data-a="roul" data-c="black"','',!can)}${btn('0','data-a="roul" data-c="green"','g',!can)}</div></div>`;
  return h;
 }
-function pShop(){
- let h=`<h3>🛍️ 購物與生活</h3><div class="dim">花錢可以換心情、效率與地位。目前地位：⭐${status()}</div><h3 style="margin-top:8px">🏠 住處（每日生活費 ${fmt(25+HOUSES[S.house].cost)}）</h3>`;
- HOUSES.forEach((x,i)=>{h+=`<div class="row ${i===S.house?'cur':''}"><div><b>${x.n}</b><div class="dim">每日花費 ${fmt(25+x.cost)} · 心情 +${x.mood}/天 · 地位 +${x.st}</div></div>
-  <div>${i===S.house?'<span class="tag">住這裡</span>':i<S.house?'':btn('搬進去 '+fmt(x.price),`data-a="house" data-i="${i}"`,'y s',S.cash<x.price)}</div></div>`});
- h+=`<h3 style="margin-top:8px">🧋 消費（補心情／體力）</h3>`;
- CONS.forEach(c=>{h+=`<div class="row"><div><b>${c.n}</b><div class="dim">心情 +${c.mood}${c.en?' · 體力 +'+c.en:''}</div></div><div>${btn(fmt(c.cost),`data-a="cons" data-id="${c.id}"`,'g s',S.cash<c.cost)}</div></div>`});
- h+=`<h3 style="margin-top:8px">🚗 名貴物品</h3>`;
- ITEMS.forEach(it=>{const has=S.own[it.id];h+=`<div class="row ${has?'cur':''}"><div><b>${it.n}</b> <span class="dim">地位 +${it.st}</span><div class="dim">${it.d}</div></div>
-  <div>${has?'<span class="tag">已擁有</span>':btn(fmt(it.cost),`data-a="item" data-id="${it.id}"`,'y s',S.cash<it.cost)}</div></div>`});
- return h;
-}
-function pAch(){
- const n=ACH.filter(a=>S.ach[a.id]).length;
- return`<h3>🏆 成就 ${n}/${ACH.length}</h3><div class="grid2">${ACH.map(a=>`<div class="row ach ${S.ach[a.id]?'on':''}"><div><b>${S.ach[a.id]?'✅':'⬜'} ${a.n}</b><div class="dim">${a.d}</div></div><div class="dim">${a.r?'獎金<br>'+fmt(a.r):''}</div></div>`).join('')}</div>`;
+
+/* ====================== 手機 App ====================== */
+function renderPhone(){
+ const m=$('#modal');
+ if(!S.phone||!S.own.phone){if(m._ph){m._ph=false;m.innerHTML=''}S.phone=false;return}
+ m._ph=true;
+ m.innerHTML=`<div class="modalbg"><div class="box modal"><h3>📱 手機理財 App（24 小時）</h3><div class="dim">現金 ${fmt(S.cash)} · 手機只能交易加密幣</div>
+ ${pInvest(a=>a.t==='加密')}<div style="text-align:right;margin-top:8px">${btn('關閉','data-a="closePhone"','y')}</div></div></div>`;
 }
 
 /* ====================== 彈窗 ====================== */
 function modal(html,btns){
- $('#modal').innerHTML=`<div class="modalbg"><div class="box modal">${html}<div style="text-align:right;margin-top:8px">${btns.map(([l,c,a])=>btn(l,`data-a="${a}"`,c)).join('')}</div></div></div>`;
+ const m=$('#modal');m._ph=false;S.phone=false;
+ m.innerHTML=`<div class="modalbg"><div class="box modal">${html}<div style="text-align:right;margin-top:8px">${btns.map(([l,c,a])=>btn(l,`data-a="${a}"`,c)).join('')}</div></div></div>`;
 }
-function closeModal(){$('#modal').innerHTML=''}
+function closeModal(){const m=$('#modal');m.innerHTML='';m._ph=false;S.phone=false}
+const modalOpen=()=>!!$('#modal').firstChild;
 function showTut(){
  modal(`<h3>🪙 歡迎來到像素大亨！</h3>
- <p>你現在只有 <b class="gold">$100</b>，目標：<b>淨資產 1 億</b>，成為億萬富翁！</p>
- <p>1️⃣ 點「打工」賺第一桶金（一定賺錢，但很耗體力）<br>2️⃣ 學技能、轉職，薪水越來越高<br>3️⃣ 賺夠錢就<b>請員工</b>，讓他們自動幫你賺<br>4️⃣ 解鎖銀行與投資，讓錢滾錢（有賺有賠！）<br>5️⃣ 賭場和購物也在等你⋯⋯但小心荷包<br>6️⃣ 注意每日生活費、季度稅金，和突發事件</p>
- <p class="dim">時間會自動流逝，右上角可暫停或加速。</p>`,[['開始人生！','y','close']]);
+ <p>你現在只有 <b class="gold">$150</b>，目標：<b>淨資產 1 億</b>，成為億萬富翁！</p>
+ <p>🕹️ <b>用方向鍵／WASD 控制角色</b>，或點地圖自動走過去。<br>
+ 1️⃣ 走到右下的<b>工作場所</b>打工（要在那裡才能打工）<br>
+ 2️⃣ 肚子餓就去超商或餐廳，累了回<b>家</b>睡覺（太久不睡會昏倒）<br>
+ 3️⃣ 去<b>學校</b>學技能、轉職，薪水越來越高<br>
+ 4️⃣ 賺夠錢開<b>公司</b>請員工；解鎖銀行、證券行、房仲<br>
+ 5️⃣ 注意<b>營業時間</b>：銀行、證券週末休息，賭場晚上才開<br>
+ 6️⃣ 跟路人聊聊，會有意外的消息（也可能是詐騙）</p>
+ <p class="dim">右上角可暫停或加速時間，走路速度也會跟著加速。</p>`,[['開始人生！','y','close']]);
  S.seenTut=true;
 }
 
 /* ====================== 場景繪製 ====================== */
 const cv=$('#scene'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
-const W=240,H=120;
-const scene={kick:0};
-let acc=0;
 const parts=[];
-function pop(txt,col,x,y){if(parts.length>5)parts.shift();parts.push({x:(x||150)+ri(-10,10),y:y||64,txt,col,t:0})}
-function R(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)}
-function h2r(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
-function mix(a,b,t){const A=h2r(a),B=h2r(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
-const SKYK=[[0,'#0b0d2b','#1b1f4d'],[.15,'#ff9e6b','#5b4a8a'],[.3,'#58b4f0','#bfe9ff'],[.68,'#58b4f0','#bfe9ff'],[.82,'#ff7a5c','#6a3d8f'],[1,'#0b0d2b','#1b1f4d']];
-function skyAt(t){for(let i=0;i<SKYK.length-1;i++){const a=SKYK[i],b=SKYK[i+1];if(t>=a[0]&&t<=b[0]){const u=(t-a[0])/(b[0]-a[0]);return[mix(a[1],b[1],u),mix(a[2],b[2],u)]}}return[SKYK[0][1],SKYK[0][2]]}
-let seed=7;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const SKYL=[];for(let x=0,i=0;x<W;i++){const w=8+Math.floor(sr()*12),h=18+Math.floor(sr()*40);SKYL.push({x,w,h,s:sr()});x+=w}
-const STARS=Array.from({length:30},()=>({x:Math.floor(sr()*W),y:Math.floor(sr()*50),p:sr()*6}));
-const CARS=[{x:20,v:14,c:'#e84a4a',y:103},{x:150,v:-10,c:'#4a8ae8',y:109}];
-function person(x,y,col,anim,hair){
- R(x+1,y,3,3,'#f2c9a0');R(x+1,y,3,1,hair||'#3a2a1a');R(x,y+3,5,4,col);R(x+1,y+7,1,2,'#222');R(x+3,y+7,1,2,'#222');
- if(anim)R(x+5,y+3,1,2,'#f2c9a0');
-}
-function drawBuilding(night,t){
- const lv=S.office,x0=10;
- if(lv===0){ // 小攤
-  R(x0+8,76,26,16,'#7a4a22');R(x0+6,70,30,6,'#fff');for(let i=0;i<6;i++)R(x0+6+i*5,70,3,6,'#e84a4a');
-  R(x0+10,80,22,3,'#d9b27a');R(x0+14,84,14,8,'#5a3818');R(x0+17,66,8,4,'#ffd23f');
- }else{
-  const bw=[0,40,52,60,70,84][lv],bh=[0,28,42,58,74,88][lv];
-  const wall=['','#c9843f','#8a9fc7','#6d86bc','#5b77aa','#3f5f9f'][lv],top=92-bh;
-  R(x0,top,bw,bh,wall);R(x0,top,bw,3,'rgba(0,0,0,.35)');R(x0+bw,top+3,2,bh-3,'rgba(0,0,0,.3)');
-  for(let yy=top+7;yy<88-6;yy+=10)for(let xx=x0+5;xx<x0+bw-8;xx+=9){
-   const lit=night&&((xx*7+yy*3)%5!==0);R(xx,yy,5,6,lit?'#ffe27a':'#a8dcff');R(xx,yy+5,5,1,'rgba(0,0,0,.3)')}
-  R(x0+bw/2-4,82,8,10,'#3a2410');R(x0+bw/2-4,82,8,1,'#ffd23f');
-  R(x0+bw/2-8,top-4,16,4,'#ffd23f');
-  if(lv>=4){R(x0+bw/2-1,top-14,2,10,'#aaa');R(x0+bw/2-1,top-14,2,2,(Math.floor(t*2)%2)?'#ff4d5e':'#600')}
-  if(lv===5){R(x0+4,top-3,14,3,'#555');R(x0+9,top-3,4,3,'#ffd23f')}
+function pop(txt,col){if(parts.length>5)parts.shift();parts.push({x:S.x+ri(-6,6),y:S.y-14,txt,col,t:0})}
+function R(x,y,w,h,c,g){const k=g||cx;k.fillStyle=c;k.fillRect(Math.round(x),Math.round(y),w,h)}
+const hash=(x,y)=>((x*73856093)^(y*19349663))>>>0;
+let groundKey='',ground=null,windows=[];
+function buildGround(){
+ ground=document.createElement('canvas');ground.width=W;ground.height=H;const g=ground.getContext('2d');
+ windows=[];
+ for(let ty=0;ty<GH;ty++)for(let tx=0;tx<GW;tx++){const h=hash(tx,ty)%5;R(tx*T,ty*T,T,T,h<2?'#3f8f4a':'#3a8645',g);if(h===0)R(tx*T+2,ty*T+3,1,1,'#58b060',g);if(h===3)R(tx*T+5,ty*T+1,1,1,'#2f7038',g)}
+ const road=(x,y,w,h)=>R(x*T,y*T,w*T,h*T,'#44444f',g);
+ road(0,9,GW,2);road(10,0,2,GH);road(21,0,2,GH);
+ for(let x=0;x<GW*T;x+=16)R(x+3,9*T+7,8,2,'#c8c8d8',g);
+ for(let y=0;y<GH*T;y+=16){R(10*T+7,y+3,2,8,'#c8c8d8',g);R(21*T+7,y+3,2,8,'#c8c8d8',g)}
+ R(0,8*T,GW*T,T,'#9a9aa8',g);R(0,11*T,GW*T,T,'#9a9aa8',g);
+ for(let x=0;x<GW;x++){R(x*T,8*T+7,T,1,'#7a7a88',g);R(x*T,11*T,T,1,'#7a7a88',g)}
+ R(POND.x*T,POND.y*T,POND.w*T,POND.h*T,'#2a6fd6',g);R(POND.x*T+2,POND.y*T+2,8,1,'#6fa8f0',g);R(POND.x*T+10,POND.y*T+9,8,1,'#6fa8f0',g);
+ R(BENCH.x*T,BENCH.y*T+2,T,4,'#7a4a22',g);R(BENCH.x*T,BENCH.y*T+1,T,1,'#a8703a',g);
+ for(const[x,y]of TREES){R(x*T+3,y*T+5,2,3,'#6a4018',g);R(x*T+1,y*T,6,6,'#1f6a30',g);R(x*T+2,y*T-1,4,2,'#2f8a40',g);R(x*T+2,y*T+1,1,1,'#58b060',g)}
+ for(const l of LOCS){
+  if(l.park)continue;
+  const r=bRect(l),x=r.bx*T,y=r.by*T,w=r.bw*T,h=r.bh*T,north=(r.by+r.bh===8),un=isUnl(l.id);
+  const col=un?l.col:'#6a6a78',roof=un?l.roof:'#44444f';
+  R(x+1,y+1,w,h,'rgba(0,0,0,.35)',g);
+  R(x,y,w,h,col,g);
+  if(north){R(x,y,w,5,roof,g);R(x,y+5,w,1,'rgba(0,0,0,.3)',g)}else{R(x,y+h-5,w,5,roof,g);R(x,y+h-6,w,1,'rgba(0,0,0,.3)',g)}
+  const y0=north?y+9:y+10,y1=north?y+h-11:y+h-9;
+  for(let yy=y0;yy<y1;yy+=8)for(let xx=x+3;xx<x+w-5;xx+=7){R(xx,yy,4,4,un?'#a8dcff':'#555',g);R(xx,yy+4,4,1,'rgba(0,0,0,.3)',g);if(un)windows.push([xx,yy])}
+  const d=doorOf(l),dx=d.x*T+1;
+  if(north){R(dx,y+h-8,6,8,un?'#3a2410':'#222',g);R(dx,y+h-8,6,1,'#ffd23f',g);if(!un)for(let i=0;i<6;i+=2)R(dx+i,y+h-8,1,8,'#e0b01c',g)}
+  else{R(dx,y,6,8,un?'#3a2410':'#222',g);R(dx,y+7,6,1,'#ffd23f',g);if(!un)for(let i=0;i<6;i+=2)R(dx+i,y,1,8,'#e0b01c',g)}
+  if(l.id==='corp'&&S.office>=4){R(x+w/2-1,y-8,2,8,'#aaa',g);R(x+w/2-1,y-8,2,2,'#ff4d5e',g)}
+  if(l.id==='corp'&&S.office===5){R(x+4,y-2,12,2,'#555',g);R(x+9,y-2,3,2,'#ffd23f',g)}
  }
 }
-function drawHouse(){
- const x=192,t=S.house;
- if(t===0){R(x+8,80,18,12,'#8a6a4a');R(x+6,76,22,4,'#5a4030');R(x+15,84,5,8,'#2a1a10')}
- else if(t===1){R(x+6,76,24,16,'#e8d9b0');R(x+4,70,28,6,'#c0392b');R(x+16,82,6,10,'#4a3018');R(x+9,80,5,5,'#a8dcff')}
- else if(t===2){R(x+4,62,30,30,'#d9a07a');R(x+4,60,30,3,'#8a4a2a');for(let i=0;i<3;i++)for(let j=0;j<3;j++)R(x+8+j*9,66+i*9,5,5,'#a8dcff');R(x+16,84,7,8,'#3a2410')}
- else if(t===3){R(x+4,44,32,48,'#9aa6c8');R(x+4,42,32,3,'#555');for(let i=0;i<5;i++)for(let j=0;j<3;j++)R(x+8+j*10,48+i*8,5,5,'#cfe9ff');R(x+16,84,8,8,'#3a2410')}
- else{R(x-2,66,48,26,'#f4ead0');R(x-4,58,52,9,'#7a3a2a');R(x+18,50,8,8,'#7a3a2a');for(let j=0;j<4;j++)R(x+2+j*11,72,6,7,'#a8dcff');R(x+18,80,8,12,'#4a2a18');R(x+34,86,14,6,'#2a9ad8')}
+function skyTint(){
+ const t=S.tod;
+ if(t>=7&&t<17)return 0;
+ if(t>=17&&t<20)return(t-17)/3*.3;
+ if(t>=20||t<5)return .5;
+ return .5-(t-5)/2*.5;
 }
-function drawGarage(t){
- let x=186;
- if(S.own.scooter){R(x,97,9,3,'#e8b81c');R(x+1,100,3,2,'#222');R(x+6,100,3,2,'#222');x+=12}
- if(S.own.car){R(x,96,16,5,'#4a8ae8');R(x+3,93,9,4,'#4a8ae8');R(x+4,94,3,3,'#bfe9ff');R(x+8,94,3,3,'#bfe9ff');R(x+2,101,3,2,'#222');R(x+11,101,3,2,'#222');x+=19}
- if(S.own.sport){R(x,97,17,4,'#ff3b3b');R(x+4,94,9,3,'#ff3b3b');R(x+5,95,6,2,'#bfe9ff');R(x+2,101,3,2,'#222');R(x+12,101,3,2,'#222');x+=20}
- if(S.own.yacht){R(176,108,30,4,'#fff');R(184,103,14,5,'#eee');R(188,100,6,3,'#4a8ae8');R(176,112,30,1,'#2a6fd6')}
- if(S.own.island){R(212,110,24,5,'#e8d28a');R(223,100,2,10,'#7a4a22');R(218,98,12,3,'#2faa4a');R(220,96,8,2,'#2faa4a')}
- if(S.own.jet){const jx=((performance.now()/40)%300)-40;R(jx,20,18,3,'#eee');R(jx+4,17,6,3,'#ccc');R(jx+14,15,3,5,'#ccc');R(jx+2,23,6,1,'#999')}
+function sprite(x,y,col,hair,dir,step,work,me){
+ const bx=Math.round(x)-3,by=Math.round(y)-10,leg=Math.floor(step)%2;
+ R(bx,by+9,6,1,'rgba(0,0,0,.3)');
+ R(bx+1,by+8,2,leg?1:2,'#222');R(bx+3,by+8,2,leg?2:1,'#222');
+ R(bx,by+4,6,4,col);
+ if(work)R(bx+6,by+3+(Math.floor(performance.now()/90)%2),1,3,'#f2c9a0');
+ R(bx+1,by+1,4,3,'#f2c9a0');R(bx+1,by,4,2,hair);
+ if(dir===2){R(bx+2,by+2,1,1,'#222');R(bx+4,by+2,1,1,'#222')}
+ if(dir===1)R(bx+1,by+2,1,1,'#222');
+ if(dir===3)R(bx+4,by+2,1,1,'#222');
+ if(me){const b=Math.floor(performance.now()/300)%2;R(bx+2,by-4-b,2,1,'#ffd23f');R(bx+1,by-3-b,4,1,'#ffd23f');R(bx+2,by-2-b,2,1,'#ffd23f')}
 }
-function drawScene(now){
- const t=now/1000,dt=0.033;
- const day=(acc/DAYSEC+0.25)%1,night=day<.14||day>.84;
- const[top,bot]=skyAt(day);
- for(let i=0;i<6;i++)R(0,i*16,W,16,mixRGB(top,bot,i/5));
- if(night)for(const s of STARS)if(Math.sin(t*2+s.p)>-.5)R(s.x,s.y,1,1,'#fff');
- // 日月
- {const day2=day>=.18&&day<=.82,u=day2?(day-.18)/.64:(day>.82?(day-.82)/.36:(day+.18)/.36);
-  const sx=10+u*220,sy=60-Math.sin(u*Math.PI)*46;
-  if(day2){R(sx-3,sy-5,6,10,'#ffe66a');R(sx-5,sy-3,10,6,'#ffe66a')}else{R(sx-3,sy-4,6,8,'#f0f0d8');R(sx-1,sy-3,2,2,'#c8c8b0')}}
- // 雲
- for(let i=0;i<3;i++){const cxp=((t*3+i*90)%300)-30;R(cxp,14+i*10,18,4,night?'#2a2f5a':'#fff');R(cxp+4,11+i*10,10,4,night?'#2a2f5a':'#fff')}
- // 天際線
- for(const b of SKYL){const c=night?'#171a3a':'#7d8fb8';R(b.x,92-b.h,b.w,b.h,c);
-  for(let yy=92-b.h+3;yy<88;yy+=6)for(let xx=b.x+2;xx<b.x+b.w-2;xx+=4)if(night&&((xx+yy*3)%3===0))R(xx,yy,2,2,'#ffe27a')}
- // 地面
- R(0,92,W,28,'#3a3a4a');R(0,92,W,7,'#8a8a9c');R(0,99,W,1,'#222');
- for(let x=0;x<W;x+=16)R(x+((t*8)%16),106,8,1,'#c8c8d8');
- if(S.own.yacht||S.own.island)R(170,106,70,14,'#2a6fd6');
- drawBuilding(night,t);
- // 員工
- const list=[];for(const e of EMP){const n=Math.min(S.emp[e.id]||0,e.id==='part'||e.id==='clerk'?10:8);for(let i=0;i<n;i++)list.push(e.col)}
- const tot=Math.min(list.length,36),sp=Math.min(8,Math.max(3,(150-70)/Math.max(1,tot/2)));
- list.slice(0,tot).forEach((c,i)=>{const row=i%2,col=Math.floor(i/2);const bob=Math.sin(t*4+i)>0?0:1;
-  person(66+col*Math.min(5,sp),(row?78:84)+bob-(row?0:0),c,Math.sin(t*6+i)>0.4)});
- // 我
- const working=performance.now()-scene.kick<260;
- const mx=156,my=82-(working?2:0);
- person(mx,my,'#ffd23f',working,'#1a1a1a');
- R(mx+1,my-4+((t*3)%2<1?0:1),3,2,'#ffd23f');
- drawHouse();drawGarage(t);
- // 汽車
- for(const c of CARS){c.x+=c.v*dt;if(c.x>W+20)c.x=-20;if(c.x<-20)c.x=W+20;
-  R(c.x,c.y,12,4,c.c);R(c.x+3,c.y-2,6,2,c.c);R(c.x+1,c.y+4,3,1,'#111');R(c.x+8,c.y+4,3,1,'#111')}
- // 夜晚濾鏡
- if(night){cx.fillStyle='rgba(10,10,50,.25)';cx.fillRect(0,0,W,H)}
- // 飄字
+const CARS=[{x:20,v:26,c:'#e84a4a',y:73},{x:150,v:-20,c:'#4a8ae8',y:81},{x:90,v:22,c:'#e8d84a',y:73}];
+function drawScene(now,dt){
+ const key=S.office+'|'+LOCS.map(l=>isUnl(l.id)?1:0).join('');
+ if(key!==groundKey){groundKey=key;buildGround()}
+ cx.drawImage(ground,0,0);
+ const night=skyTint();
+ for(const c of CARS){c.x+=c.v*dt*Math.min(S.speed,4);if(c.x>W+20)c.x=-20;if(c.x<-20)c.x=W+20;
+  R(c.x,c.y,12,5,c.c);R(c.x+3,c.y-2,6,3,c.c);R(c.x+4,c.y-1,2,2,'#bfe9ff');R(c.x+7,c.y-1,2,2,'#bfe9ff');R(c.x+1,c.y+5,3,1,'#111');R(c.x+8,c.y+5,3,1,'#111')}
+ const ents=[];
+ for(const n of NPC)ents.push({y:n.y,f:()=>sprite(n.x,n.y,n.c,n.hair,n.dir,n.step,false,false)});
+ ents.push({y:S.y,f:()=>sprite(S.x,S.y,'#ffd23f','#1a1a1a',P.dir,P.step,performance.now()-P.workAnim<300,true)});
+ ents.sort((a,b)=>a.y-b.y);ents.forEach(e=>e.f());
+ if(P.dest&&Math.floor(now/250)%2){const d=P.dest;R(d.x*T+3,d.y*T+3,2,2,'#ffd23f')}
+ if(night>0){
+  cx.fillStyle=`rgba(8,10,50,${night})`;cx.fillRect(0,0,W,H);
+  cx.fillStyle='rgba(255,226,122,.9)';
+  for(const[wx,wy]of windows)if((wx*7+wy*3)%5!==0)cx.fillRect(wx,wy,4,4);
+  for(const l of LOCS){if(l.park||!isUnl(l.id)||!isOpen(l.id))continue;const d=doorOf(l);cx.fillStyle='rgba(255,226,122,.18)';cx.fillRect(d.x*T-4,d.y*T-2,16,12)}
+ }
  cx.font='bold 8px monospace';cx.textBaseline='top';
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>1.3){parts.splice(i,1);continue}
-  cx.globalAlpha=Math.min(1,(1.3-p.t)*2);const y=Math.round(p.y-p.t*22);
-  cx.fillStyle='#000';cx.fillText(p.txt,p.x-14+1,y+1);cx.fillStyle=p.col;cx.fillText(p.txt,p.x-14,y);cx.globalAlpha=1}
- // 狀態標
- cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(2,2,84,10);cx.fillStyle='#ffd23f';cx.font='bold 7px monospace';cx.fillText(OFF[S.office].n+' · '+JOBS[S.job].n,4,3);
+  cx.globalAlpha=Math.min(1,(1.3-p.t)*2);const y=Math.round(p.y-p.t*16);
+  cx.fillStyle='#000';cx.fillText(p.txt,Math.round(p.x-14)+1,y+1);cx.fillStyle=p.col;cx.fillText(p.txt,Math.round(p.x-14),y);cx.globalAlpha=1}
+ if(S.speed===0){cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';cx.font='bold 14px monospace';cx.fillText('PAUSED',100,72)}
 }
-function mixRGB(a,b,u){const p=s=>s.match(/\d+/g).map(Number);const A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*u)).join(',')})`}
 
 /* ====================== 主迴圈 ====================== */
-let lastT=performance.now(),lastDraw=0;
+let lastT=performance.now(),lastUi=0;
 function loop(now){
- const dt=Math.min(.25,(now-lastT)/1000);lastT=now;
- if(!S.over&&S.speed>0){acc+=dt*S.speed;let n=0;while(acc>=DAYSEC&&n++<20){acc-=DAYSEC;nextDay()}}
- if(now-lastDraw>33){lastDraw=now;drawScene(now)}
+ const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+ if(!S.over&&!modalOpen()){
+  if(S.speed>0){advance(dt*S.speed*24/DAYSEC);moveStep(dt)}
+  npcStep(dt);
+  let lc=curLoc();
+  if(P.path.length&&!(P.intent&&P.intent.loc===lc))lc=null;
+  if(lc!==S.at){S.at=lc;if(lc){S.tab='here';toast('抵達：'+LOCM[lc].n)}renderTabs();renderPanel();renderLabels(true)}
+ }
+ drawScene(now,dt);
+ if(now-lastUi>250){lastUi=now;renderStats();renderSide();renderLabels(false);
+  const sig=S.at+'|'+(S.at?isOpen(S.at):0);if(sig!==loop.sig){loop.sig=sig;renderPanel()}}
  requestAnimationFrame(loop);
 }
 
-/* ====================== 啟動 ====================== */
+/* ====================== 輸入 ====================== */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;act(t.dataset.a,t.dataset)});
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#modal').firstChild){e.preventDefault();if(!e.repeat)act('work',{})}});
+const KEYMAP={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d'};
+document.addEventListener('keydown',e=>{
+ if(KEYMAP[e.code]){if(!modalOpen()){keys[KEYMAP[e.code]]=true;e.preventDefault()}return}
+ if((e.code==='Space'||e.code==='KeyE')&&!modalOpen()&&!e.repeat){e.preventDefault();interact()}
+});
+document.addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+function interact(){
+ const n=nearNPC(16);if(n){talk(n);return}
+ if(S.at==='work')doWork();
+ else if(S.at){S.tab='here';renderTabs();renderPanel()}
+}
+document.querySelectorAll('#dpad [data-k]').forEach(b=>{
+ const k=b.dataset.k;
+ const on=e=>{keys[k]=true;e.preventDefault()},off=()=>{keys[k]=false};
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+});
+cv.addEventListener('click',e=>{
+ if(modalOpen()||S.over)return;
+ const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)/r.width*W,ly=(e.clientY-r.top)/r.height*H;
+ for(let i=0;i<NPC.length;i++){const n=NPC[i];if(Math.abs(lx-n.x)<=6&&ly>n.y-12&&ly<n.y+2){
+  if(Math.hypot(n.x-S.x,n.y-S.y)<14){talk(n);return}
+  const tx=Math.floor(n.x/T),ty=Math.floor(n.y/T);
+  for(const[ox,oy]of[[0,1],[0,-1],[1,0],[-1,0],[0,0]]){if(!tileBlocked(tx+ox,ty+oy)&&walkToTile(tx+ox,ty+oy,{npc:i+1}))return}
+  return}}
+ const tx=Math.floor(lx/T),ty=Math.floor(ly/T);
+ if(tx<0||ty<0||tx>=GW||ty>=GH)return;
+ for(const l of LOCS){if(l.park)continue;const rr=bRect(l);if(tx>=rr.bx&&tx<rr.bx+rr.bw&&ty>=rr.by&&ty<rr.by+rr.bh){autoWalk(l.id);return}}
+ walkToTile(tx,ty);
+});
 window.addEventListener('beforeunload',save);
 setInterval(save,10000);
+
+/* ====================== 啟動 ====================== */
 if(!load()){S=newState();initMarket();showTut()}
-checkUnlocks();render();
+S.phone=false;
+buildBlocked();initNPC();
+checkUnlocks();
+S.at=curLoc();
+render();
 requestAnimationFrame(loop);
 </script>
 </body>
